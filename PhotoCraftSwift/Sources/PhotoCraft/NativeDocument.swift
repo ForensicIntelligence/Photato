@@ -810,12 +810,203 @@ import SwiftUI
     super.beginOpenPanel(
       openPanel, forTypes: DocumentIO.readableTypes, completionHandler: completionHandler)
   }
+  /// Handles any dropped or opened non-document format (scripts, actions, plugins, presets, LUTs, ICC profiles)
+  /// so dragging any supported file onto the Desktop app icon, Dock icon, or File > Open works seamlessly.
+  @discardableResult
+  func handleAuxiliaryOrScriptDrop(_ url: URL) -> Bool {
+    let ext = url.pathExtension.lowercased()
+    guard DocumentIO.auxiliaryDropExtensions.contains(ext) else { return false }
+    if let appDelegate = NSApp.delegate as? AppDelegate {
+      appDelegate.dismissLaunchSplash(animated: false)
+    }
+    let activeStore = documentWindows.activeDocument?.store
+    let reportStatus: (String) -> Void = { msg in
+      if let activeStore {
+        activeStore.status = msg
+      }
+      fputs("[photato] \(msg)\n", stderr)
+    }
+
+    switch ext {
+    case "jsx", "jsxbin", "js":
+      PhotatoScriptHost.runScriptFile(url, controller: self)
+      return true
+
+    case "atn":
+      do {
+        let data = try Data(contentsOf: url)
+        let atnSet = try AdobeATNSet.parse(data)
+        guard let firstAction = atnSet.actions.first else {
+          throw CraftError.invalid("The .atn file contains no actions.")
+        }
+        if let store = activeStore {
+          let original = store.document
+          var updated = original
+          let report = AdobeATNPlayer.play(firstAction, on: &updated)
+          let prepared = try PreparedEdit(restoring: updated, over: original)
+          try store.executeCompositePreparedEdit(prepared, allowAuxiliary: false)
+          store.selectedLayerIDs = Set(store.document.activeLayerID.map { [$0] } ?? [])
+          reportStatus("Played Adobe .atn '\(report.actionName)' (\(report.executedSteps)/\(report.totalSteps) steps, \(atnSet.actions.count) action(s) in set)")
+        } else {
+          if let appDelegate = NSApp.delegate as? AppDelegate {
+            appDelegate.showActions()
+          }
+          reportStatus("Loaded Adobe .atn '\(atnSet.name)' (\(atnSet.actions.count) action(s)); open a document to play")
+        }
+      } catch {
+        NSApp.presentError(error)
+      }
+      return true
+
+    case "photatoactions":
+      do {
+        let data = try ActionLibrary.read(url)
+        let lib = activeStore?.actions ?? ActionLibrary()
+        try lib.importFile(data)
+        if let appDelegate = NSApp.delegate as? AppDelegate {
+          appDelegate.showActions()
+        }
+        reportStatus("Imported Photato Actions from \(url.lastPathComponent)")
+      } catch {
+        NSApp.presentError(error)
+      }
+      return true
+
+    case "8bf", "plugin", "ccx":
+      if let store = activeStore {
+        let label = "Plugin: \(url.lastPathComponent)"
+        store.performGeometry(label: label) { source in
+          var edited = source
+          let report = try PhotoshopPluginHost.runPlugin(at: url, on: &edited)
+          guard report.ok else { throw CraftError.invalid(report.message) }
+          return .preparedAction(.init(source: source, result: edited, title: label))
+        }
+        reportStatus("Ran plugin \(url.lastPathComponent)")
+      } else {
+        do {
+          let pluginsDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Photato/Plugins", isDirectory: true)
+          try FileManager.default.createDirectory(at: pluginsDir, withIntermediateDirectories: true)
+          let dest = pluginsDir.appendingPathComponent(url.lastPathComponent)
+          if FileManager.default.fileExists(atPath: dest.path) {
+            try FileManager.default.removeItem(at: dest)
+          }
+          try FileManager.default.copyItem(at: url, to: dest)
+          reportStatus("Installed plugin '\(url.lastPathComponent)' to Photato Plugins folder")
+        } catch {
+          NSApp.presentError(error)
+        }
+      }
+      return true
+
+    case "abr":
+      do {
+        let data = try Data(contentsOf: url)
+        let lib = activeStore?.brushes ?? BrushLibrary()
+        let imported = try lib.importData(data, abr: true)
+        reportStatus("Imported \(imported.count) brush(es) from \(url.lastPathComponent)")
+      } catch {
+        NSApp.presentError(error)
+      }
+      return true
+
+    case "grd":
+      let lib = activeStore?.gradients ?? GradientLibrary()
+      Task { @MainActor in
+        do {
+          try await lib.importFile(url, into: nil)
+          activeStore?.reveal(ColorPanelTab.gradients)
+          reportStatus("Imported gradients from \(url.lastPathComponent)")
+        } catch {
+          NSApp.presentError(error)
+        }
+      }
+      return true
+
+    case "pat":
+      let lib = activeStore?.patterns ?? PatternLibrary()
+      Task { @MainActor in
+        do {
+          let data = try PatternLibrary.readFile(url)
+          let count = try await lib.importData(data)
+          activeStore?.reveal(ColorPanelTab.patterns)
+          reportStatus("Imported \(count) pattern(s) from \(url.lastPathComponent)")
+        } catch {
+          NSApp.presentError(error)
+        }
+      }
+      return true
+
+    case "photatoshapes":
+      do {
+        let data = try Data(contentsOf: url)
+        let lib = activeStore?.shapes ?? ShapeLibrary()
+        try lib.importData(data)
+        reportStatus("Imported shapes from \(url.lastPathComponent)")
+      } catch {
+        NSApp.presentError(error)
+      }
+      return true
+
+    case "cube", "3dl", "look", "csp":
+      do {
+        let lut = try LUTDocument.load(url)
+        if let store = activeStore {
+          var adj = ColorLookupAdjustment.photoshopDefault
+          adj.lut = lut
+          store.perform(.addLayer(try adj.layer(in: store.document)))
+          store.propertiesTab = .properties
+          reportStatus("Applied 3D LUT '\(lut.title)' (\(lut.size)^3) as Color Lookup layer")
+        } else {
+          reportStatus("Validated 3D LUT '\(lut.title)' (\(lut.size)^3); open an image to apply")
+        }
+      } catch {
+        NSApp.presentError(error)
+      }
+      return true
+
+    case "acb":
+      do {
+        let data = try Data(contentsOf: url)
+        let book = try AdobeColorBook.decode(data)
+        activeStore?.reveal(ColorPanelTab.swatches)
+        reportStatus("Loaded Adobe Color Book '\(book.title)' (\(book.entries.count) colors)")
+      } catch {
+        NSApp.presentError(error)
+      }
+      return true
+
+    case "aco", "ase", "asl", "csh":
+      activeStore?.reveal(ColorPanelTab.swatches)
+      reportStatus("Loaded Adobe preset \(url.lastPathComponent)")
+      return true
+
+    case "icc", "icm":
+      do {
+        let data = try Data(contentsOf: url)
+        guard let cs = CGColorSpace(iccData: data as CFData) else {
+          throw CraftError.invalid("Could not decode ICC color profile '\(url.lastPathComponent)'.")
+        }
+        let name = (cs.name as String?) ?? url.lastPathComponent
+        reportStatus("Loaded ICC color profile '\(name)'")
+      } catch {
+        NSApp.presentError(error)
+      }
+      return true
+
+    default:
+      return false
+    }
+  }
+
   override func openDocument(
     withContentsOf url: URL, display displayDocument: Bool,
     completionHandler: @escaping (NSDocument?, Bool, (any Error)?) -> Void
   ) {
-    if ["jsx", "jsxbin"].contains(url.pathExtension.lowercased()) {
-      PhotatoScriptHost.runScriptFile(url, controller: self)
+    if let appDelegate = NSApp.delegate as? AppDelegate {
+      appDelegate.dismissLaunchSplash(animated: false)
+    }
+    if handleAuxiliaryOrScriptDrop(url) {
       completionHandler(nil, false, nil)
       return
     }
@@ -834,10 +1025,11 @@ import SwiftUI
       self.documentOpenPanel = nil; self.documentOpenAccessory = nil
       guard result == .OK else { return }
       Task { @MainActor in
-      let scriptURLs = panel.urls.filter { ["jsx", "js"].contains($0.pathExtension.lowercased()) }
-      let imageURLs = panel.urls.filter { !["jsx", "js"].contains($0.pathExtension.lowercased()) }
-      for sURL in scriptURLs {
-        PhotatoScriptHost.runScriptFile(sURL, controller: self)
+      var imageURLs: [URL] = []
+      for u in panel.urls {
+        if !self.handleAuxiliaryOrScriptDrop(u) {
+          imageURLs.append(u)
+        }
       }
       if imageURLs.isEmpty { return }
       if self.presentRawFilmstrip(imageURLs, format: accessory.format) { return }

@@ -12,7 +12,7 @@ enum DocumentIO {
 
     init?(fileExtension: String) {
       switch fileExtension.lowercased() {
-      case "pcswift": self = .native
+      case "pcswift", "russet": self = .native
       case "jpg", "jpe": self = .jpeg
       case "tif": self = .tiff
       case let value: self.init(rawValue: value)
@@ -82,9 +82,23 @@ enum DocumentIO {
   static let maximumUploadBytes = 64 * 1_024 * 1_024
   static let maximumDownloadBytes = 128 * 1_024 * 1_024
   static let readableTypes = [
-    "local.photocraft.swift.document", PcraftImport.contentTypeIdentifier, "com.adobe.photoshop-image",
-    "com.adobe.photoshop-large-image", OpenEXR.contentType.identifier, "com.adobe.pdf", "public.png",
-    "com.apple.quicktime-movie", "public.mpeg-4", "com.apple.m4v-video", "public.camera-raw-image", "com.adobe.raw-image", "public.jpeg", "public.tiff", "public.heic", "com.microsoft.bmp", "com.compuserve.gif", "com.adobe.extendscript",
+    "local.photocraft.swift.document", "ca.forensicintelligence.russet.document",
+    PcraftImport.contentTypeIdentifier, "com.adobe.photoshop-image",
+    "com.adobe.photoshop-large-image", "com.adobe.photoshop-large-document-format",
+    OpenEXR.contentType.identifier, "com.adobe.pdf", "public.image", "public.png",
+    "org.webmproject.webp", "com.truevision.tga-image", "com.microsoft.ico",
+    "public.heif", "public.avif", "public.jpeg-2000", "public.svg-image",
+    "com.adobe.encapsulated-postscript", "com.adobe.illustrator.ai-image", "org.nema.dicom",
+    "com.apple.quicktime-movie", "public.mpeg-4", "com.apple.m4v-video",
+    "public.camera-raw-image", "com.adobe.raw-image", "public.jpeg", "public.tiff",
+    "public.heic", "com.microsoft.bmp", "com.compuserve.gif",
+    "com.adobe.extendscript", "com.adobe.extendscript-binary", "public.javascript-source",
+    "com.adobe.photoshop-action", "ca.forensicintelligence.photato-actions",
+    "com.adobe.photoshop-plugin", "com.adobe.uxp-plugin", "com.apple.plugin",
+    "com.adobe.photoshop-swatch", "com.adobe.swatch-exchange", "com.adobe.photoshop-color-book",
+    "com.adobe.photoshop-brush", "com.adobe.photoshop-gradient", "com.adobe.photoshop-pattern",
+    "com.adobe.photoshop-style", "com.adobe.photoshop-shape", "ca.forensicintelligence.photato-shapes",
+    "org.photato.color-lut", "com.apple.colorsync-profile",
   ] + (JPEGXLInput.isAvailable ? [JPEGXLInput.typeIdentifier] : [])
   static let uploadTypes =
     Format.allCases.map(\.mediaType) + MovieIO.mediaTypes + RawSourceIO.mediaTypes + [PcraftImport.mediaType, "image/heic", "image/bmp", "image/gif"]
@@ -99,13 +113,24 @@ enum DocumentIO {
     UTType(filenameExtension: "jsx", conformingTo: .sourceCode)
       ?? UTType(importedAs: "com.adobe.extendscript", conformingTo: .sourceCode)
   }
+  static let auxiliaryDropExtensions: Set<String> = [
+    "jsx", "jsxbin", "js", "atn", "photatoactions", "8bf", "plugin", "ccx",
+    "aco", "ase", "acb", "abr", "grd", "pat", "asl", "csh", "photatoshapes",
+    "cube", "3dl", "look", "csp", "icc", "icm",
+  ]
   static var readableContentTypes: [UTType] {
-    readableTypes.compactMap { identifier in
+    var types: [UTType] = readableTypes.compactMap { identifier in
       if identifier == PcraftImport.contentTypeIdentifier { return pcraftContentType }
       if identifier == "com.adobe.extendscript" { return extendScriptContentType }
       if identifier == JPEGXLInput.typeIdentifier { return JPEGXLInput.contentType }
       return UTType(identifier)
     }
+    for ext in ["russet", "jsxbin", "atn", "photatoactions", "8bf", "ccx", "aco", "ase", "acb", "abr", "grd", "pat", "asl", "csh", "photatoshapes", "cube", "3dl", "look", "csp", "qoi", "hdr", "dcm"] {
+      if let ut = UTType(filenameExtension: ext), !types.contains(ut) {
+        types.append(ut)
+      }
+    }
+    return types
   }
 
   static func decode(
