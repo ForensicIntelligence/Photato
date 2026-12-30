@@ -88,6 +88,8 @@ public final class MetalComputeEngine: @unchecked Sendable {
       "twirl_u8",
       "spherize_u8",
       "pinch_u8",
+      "hue_sat_master_rgb8",
+      "convolve3x3_cross_u8",
     ]
     var built: [String: MTLComputePipelineState] = [:]
     built.reserveCapacity(names.count)
@@ -108,7 +110,7 @@ public final class MetalComputeEngine: @unchecked Sendable {
     // Align up to 64 KB for clean reuse across similar image sizes
     let aligned = ((length + 65_535) / 65_536) * 65_536
     let reused: SendableBuffer? = pool.withLock { list in
-      if let idx = list.firstIndex(where: { $0.buffer.length >= length && $0.buffer.length <= aligned * 2 }) {
+      if let idx = list.firstIndex(where: { $0.buffer.length >= length && $0.buffer.length <= max(aligned * 4, 256 * 1024 * 1024) }) {
         return list.remove(at: idx)
       }
       return nil
@@ -118,11 +120,12 @@ public final class MetalComputeEngine: @unchecked Sendable {
   }
 
   private func releaseBuffer(_ buf: MTLBuffer) {
-    // Keep at most 6 pooled buffers up to 256 MB each to prevent unbounded RAM growth
-    guard buf.length <= 256 * 1024 * 1024 else { return }
+    // Keep up to 8 pooled buffers up to 1 GB each so large oblique Motion Blur
+    // and r=40 Gaussian Blur scratch buffers reuse with zero allocations.
+    guard buf.length <= 1024 * 1024 * 1024 else { return }
     let wrapped = SendableBuffer(buffer: buf)
     pool.withLock { list in
-      if list.count < 6 {
+      if list.count < 8 {
         list.append(wrapped)
       }
     }
@@ -139,6 +142,20 @@ public final class MetalComputeEngine: @unchecked Sendable {
     let h = max(1, pipeline.maxTotalThreadsPerThreadgroup / w)
     let tg = MTLSize(width: min(w, width), height: min(h, height), depth: 1)
     let grid = MTLSize(width: width, height: height, depth: 1)
+    encoder.dispatchThreads(grid, threadsPerThreadgroup: tg)
+  }
+
+  @inline(__always)
+  private func dispatch2DShaped(
+    encoder: MTLComputeCommandEncoder,
+    gridW: Int,
+    gridH: Int,
+    tgW: Int,
+    tgH: Int
+  ) {
+    guard gridW > 0, gridH > 0 else { return }
+    let tg = MTLSize(width: min(tgW, gridW), height: min(tgH, gridH), depth: 1)
+    let grid = MTLSize(width: gridW, height: gridH, depth: 1)
     encoder.dispatchThreads(grid, threadsPerThreadgroup: tg)
   }
 
@@ -381,7 +398,7 @@ public final class MetalComputeEngine: @unchecked Sendable {
     let maxW = w + 2 * pad
     let maxH = h + 2 * pad
     let bufBytes = maxW * maxH * 16 // int4 = 16 bytes/pixel
-    guard bufBytes <= 256 * 1024 * 1024,
+    guard bufBytes <= 512 * 1024 * 1024,
           let bufA = acquireBuffer(length: bufBytes),
           let bufB = acquireBuffer(length: bufBytes) else { return nil }
     defer { releaseBuffer(bufA); releaseBuffer(bufB) }
@@ -402,26 +419,27 @@ public final class MetalComputeEngine: @unchecked Sendable {
     var tmpBuf = bufB
 
     if useBox {
+      let boxChunk = 256
       var curW = maxW, curH = maxH
       for bw in widths {
         let nextW = curW - (bw - 1)
         let nextH = curH - (bw - 1)
-        struct BoxHParams { var srcW: Int32; var dstW: Int32; var h: Int32; var bw: Int32 }
-        var hp = BoxHParams(srcW: Int32(curW), dstW: Int32(nextW), h: Int32(curH), bw: Int32(bw))
+        struct BoxHParams { var srcW: Int32; var dstW: Int32; var h: Int32; var bw: Int32; var chunkW: Int32 }
+        var hp = BoxHParams(srcW: Int32(curW), dstW: Int32(nextW), h: Int32(curH), bw: Int32(bw), chunkW: Int32(boxChunk))
         enc.setComputePipelineState(boxHPSO)
         enc.setBuffer(curBuf, offset: 0, index: 0)
         enc.setBuffer(tmpBuf, offset: 0, index: 1)
         enc.setBytes(&hp, length: MemoryLayout<BoxHParams>.size, index: 2)
-        dispatch2D(encoder: enc, pipeline: boxHPSO, width: nextW, height: curH)
+        dispatch2DShaped(encoder: enc, gridW: (nextW + boxChunk - 1) / boxChunk, gridH: curH, tgW: 1, tgH: 64)
 
-        struct BoxVParams { var w: Int32; var srcH: Int32; var dstH: Int32; var bw: Int32; var denom: Int32; var halfD: Int32 }
+        struct BoxVParams { var w: Int32; var srcH: Int32; var dstH: Int32; var bw: Int32; var denom: Int32; var halfD: Int32; var chunkH: Int32 }
         let denom = bw * bw
-        var vp = BoxVParams(w: Int32(nextW), srcH: Int32(curH), dstH: Int32(nextH), bw: Int32(bw), denom: Int32(denom), halfD: Int32(denom / 2))
+        var vp = BoxVParams(w: Int32(nextW), srcH: Int32(curH), dstH: Int32(nextH), bw: Int32(bw), denom: Int32(denom), halfD: Int32(denom / 2), chunkH: Int32(boxChunk))
         enc.setComputePipelineState(boxVPSO)
         enc.setBuffer(tmpBuf, offset: 0, index: 0)
         enc.setBuffer(curBuf, offset: 0, index: 1)
         enc.setBytes(&vp, length: MemoryLayout<BoxVParams>.size, index: 2)
-        dispatch2D(encoder: enc, pipeline: boxVPSO, width: nextW, height: nextH)
+        dispatch2DShaped(encoder: enc, gridW: nextW, gridH: (nextH + boxChunk - 1) / boxChunk, tgW: 64, tgH: 1)
 
         curW = nextW; curH = nextH
       }
@@ -529,26 +547,27 @@ public final class MetalComputeEngine: @unchecked Sendable {
 
     guard let cb = queue.makeCommandBuffer(),
           let enc = cb.makeComputeCommandEncoder() else { return nil }
+    let boxChunk = 256
     var curW = maxW, curH = maxH
     for bw in widths {
       let nextW = curW - (bw - 1)
       let nextH = curH - (bw - 1)
-      struct BoxHParams { var srcW: Int32; var dstW: Int32; var h: Int32; var bw: Int32 }
-      var hp = BoxHParams(srcW: Int32(curW), dstW: Int32(nextW), h: Int32(curH), bw: Int32(bw))
+      struct BoxHParams { var srcW: Int32; var dstW: Int32; var h: Int32; var bw: Int32; var chunkW: Int32 }
+      var hp = BoxHParams(srcW: Int32(curW), dstW: Int32(nextW), h: Int32(curH), bw: Int32(bw), chunkW: Int32(boxChunk))
       enc.setComputePipelineState(boxHPSO)
       enc.setBuffer(bufA, offset: 0, index: 0)
       enc.setBuffer(bufB, offset: 0, index: 1)
       enc.setBytes(&hp, length: MemoryLayout<BoxHParams>.size, index: 2)
-      dispatch2D(encoder: enc, pipeline: boxHPSO, width: nextW, height: curH)
+      dispatch2DShaped(encoder: enc, gridW: (nextW + boxChunk - 1) / boxChunk, gridH: curH, tgW: 1, tgH: 64)
 
-      struct BoxVParams { var w: Int32; var srcH: Int32; var dstH: Int32; var bw: Int32; var denom: Int32; var halfD: Int32 }
+      struct BoxVParams { var w: Int32; var srcH: Int32; var dstH: Int32; var bw: Int32; var denom: Int32; var halfD: Int32; var chunkH: Int32 }
       let denom = bw * bw
-      var vp = BoxVParams(w: Int32(nextW), srcH: Int32(curH), dstH: Int32(nextH), bw: Int32(bw), denom: Int32(denom), halfD: Int32(denom / 2))
+      var vp = BoxVParams(w: Int32(nextW), srcH: Int32(curH), dstH: Int32(nextH), bw: Int32(bw), denom: Int32(denom), halfD: Int32(denom / 2), chunkH: Int32(boxChunk))
       enc.setComputePipelineState(boxVPSO)
       enc.setBuffer(bufB, offset: 0, index: 0)
       enc.setBuffer(bufA, offset: 0, index: 1)
       enc.setBytes(&vp, length: MemoryLayout<BoxVParams>.size, index: 2)
-      dispatch2D(encoder: enc, pipeline: boxVPSO, width: nextW, height: nextH)
+      dispatch2DShaped(encoder: enc, gridW: nextW, gridH: (nextH + boxChunk - 1) / boxChunk, tgW: 64, tgH: 1)
       curW = nextW; curH = nextH
     }
     enc.endEncoding()
@@ -618,15 +637,16 @@ public final class MetalComputeEngine: @unchecked Sendable {
     guard let cb = queue.makeCommandBuffer(),
           let enc = cb.makeComputeCommandEncoder() else { return nil }
 
+    let mbChunk = 256
     let finalBuf: MTLBuffer
     if abs(slope) < 1e-6 {
-      struct MBoxParams { var w: Int32; var h: Int32; var left: Int32; var right: Int32; var taps: Int32; var bias: Int32 }
-      var mp = MBoxParams(w: Int32(w), h: Int32(h), left: Int32(left), right: Int32(right), taps: Int32(taps), bias: Int32(bias))
+      struct MBoxParams { var w: Int32; var h: Int32; var left: Int32; var right: Int32; var taps: Int32; var bias: Int32; var chunkW: Int32 }
+      var mp = MBoxParams(w: Int32(w), h: Int32(h), left: Int32(left), right: Int32(right), taps: Int32(taps), bias: Int32(bias), chunkW: Int32(mbChunk))
       enc.setComputePipelineState(boxHPSO)
       enc.setBuffer(bufA, offset: 0, index: 0)
       enc.setBuffer(bufB, offset: 0, index: 1)
       enc.setBytes(&mp, length: MemoryLayout<MBoxParams>.size, index: 2)
-      dispatch2D(encoder: enc, pipeline: boxHPSO, width: w, height: h)
+      dispatch2DShaped(encoder: enc, gridW: (w + mbChunk - 1) / mbChunk, gridH: h, tgW: 1, tgH: 64)
       finalBuf = bufB
     } else {
       var shifts = [Float](repeating: 0, count: w)
@@ -648,13 +668,13 @@ public final class MetalComputeEngine: @unchecked Sendable {
       dispatch2D(encoder: enc, pipeline: shearPSO, width: w, height: hs)
 
       // Pass 2: 1D horizontal box blur (bufB -> bufA)
-      struct MBoxParams { var w: Int32; var h: Int32; var left: Int32; var right: Int32; var taps: Int32; var bias: Int32 }
-      var mp = MBoxParams(w: Int32(w), h: Int32(hs), left: Int32(left), right: Int32(right), taps: Int32(taps), bias: Int32(bias))
+      struct MBoxParams { var w: Int32; var h: Int32; var left: Int32; var right: Int32; var taps: Int32; var bias: Int32; var chunkW: Int32 }
+      var mp = MBoxParams(w: Int32(w), h: Int32(hs), left: Int32(left), right: Int32(right), taps: Int32(taps), bias: Int32(bias), chunkW: Int32(mbChunk))
       enc.setComputePipelineState(boxHPSO)
       enc.setBuffer(bufB, offset: 0, index: 0)
       enc.setBuffer(bufA, offset: 0, index: 1)
       enc.setBytes(&mp, length: MemoryLayout<MBoxParams>.size, index: 2)
-      dispatch2D(encoder: enc, pipeline: boxHPSO, width: w, height: hs)
+      dispatch2DShaped(encoder: enc, gridW: (w + mbChunk - 1) / mbChunk, gridH: hs, tgW: 1, tgH: 64)
 
       // Pass 3: inverse vertical shear (bufA -> bufB)
       var sp3 = ShearParams(w: Int32(w), inH: Int32(hs), outH: Int32(h), padY: Int32(padY), sign: 1.0, maxVal: 255)
@@ -828,6 +848,107 @@ public final class MetalComputeEngine: @unchecked Sendable {
     enc.setBytes(&mp, length: MemoryLayout<MosParams>.size, index: 2)
     dispatch2D(encoder: enc, pipeline: psoFill, width: w, height: h)
 
+    enc.endEncoding()
+    cb.commit()
+    cb.waitUntilCompleted()
+    guard cb.status == .completed else { return nil }
+
+    return Surface.fromPackedRGBA8Parallel(
+      dstBuf.contents().assumingMemoryBound(to: UInt8.self),
+      width: w, height: h, colorEncoding: surface.colorEncoding)
+  }
+
+  // MARK: - 7b. Master Hue/Saturation & 3x3 Sharpen / Sharpen More (RGB8, 0-bit exact)
+
+  public func hueSatMasterRGB8(
+    _ surface: Surface,
+    hShift: Int,
+    sat: Int,
+    sBytePos: Int,
+    sByteNeg: Int,
+    light: Int,
+    lScale: Int
+  ) -> Surface? {
+    guard isAvailable, surface.depth == .u8,
+          let queue, let pso = pipelines["hue_sat_master_rgb8"] else { return nil }
+    let w = surface.width, h = surface.height, n = w * h
+    guard n > 0,
+          let srcBuf = acquireBuffer(length: n * 4),
+          let dstBuf = acquireBuffer(length: n * 4) else { return nil }
+    defer { releaseBuffer(srcBuf); releaseBuffer(dstBuf) }
+
+    surface.packRGBA8Parallel(into: srcBuf.contents().assumingMemoryBound(to: UInt8.self))
+
+    struct HSParams {
+      var count: UInt32
+      var hShift: Int32
+      var sat: Int32
+      var sBytePos: Int32
+      var sByteNeg: Int32
+      var light: Int32
+      var lScale: Int32
+    }
+    var hp = HSParams(
+      count: UInt32(n),
+      hShift: Int32(hShift),
+      sat: Int32(sat),
+      sBytePos: Int32(sBytePos),
+      sByteNeg: Int32(sByteNeg),
+      light: Int32(light),
+      lScale: Int32(lScale)
+    )
+    guard let cb = queue.makeCommandBuffer(),
+          let enc = cb.makeComputeCommandEncoder() else { return nil }
+    enc.setComputePipelineState(pso)
+    enc.setBuffer(srcBuf, offset: 0, index: 0)
+    enc.setBuffer(dstBuf, offset: 0, index: 1)
+    enc.setBytes(&hp, length: MemoryLayout<HSParams>.size, index: 2)
+    dispatch1D(encoder: enc, pipeline: pso, count: n)
+    enc.endEncoding()
+    cb.commit()
+    cb.waitUntilCompleted()
+    guard cb.status == .completed else { return nil }
+
+    return Surface.fromPackedRGBA8Parallel(
+      dstBuf.contents().assumingMemoryBound(to: UInt8.self),
+      width: w, height: h, colorEncoding: surface.colorEncoding)
+  }
+
+  public func convolve3x3CrossRGB8(
+    _ surface: Surface,
+    center: Int,
+    ortho: Int,
+    diag: Int,
+    shift: Int,
+    bias: Int
+  ) -> Surface? {
+    guard isAvailable, surface.depth == .u8,
+          let queue, let pso = pipelines["convolve3x3_cross_u8"] else { return nil }
+    let w = surface.width, h = surface.height, n = w * h
+    guard n > 0,
+          let srcBuf = acquireBuffer(length: n * 4),
+          let dstBuf = acquireBuffer(length: n * 4) else { return nil }
+    defer { releaseBuffer(srcBuf); releaseBuffer(dstBuf) }
+
+    surface.packRGBA8Parallel(into: srcBuf.contents().assumingMemoryBound(to: UInt8.self))
+
+    struct ConvParams {
+      var w: Int32; var h: Int32
+      var center: Int32; var ortho: Int32; var diag: Int32
+      var shift: Int32; var bias: Int32
+    }
+    var cp = ConvParams(
+      w: Int32(w), h: Int32(h),
+      center: Int32(center), ortho: Int32(ortho), diag: Int32(diag),
+      shift: Int32(shift), bias: Int32(bias)
+    )
+    guard let cb = queue.makeCommandBuffer(),
+          let enc = cb.makeComputeCommandEncoder() else { return nil }
+    enc.setComputePipelineState(pso)
+    enc.setBuffer(srcBuf, offset: 0, index: 0)
+    enc.setBuffer(dstBuf, offset: 0, index: 1)
+    enc.setBytes(&cp, length: MemoryLayout<ConvParams>.size, index: 2)
+    dispatch2D(encoder: enc, pipeline: pso, width: w, height: h)
     enc.endEncoding()
     cb.commit()
     cb.waitUntilCompleted()
@@ -1150,38 +1271,53 @@ kernel void pad_u8_to_i32(
   dst[y * p.curW + x] = int4(src[sy * p.w + sx]);
 }
 
-struct BoxHParams { int srcW, dstW, h, bw; };
+struct BoxHParams { int srcW, dstW, h, bw, chunkW; };
 kernel void box_h_i32(
   device const int4* src [[buffer(0)]],
   device int4* dst [[buffer(1)]],
   constant BoxHParams& p [[buffer(2)]],
   uint2 gid [[thread_position_in_grid]]
 ) {
-  int x = int(gid.x), y = int(gid.y);
-  if (x >= p.dstW || y >= p.h) return;
-  int base = y * p.srcW + x;
+  int x0 = int(gid.x) * p.chunkW;
+  int y = int(gid.y);
+  if (x0 >= p.dstW || y >= p.h) return;
+  int x1 = min(x0 + p.chunkW, p.dstW);
+  int srcRow = y * p.srcW;
+  int dstRow = y * p.dstW;
+  int bw = p.bw;
   int4 acc = int4(0);
-  for (int k = 0; k < p.bw; k++) {
-    acc += src[base + k];
+  for (int k = 0; k < bw; k++) {
+    acc += src[srcRow + x0 + k];
   }
-  dst[y * p.dstW + x] = acc;
+  dst[dstRow + x0] = acc;
+  for (int x = x0 + 1; x < x1; x++) {
+    acc = acc - src[srcRow + x - 1] + src[srcRow + x + bw - 1];
+    dst[dstRow + x] = acc;
+  }
 }
 
-struct BoxVParams { int w, srcH, dstH, bw, denom, halfD; };
+struct BoxVParams { int w, srcH, dstH, bw, denom, halfD, chunkH; };
 kernel void box_v_i32_div(
   device const int4* src [[buffer(0)]],
   device int4* dst [[buffer(1)]],
   constant BoxVParams& p [[buffer(2)]],
   uint2 gid [[thread_position_in_grid]]
 ) {
-  int x = int(gid.x), y = int(gid.y);
-  if (x >= p.w || y >= p.dstH) return;
+  int x = int(gid.x);
+  int y0 = int(gid.y) * p.chunkH;
+  if (x >= p.w || y0 >= p.dstH) return;
+  int y1 = min(y0 + p.chunkH, p.dstH);
+  int bw = p.bw;
+  int w = p.w;
   int4 acc = int4(0);
-  int base = y * p.w + x;
-  for (int k = 0; k < p.bw; k++) {
-    acc += src[base + k * p.w];
+  for (int k = 0; k < bw; k++) {
+    acc += src[(y0 + k) * w + x];
   }
-  dst[y * p.w + x] = (acc + p.halfD) / p.denom;
+  dst[y0 * w + x] = (acc + p.halfD) / p.denom;
+  for (int y = y0 + 1; y < y1; y++) {
+    acc = acc - src[(y - 1) * w + x] + src[(y + bw - 1) * w + x];
+    dst[y * w + x] = (acc + p.halfD) / p.denom;
+  }
 }
 
 struct FIRParams { int w, h, rad, sum, halfSum; };
@@ -1264,22 +1400,30 @@ kernel void highpass_combine_u8(
   orig[gid] = uchar4(uchar(or_), uchar(og_), uchar(ob_), s.w);
 }
 
-// 6. Motion Blur (1D Horizontal Box + 128-Phase Keys a=-0.75 Vertical Shear)
-struct MBoxParams { int w, h, left, right, taps, bias; };
+// 6. Motion Blur (Chunked O(1) 1D Horizontal Box + 128-Phase Keys a=-0.75 Vertical Shear)
+struct MBoxParams { int w, h, left, right, taps, bias, chunkW; };
 kernel void motion_blur_box_h_i32(
   device const int4* src [[buffer(0)]],
   device int4* dst [[buffer(1)]],
   constant MBoxParams& p [[buffer(2)]],
   uint2 gid [[thread_position_in_grid]]
 ) {
-  int x = int(gid.x), y = int(gid.y);
-  if (x >= p.w || y >= p.h) return;
+  int x0 = int(gid.x) * p.chunkW;
+  int y = int(gid.y);
+  if (x0 >= p.w || y >= p.h) return;
+  int x1 = min(x0 + p.chunkW, p.w);
   int row = y * p.w;
   int4 acc = int4(0);
   for (int k = -p.left; k <= p.right; k++) {
-    acc += src[row + clamp(x + k, 0, p.w - 1)];
+    acc += src[row + clamp(x0 + k, 0, p.w - 1)];
   }
-  dst[row + x] = (acc + p.bias) / p.taps;
+  dst[row + x0] = (acc + p.bias) / p.taps;
+  for (int x = x0 + 1; x < x1; x++) {
+    int remX = clamp(x - 1 - p.left, 0, p.w - 1);
+    int addX = clamp(x + p.right, 0, p.w - 1);
+    acc = acc - src[row + remX] + src[row + addX];
+    dst[row + x] = (acc + p.bias) / p.taps;
+  }
 }
 
 inline float bicubicWeightKeys(float t) {
@@ -1617,6 +1761,106 @@ kernel void pinch_u8(
   float u = 1.0f - rq * rq;
   float s = 1.0f + p.k * u * u;
   dst[y * p.w + x] = sampleDistortU8(src, p.w, p.h, cx + dx * s, cy + dy * s);
+}
+
+struct HSParams {
+  uint count;
+  int hShift;
+  int sat;
+  int sBytePos;
+  int sByteNeg;
+  int light;
+  int lScale;
+};
+
+kernel void hue_sat_master_rgb8(
+  device const uchar4* src [[buffer(0)]],
+  device uchar4* dst [[buffer(1)]],
+  constant HSParams& p [[buffer(2)]],
+  uint gid [[thread_position_in_grid]]
+) {
+  if (gid >= p.count) return;
+  uchar4 px = src[gid];
+  int r = int(px.x), g = int(px.y), b = int(px.z);
+  if (p.light < 0) {
+    r = (r * p.lScale + 127) / 255;
+    g = (g * p.lScale + 127) / 255;
+    b = (b * p.lScale + 127) / 255;
+  } else if (p.light > 0) {
+    r += ((255 - r) * p.lScale + 127) / 255;
+    g += ((255 - g) * p.lScale + 127) / 255;
+    b += ((255 - b) * p.lScale + 127) / 255;
+  }
+  int mx = max(r, max(g, b));
+  int mn = min(r, min(g, b));
+  int d0 = mx - mn;
+  if (d0 == 0) {
+    uchar v = uchar(mx);
+    dst[gid] = uchar4(v, v, v, px.w);
+    return;
+  }
+  int halfD = d0 >> 1;
+  int sec, f;
+  if (mx == r) {
+    if (g >= b) { sec = 0; f = ((g - b) * 255 + halfD) / d0; }
+    else { sec = 5; f = 255 - (((b - g) * 255 + halfD) / d0); }
+  } else if (mx == g) {
+    if (b >= r) { sec = 2; f = ((b - r) * 255 + halfD) / d0; }
+    else { sec = 1; f = 255 - (((r - b) * 255 + halfD) / d0); }
+  } else {
+    if (r >= g) { sec = 4; f = ((r - g) * 255 + halfD) / d0; }
+    else { sec = 3; f = 255 - (((g - r) * 255 + halfD) / d0); }
+  }
+  int hIdx = (((sec * 255 + f + p.hShift) % 1530) + 1530) % 1530;
+  int s = mx + mn;
+  int d = d0;
+  int maxD = min(s, 510 - s);
+  if (p.sat > 0 && maxD > 0) {
+    int den = max(1, 255 - p.sBytePos);
+    d = min(maxD, (d * 255 + (den - 1) / 2) / den);
+  } else if (p.sat < 0) {
+    d = (d * (255 - p.sByteNeg) + 127) / 255;
+  }
+  mx = (s + d) >> 1;
+  mn = (s - d) >> 1;
+  d = mx - mn;
+  int sec2 = hIdx / 255;
+  int rem = hIdx % 255;
+  int up = mn + ((d * rem + 127) >> 8);
+  int dn = mn + ((d * (255 - rem) + 127) >> 8);
+  int orr, ogg, obb;
+  if (sec2 == 0) { orr = mx; ogg = up; obb = mn; }
+  else if (sec2 == 1) { orr = dn; ogg = mx; obb = mn; }
+  else if (sec2 == 2) { orr = mn; ogg = mx; obb = up; }
+  else if (sec2 == 3) { orr = mn; ogg = dn; obb = mx; }
+  else if (sec2 == 4) { orr = up; ogg = mn; obb = mx; }
+  else { orr = mx; ogg = mn; obb = dn; }
+  dst[gid] = uchar4(uchar(orr), uchar(ogg), uchar(obb), px.w);
+}
+
+struct ConvParams {
+  int w, h, center, ortho, diag, shift, bias;
+};
+
+kernel void convolve3x3_cross_u8(
+  device const uchar4* src [[buffer(0)]],
+  device uchar4* dst [[buffer(1)]],
+  constant ConvParams& p [[buffer(2)]],
+  uint2 gid [[thread_position_in_grid]]
+) {
+  int x = int(gid.x), y = int(gid.y);
+  if (x >= p.w || y >= p.h) return;
+  int xm = max(0, x - 1), xp = min(p.w - 1, x + 1);
+  int ym = max(0, y - 1), yp = min(p.h - 1, y + 1);
+  int rU = ym * p.w, rC = y * p.w, rD = yp * p.w;
+  uchar4 cc = src[rC + x];
+  int3 s = p.center * int3(cc.xyz)
+         + p.ortho * (int3(src[rU + x].xyz) + int3(src[rD + x].xyz) + int3(src[rC + xm].xyz) + int3(src[rC + xp].xyz));
+  if (p.diag != 0) {
+    s += p.diag * (int3(src[rU + xm].xyz) + int3(src[rU + xp].xyz) + int3(src[rD + xm].xyz) + int3(src[rD + xp].xyz));
+  }
+  int3 out3 = clamp((s + p.bias) >> p.shift, int3(0), int3(255));
+  dst[rC + x] = uchar4(uchar(out3.x), uchar(out3.y), uchar(out3.z), cc.w);
 }
 """
 }

@@ -1233,6 +1233,11 @@ public enum PhotoshopCalibratedEngine {
       let sBytePos = (abs(sat) * 255) / 100
       let sByteNeg = Int((Double(abs(sat)) * 255.0 / 100.0).rounded())
       let lScale = light < 0 ? Int((255.0 * (1.0 + Double(light) / 100.0)).rounded()) : Int((255.0 * Double(light) / 100.0).rounded())
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+         let gpu = MetalComputeEngine.shared.hueSatMasterRGB8(
+           surface, hShift: hShift, sat: sat, sBytePos: sBytePos, sByteNeg: sByteNeg, light: light, lScale: lScale) {
+        return gpu
+      }
       let fLut = (0..<256).map { Float($0) / 255.0 }
       return surface.parallelMapPixels { p in
         var r = Int((unit(p.r) * 255).rounded())
@@ -2459,6 +2464,11 @@ public enum PhotoshopCalibratedEngine {
     guard n > 0 else { return surface }
     let maxInt = surface.depth == .u8 ? 255 : 32_768
     if surface.depth == .u8 {
+      if MetalComputeEngine.shouldUseGPU(pixelCount: n),
+         let gpu = MetalComputeEngine.shared.convolve3x3CrossRGB8(
+           surface, center: center, ortho: ortho, diag: diag, shift: shift, bias: bias) {
+        return gpu
+      }
       var packed = [UInt8](repeating: 0, count: n * 4)
       packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
       var outPacked = [UInt8](repeating: 0, count: n * 4)
@@ -2552,10 +2562,153 @@ public enum PhotoshopCalibratedEngine {
     let midRank = winCount / 2
 
     if surface.depth == .u8 {
-      // Exact parallel Huang's sliding-column histogram + 16-bin coarse bucket accelerator (0-bit identical).
       var packed = [UInt8](repeating: 0, count: n * 4)
       packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
       var outPacked = [UInt8](repeating: 0, count: n * 4)
+      if r >= 3 && r <= 120 && n >= 4096 {
+        // Exact 2D Tile-Parallel Perreault-Hebert O(1) Constant-Time Lazy-Bucket Median using
+        // 128x128 L1D-resident tiles (~38 KB/core), u8 bucket-major column histograms (max 241 <= 255),
+        // and ARM64 NEON widening SIMD16 updates (0-bit identical to naive full-window median).
+        let winW = 2 * r + 1
+        let tileW = 128
+        let tileH = 128
+        let tilesX = (w + tileW - 1) / tileW
+        let tilesY = (h + tileH - 1) / tileH
+        let totalTiles = tilesX * tilesY
+        packed.withUnsafeBufferPointer { srcBuf in
+          outPacked.withUnsafeMutableBufferPointer { dstBuf in
+            nonisolated(unsafe) let src = srcBuf.baseAddress!
+            nonisolated(unsafe) let dst = dstBuf.baseAddress!
+            let rowStride = w * 4
+            DispatchQueue.concurrentPerform(iterations: totalTiles) { tid in
+              let txIdx = tid % tilesX
+              let tyIdx = tid / tilesX
+              let x0 = txIdx * tileW
+              let y0 = tyIdx * tileH
+              let x1 = min(w, x0 + tileW)
+              let y1 = min(h, y0 + tileH)
+              let tw = x1 - x0
+              let colW = tw + 2 * r
+
+              var colCoarse = [SIMD16<UInt8>](repeating: .zero, count: colW)
+              var colFine = [SIMD16<UInt8>](repeating: .zero, count: 16 * colW)
+              var srcXOff = [Int](repeating: 0, count: colW)
+              for cx in 0..<colW {
+                srcXOff[cx] = min(w - 1, max(0, x0 - r + cx)) * 4
+              }
+
+              for y in y0..<y1 {
+                let rOff = y * rowStride
+                for x in x0..<x1 {
+                  dst[rOff + x * 4 + 3] = src[rOff + x * 4 + 3]
+                }
+              }
+
+              for ch in 0..<3 {
+                if ch > 0 {
+                  for i in 0..<colW { colCoarse[i] = .zero }
+                  for i in 0..<(16 * colW) { colFine[i] = .zero }
+                }
+
+                for dy in -r...r {
+                  let sy = min(h - 1, max(0, y0 + dy)) * rowStride + ch
+                  for cx in 0..<colW {
+                    let v = Int(src[sy + srcXOff[cx]])
+                    let b = v >> 4
+                    colCoarse[cx][b] &+= 1
+                    colFine[b * colW + cx][v & 15] &+= 1
+                  }
+                }
+
+                var kFine = [SIMD16<UInt16>](repeating: .zero, count: 16)
+                var fineValidX = [Int](repeating: -1, count: 16)
+
+                for y in y0..<y1 {
+                  if y > y0 {
+                    let outY = min(h - 1, max(0, y - 1 - r))
+                    let inY = min(h - 1, max(0, y + r))
+                    if outY != inY {
+                      let outRow = outY * rowStride + ch
+                      let inRow = inY * rowStride + ch
+                      for cx in 0..<colW {
+                        let xo = srcXOff[cx]
+                        let ov = Int(src[outRow + xo])
+                        let iv = Int(src[inRow + xo])
+                        if ov != iv {
+                          let ob = ov >> 4
+                          let ib = iv >> 4
+                          colCoarse[cx][ob] &-= 1
+                          colFine[ob * colW + cx][ov & 15] &-= 1
+                          colCoarse[cx][ib] &+= 1
+                          colFine[ib * colW + cx][iv & 15] &+= 1
+                        }
+                      }
+                    }
+                  }
+
+                  var kCoarse: SIMD16<UInt16> = .zero
+                  for dx in 0..<winW {
+                    kCoarse &+= SIMD16<UInt16>(clamping: colCoarse[dx])
+                  }
+                  for b in 0..<16 { fineValidX[b] = -1 }
+
+                  let outRow = y * rowStride + ch
+                  for tx in 0..<tw {
+                    if tx > 0 {
+                      kCoarse = (kCoarse &- SIMD16<UInt16>(clamping: colCoarse[tx - 1]))
+                        &+ SIMD16<UInt16>(clamping: colCoarse[tx - 1 + winW])
+                    }
+                    var acc = 0
+                    var bucket = 0
+                    while bucket < 16 {
+                      let next = acc + Int(kCoarse[bucket])
+                      if next > midRank { break }
+                      acc = next
+                      bucket += 1
+                    }
+                    if bucket > 15 { bucket = 15 }
+                    let rem = midRank - acc
+
+                    let prev = fineValidX[bucket]
+                    let bucketBase = bucket * colW
+                    if prev < 0 || (tx - prev) >= winW {
+                      var sum: SIMD16<UInt16> = .zero
+                      let startC = bucketBase + tx
+                      let endC = startC + winW
+                      for cIdx in startC..<endC {
+                        sum &+= SIMD16<UInt16>(clamping: colFine[cIdx])
+                      }
+                      kFine[bucket] = sum
+                    } else if prev < tx {
+                      var cur = kFine[bucket]
+                      for k in prev..<tx {
+                        cur = (cur &- SIMD16<UInt16>(clamping: colFine[bucketBase + k]))
+                          &+ SIMD16<UInt16>(clamping: colFine[bucketBase + k + winW])
+                      }
+                      kFine[bucket] = cur
+                    }
+                    fineValidX[bucket] = tx
+
+                    let fineVec = kFine[bucket]
+                    var acc2 = 0
+                    var off = 0
+                    while off < 16 {
+                      acc2 += Int(fineVec[off])
+                      if acc2 > rem { break }
+                      off += 1
+                    }
+                    dst[outRow + (x0 + tx) * 4] = UInt8((bucket << 4) | min(15, off))
+                  }
+                }
+              }
+            }
+          }
+        }
+        return outPacked.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+        }
+      }
+      // Small-radius (r <= 2) or tiny image fallback: exact parallel Huang sliding-column histogram.
       packed.withUnsafeBufferPointer { srcBuf in
         outPacked.withUnsafeMutableBufferPointer { dstBuf in
           nonisolated(unsafe) let src = srcBuf.baseAddress!
