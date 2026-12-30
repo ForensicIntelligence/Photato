@@ -956,7 +956,7 @@ import SwiftUI
     splashDismissTask?.cancel()
     splashDismissTask = Task { @MainActor [weak self] in
       model.advance(to: 1.0, message: "Ready.")
-      let fadeDuration: TimeInterval = 3.0
+      let fadeDuration: TimeInterval = 1.5
       let start = ProcessInfo.processInfo.systemUptime
       while !Task.isCancelled {
         guard let self, let window = self.splashWindow else { return }
