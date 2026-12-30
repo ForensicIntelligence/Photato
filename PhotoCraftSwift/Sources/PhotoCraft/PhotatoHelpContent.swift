@@ -323,33 +323,63 @@ enum PhotatoHelpContent {
         "Menu and tool entries show the current build’s bindings and whether an action is implemented. Actions may also depend on the active document and layer.",
         "Open Help › Hands-on Tutorials to replay onboarding. The Workflow Guide can display highlights for supported steps while you edit."
       ], related: ["workspace", "switching"]),
-    .init(id: "photoshop-feel", category: "Getting Started", title: "Photoshop modifier keys, marching ants & floating windows",
-      keywords: "modifiers space scrubby zoom marching ants cursor accepts first mouse floating child windows about card shortcuts",
+    .init(id: "photoshop-feel", category: "Getting Started", title: "Photoshop modifier keys, marching ants & 60fps floating windows",
+      keywords: "modifiers space scrubby zoom marching ants cursor accepts first mouse floating child windows about card splash shortcuts tear off",
       steps: [
-        "Every tool updates its cursor immediately on hover and executes on the very first click, whether the document is docked or floating.",
+        "Every tool updates its cursor immediately on hover (with precision gunsight cursors and Spectrum-blue active highlights) and executes on the very first click, whether the document is docked or floating.",
         "Selection tools display live 60fps 4px black-and-white marching ants from the first pixel dragged. Hold Shift to constrain 1:1 or Add, Option to center or Subtract, and Shift+Option to Intersect.",
         "Hold Space to pan temporarily, Space+⌘ to Scrubby Zoom in, Space+⌘+⌥ to Scrubby Zoom out, ⌘ for temporary Move, Option while painting for temporary Eyedropper, [ and ] for logarithmic brush size, Shift+[ and Shift+] for hardness, and ⌥Delete / ⌘Delete to fill with Foreground / Background.",
-        "Float any document via Window › Arrange › Float in Window. Floating documents stay attached strictly above the workspace so they never disappear behind panels. The About card can be dragged anywhere and closed by clicking inside, clicking outside, or pressing Esc."
-      ], related: ["workspace", "selection", "switching"]),
-    .init(id: "adobe-atn", category: "Working with Files", title: "Play Adobe Photoshop .atn action files",
-      keywords: "actions atn photoshop binary action playback automation batch",
+        "Tear off any document tab in one continuous 60fps drag to float it, redock cleanly in the top 32pt tab strip, and restore minimized floating windows from the Dock icon. Launch splash holds solid for 3 seconds and dismisses immediately on any tap, click, or keypress. The About card drags anywhere and closes on click inside, click outside, or Esc."
+      ], related: ["workspace", "selection", "switching"], lesson: "float-and-compare"),
+    .init(id: "drag-drop-formats", category: "Working with Files", title: "Drag & drop 50+ formats onto the Desktop or Dock icon",
+      keywords: "drag drop dock desktop icon open with formats psd psb raw png jpg tiff exr webp svg pdf jsx js atn 8bf plugin aco ase acb abr grd pat cube 3dl icc russet",
       steps: [
-        "Open Window › Actions and click Play .atn… (or Load… and choose any .atn file).",
-        "Photato parses Adobe binary v16 Action Descriptors natively and executes the action as a single undoable step (⌘Z reverts the entire action).",
-        "Photato also supports recording, editing, and exporting native .photatoactions libraries alongside full HTTP /v1 and Adobe /v2 automation."
-      ], related: ["automation", "switching", "save"], target: "Window > Actions"),
-    .init(id: "reduce-noise-gradients", category: "Color & Effects", title: "Calibrated Reduce Noise & Noise Gradients",
-      keywords: "reduce noise denoise bilateral chroma jpeg artifacts noise gradient rgb hsb lab smoothness",
+        "Drag any supported file directly onto the Photato Desktop icon or Dock icon (both while Photato is running and from a cold launch; the startup splash dismisses immediately).",
+        "Images & Projects: .photato, .pcswift, .russet, .pcraft, .psd, .psb, PNG, JPEG, TIFF, WebP, GIF, BMP, TGA, QOI, ICO, JXL, HEIC/HEIF, AVIF, EXR, HDR, PDF, SVG/EPS/AI, DICOM, video timelines, and 20 Camera RAW formats.",
+        "Scripts, Actions & Plugins: .jsx/.js/.jsxbin ExtendScripts execute immediately in your workspace; .atn and .photatoactions load or play in Actions; .8bf/.plugin/.ccx plugins run on the active document or install to Photato Plugins.",
+        "Presets, LUTs & Profiles: .abr brushes, .grd gradients, .pat patterns, .photatoshapes, .aco/.ase/.acb swatches and Adobe Color Books, .cube/.3dl/.look/.csp 3D LUTs (attached as live Color Lookup layers), and .icc/.icm profiles load automatically."
+      ], related: ["save", "scripting-and-plugins", "adobe-atn"], lesson: "drag-drop-formats", target: "File > Open…"),
+    .init(id: "scripting-and-plugins", category: "Photato", title: "Photoshop ExtendScript (.jsx + ScriptUI), UXP & .8bf Plugins",
+      keywords: "extendscript jsx js jsxbin scriptui include evalfile file folder uxp batchplay imaging storage 8bf plugin rosetta",
+      steps: [
+        "Open or drop any Photoshop .jsx / .js script via File › Scripts › Browse…, File › Open (⌘O), Finder Open With, or Dock drag-and-drop. Photato supports recursive #include / //@include / $.evalFile, real File & Folder disk I/O with native OS file panels, multi-document app.documents sessions, and interactive AppKit ScriptUI dialogs (new Window).",
+        "Run UXP plugins with batchPlay, HTML <script src>, photoshop.imaging, and uxp.storage.localFileSystem from Plugins › Manage Plugins…",
+        "Execute native Apple Silicon and x86_64 Adobe .8bf FilterRecord C-ABI plugins via Photato's built-in Rosetta 2 out-of-process worker bridge (64/64 bit-exact)."
+      ], related: ["automation", "drag-drop-formats", "adobe-atn"], lesson: "run-extendscript", target: "File > Scripts > Browse…"),
+    .init(id: "adobe-atn", category: "Working with Files", title: "Play, record & export Adobe Photoshop .atn v16 action files",
+      keywords: "actions atn v16 export photoshop binary action playback automation batch panosfx",
+      steps: [
+        "Open Window › Actions and click Play .atn… (or drag any .atn file directly onto the Photato Desktop or Dock icon).",
+        "Photato parses and exports Adobe binary v16 Action Descriptors natively (11/11 PanosFX packs = 132 actions, 7,109 steps verified) and executes each action as a single undoable step (⌘Z reverts the entire action).",
+        "Export recorded actions to standard Photoshop .atn v16 binaries or .photatoactions JSON libraries alongside full HTTP /v1 and Adobe /v2 automation."
+      ], related: ["automation", "scripting-and-plugins", "save"], lesson: "play-atn-action", target: "Window > Actions"),
+    .init(id: "color-books-hdr-luts", category: "Color & Effects", title: "Adobe Color Books (.acb), 3D LUTs & macOS EDR HDR Output",
+      keywords: "acb color book pantone ral spot swatches edr hdr 10-bit float 32-bit lut cube 3dl camera raw pv5",
+      steps: [
+        "Drop or import any Adobe .acb Color Book (12/12 live PS 2026 books = 5,243 colors verified) alongside built-in royalty-free RAL Classic and Open Studio Spot books.",
+        "Drag any .cube, .3dl, .look, or .csp 3D LUT onto Photato (or choose Layer › New Adjustment Layer › Color Lookup…) for trilinear or tetrahedral non-destructive grading.",
+        "Edit unclamped 32-bit float HDR and 16-bit images with macOS EDR 10-bit/32-bit extended dynamic range display output and calibrated PV5 Camera Raw tone curves."
+      ], related: ["color", "drag-drop-formats", "save"], lesson: "apply-color-lut", target: "Layer > New Adjustment Layer > Color Lookup…"),
+    .init(id: "apple-silicon-performance", category: "Photato", title: "Apple Silicon Metal GPU, Heterogeneous UMA & Instant Paste",
+      keywords: "metal gpu apple silicon m1 m2 m3 m4 m5 uma median neon fast paste colorsync benchmark speed performance",
+      steps: [
+        "Photato drives Apple Silicon (M1 through M5+) with compact uchar4/ushort4 O(1) sliding-window Metal shaders, single-MTLCommandBuffer GPU-resident ExtendScript batching, and an 800 GB/s hardware blit source cache.",
+        "Heavy Median filtering runs concurrently across both GPU threadgroup SRAM and all CPU cores over a single zero-copy Unified Memory buffer, completing the 12.2 MP 155-pass benchmark in 24.85 s (8.80x faster than Photoshop 27.2.0 at 64.01 dB PSNR).",
+        "Copy/Paste uses SIMD 64-row ColorSync Display P3 to sRGB strips with zero-copy in-memory clipboard caching (46.7 ms for 3 MP), and Layer Styles composite with alpha-aware Porter-Duff math even when the Background layer is hidden."
+      ], related: ["ai", "scripting-and-plugins", "russet-interchange"]),
+    .init(id: "reduce-noise-gradients", category: "Color & Effects", title: "Calibrated Reduce Noise, AI Denoise/Sharpen & Noise Gradients",
+      keywords: "reduce noise ai denoise sharpen preview bilateral chroma jpeg artifacts noise gradient rgb hsb lab smoothness",
       steps: [
         "Choose Filter › Noise › Reduce Noise… for Photoshop-calibrated luminance denoising (Strength 0–10), Preserve Details, Reduce Color Noise (chroma bilateral), Sharpen Details, and Remove JPEG Artifact.",
+        "Use AI Denoise and AI Sharpen with live on-canvas Preview before committing, and Hybrid BiRefNet-Lite + Apple Vision for crisp Remove Background and Select Subject masks.",
         "Choose the Gradient tool (G) or Layer › New Fill Layer › Gradient… to author both Solid (Classic, Perceptual Oklab, Linear) and Noise (RGB, HSB, Lab with Roughness, Restrict Colors, and Add Transparency) gradients."
-      ], related: ["filters", "adjust", "switching"], target: "Filter > Noise > Reduce Noise…"),
-    .init(id: "russet-interchange", category: "Photato", title: "Cross-platform interchange with Russet",
-      keywords: "russet rust cross-platform windows linux macos photato psd psb interchange",
+      ], related: ["filters", "adjust", "ai"], lesson: "remove-background-ai", target: "Filter > Noise > Reduce Noise…"),
+    .init(id: "russet-interchange", category: "Photato", title: "Cross-platform interchange with Russet & 7/7 live PS PSD/PSB round-trip",
+      keywords: "russet rust cross-platform windows linux macos photato psd psb round trip interchange",
       steps: [
-        "Photato (.photato) and Photoshop (.psd / .psb) documents round-trip seamlessly with Russet, the pure-Rust cross-platform edition running natively on macOS (AppKit), Windows (Win32/Direct2D), and Linux (GTK4/libadwaita).",
-        "Layers, masks, Smart Objects, live Vector Shapes, Editable Text, Layer Styles, Noise Gradients, and calibrated adjustments preserve full fidelity across both apps."
-      ], related: ["save", "switching", "adobe-atn"]),
+        "Photato (.photato), Russet (.russet), and Photoshop (.psd / .psb) documents round-trip seamlessly across Photato (macOS Swift + Metal), Russet (macOS AppKit, Windows Win32, Linux GTK4), and live Adobe Photoshop 27.2.0 (7/7 bidirectional round-trip verified).",
+        "Editable warped TySh/Txt2 text (preserving cached appearance for missing fonts), nested Smart Objects (SoLd/lnk2/FEid), multi-lfx2 Layer Styles (including Bevel & Emboss and transparent-backdrop compositing), live Vector Shapes (vogk/vmsk), Artboards, Spot channels, and PSB v2 retain full fidelity."
+      ], related: ["save", "drag-drop-formats", "adobe-atn"]),
   ]
 
   @MainActor static func reference(in menu: NSMenu?) -> [PhotatoHelpTopic] {

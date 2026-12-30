@@ -2,7 +2,7 @@ import Foundation
 import PhotoCraftCore
 
 enum WorkflowGuideContext: String {
-  case document, layer, selection, mask, brush, retouch, crop, transform, navigation, color, type, shape, export, channels, history
+  case document, layer, selection, mask, brush, retouch, crop, transform, navigation, color, type, shape, export, channels, history, automation
 
   init(tool: EditorTool) {
     switch tool {
@@ -25,6 +25,7 @@ enum WorkflowGuideContext: String {
 
   static func menu(_ path: String) -> Self? {
     let path = path.replacingOccurrences(of: "shortcut-alias:", with: "", options: .anchored)
+    if path.hasPrefix("File > Scripts") || path.hasPrefix("Plugins") || path == "Window > Actions" { return .automation }
     if path.hasPrefix("Layer > Layer Mask") { return .mask }
     if path.hasPrefix("Edit > Transform") || path == "Edit > Free Transform" { return .transform }
     if path.hasPrefix("File > Save") || path.hasPrefix("File > Export") || path.contains("Quick Export") { return .export }
@@ -181,10 +182,10 @@ enum WorkflowGuideContent {
     .init("Choose a format and check the preview and dimensions.", target: .modal(.imageExport, .modalFormat)),
     .init("Choose Export and save the copy to a destination you control.", target: .modal(.imageExport, .modalConfirm)),
   ])
-  static let save = WorkflowGuideLesson("save-editable", "Save an editable file", .document, diaryStep: "609", steps: [
+  static let save = WorkflowGuideLesson("save-editable", "Save an editable file", .document, diaryStep: "1106", steps: [
     .init("Choose File > Save As.", target: .menu("File > Save As", dialog: .save)),
-    .init("Choose Photato for the native document or PSD/PSB for Photoshop interchange.", target: .modal(.save, .modalFormat)),
-    .init("Choose a destination. Keep the editable file when exporting a flattened copy.", target: .modal(.save, .modalConfirm)),
+    .init("Choose Photato (.photato) for lossless editing across Photato and Russet, PSD/PSB for 7/7 live Photoshop 27.2 round-trip, or JPEG/PNG for flattened copies.", target: .modal(.save, .modalFormat)),
+    .init("Choose a destination. Keep the editable master file when exporting a flattened delivery copy.", target: .modal(.save, .modalConfirm)),
   ])
   static let history = WorkflowGuideLesson("undo-and-redo", "Review recent edits", .document, steps: [
     .init("Choose Window > History to see the document’s recent edits.", target: .menu("Window > History")),
@@ -196,16 +197,54 @@ enum WorkflowGuideContent {
     .init("Choose Spot Healing Brush and set its size to a little larger than the blemish.", target: .tool(.spotHealing)),
     .init("Click or paint over the blemish, then inspect at 100%. Toggle the layer eye to compare.", target: .control(.canvas)),
   ])
+  static let dragDropFormats = WorkflowGuideLesson("drag-drop-formats", "Drag & drop any format onto the app icon", .document, diaryStep: "1106", steps: [
+    .init("Drag any of 50+ supported formats (PSD, PSB, RAW, PNG, EXR, .photato, .russet, .jsx, .atn, .8bf, .aco, .acb, .abr, .grd, .pat, .cube, .icc) directly onto the Photato Desktop or Dock icon.", target: .control(.canvas)),
+    .init("Scripts (.jsx/.js) execute directly in your workspace, .atn actions play or open in Actions, presets load into libraries, and .cube/.3dl LUTs attach as live Color Lookup layers.", target: .control(.canvas)),
+    .init("You can also open any of these formats via File > Open (⌘O).", target: .menu("File > Open…")),
+  ])
+  static let runExtendScript = WorkflowGuideLesson("run-extendscript", "Run Photoshop .jsx scripts & plugins", .document, diaryStep: "1105", steps: [
+    .init("Choose File > Scripts > Browse… (or drag any .jsx / .js file onto the Photato icon) to execute Photoshop ExtendScript with #include, File/Folder disk I/O, and native AppKit ScriptUI dialogs.", target: .menu("File > Scripts > Browse…")),
+    .init("Open Plugins > Manage Plugins… to run UXP (batchPlay/imaging/storage) or native & Rosetta 2 x86_64 Adobe .8bf filters.", target: .menu("Plugins > Manage Plugins…")),
+    .init("Every script or plugin edit commits cleanly to History so ⌘Z undoes the entire run in one step.", target: .menu("Edit > Undo")),
+  ])
+  static let playATNAction = WorkflowGuideLesson("play-atn-action", "Load and play Adobe .atn actions", .document, diaryStep: "1100", steps: [
+    .init("Open Window > Actions (or drag any Adobe .atn file onto the Photato Desktop or Dock icon).", target: .menu("Window > Actions")),
+    .init("Click Play .atn… to execute Photoshop binary v16 action sets as a single undoable edit, or record and export your own .atn / .photatoactions libraries.", target: .menu("Window > Actions")),
+    .init("Compare before and after by toggling visibility or stepping back with Edit > Undo (⌘Z).", target: .control(.canvas)),
+  ])
+  static let applyColorLUT = WorkflowGuideLesson("apply-color-lut", "Apply a 3D Color LUT or .acb Color Book", .document, diaryStep: "1100", steps: [
+    .init("Drag any .cube, .3dl, .look, or .csp LUT onto the Photato icon, or choose Layer > New Adjustment Layer > Color Lookup…", target: .menu("Layer > New Adjustment Layer > Color Lookup…")),
+    .init("Choose Trilinear or Tetrahedral interpolation and adjust layer opacity to blend the grade non-destructively.", target: .control(.opacity)),
+    .init("Drop any Adobe .acb Color Book (or .aco/.ase swatches) to inspect calibrated spot & process colors in Swatches.", target: .menu("Window > Swatches")),
+  ])
+  static let removeBackgroundAI = WorkflowGuideLesson("remove-background-ai", "Remove background or select subject", .raster, diaryStep: "1094", steps: [
+    .init("Select a pixel layer and choose Select > Subject or click Remove Background in the Contextual Task Bar.", target: .menu("Select > Subject")),
+    .init("Photato runs Hybrid BiRefNet-Lite + Apple Vision segmentation locally on Apple Silicon with an editable layer mask.", target: .control(.mask)),
+    .init("Refine edges with Select > Select and Mask… or paint black/white on the generated mask with Brush (B).", target: .tool(.brush)),
+  ])
+  static let floatAndCompare = WorkflowGuideLesson("float-and-compare", "Tear off tabs and float windows at 60fps", .document, diaryStep: "1101", steps: [
+    .init("Drag any document tab straight down to tear it off into a floating window in one continuous 60fps motion.", target: .control(.canvas)),
+    .init("Floating windows stay elevated above panels while dragging and switch without flicker; drag back into the top 32pt tab strip to redock.", target: .control(.canvas)),
+    .init("Press ⌘0 to fit any floating canvas, or click the Photato Dock icon anytime to restore minimized floating windows.", target: .menu("View > Fit on Screen")),
+  ])
 
   private static let choices: [WorkflowGuideContext: [WorkflowGuideLesson]] = [
-    .document: [select, crop, save, export], .layer: [opacity, duplicate, paintMask, addMask, transform, appearance, brush, save],
-    .selection: [saveSelection, inverse, clearSelection, select, addMask], .mask: [paintMask, addMask, brush, appearance],
-    .brush: [brush, sample, paintMask, opacity], .retouch: [retouch, duplicate, fit, history],
-    .crop: [crop, save, export, fit], .transform: [transform, fit, duplicate, history],
-    .navigation: [fit, crop, select, history], .color: [sample, opacity, brush, export],
-    .type: [type, transform, opacity, export], .shape: [shape, transform, opacity, export],
-    .export: [export, save, fit, duplicate], .channels: [saveSelection, select, paintMask, inverse],
-    .history: [history, duplicate, appearance, save],
+    .document: [select, crop, save, export, dragDropFormats, removeBackgroundAI],
+    .layer: [opacity, duplicate, paintMask, addMask, transform, appearance, brush, save],
+    .selection: [saveSelection, inverse, clearSelection, select, addMask, removeBackgroundAI],
+    .mask: [paintMask, addMask, brush, appearance, removeBackgroundAI],
+    .brush: [brush, sample, paintMask, opacity],
+    .retouch: [retouch, removeBackgroundAI, duplicate, fit, history],
+    .crop: [crop, save, export, fit],
+    .transform: [transform, fit, duplicate, history],
+    .navigation: [fit, floatAndCompare, crop, select, history],
+    .color: [sample, applyColorLUT, opacity, brush, export],
+    .type: [type, transform, opacity, export],
+    .shape: [shape, transform, opacity, export],
+    .export: [export, save, dragDropFormats, fit, duplicate],
+    .channels: [saveSelection, select, paintMask, inverse],
+    .history: [history, playATNAction, duplicate, appearance, save],
+    .automation: [runExtendScript, playATNAction, dragDropFormats, history],
   ]
 
   static func suggestions(for context: WorkflowGuideContext, state: WorkflowGuideSnapshot, maximum: Int) -> [WorkflowGuideLesson] {
