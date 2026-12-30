@@ -392,7 +392,7 @@ private struct PhotatoWelcomeTour: View {
 
   private var releaseText: String {
     let info = Bundle.main.infoDictionary ?? [:]
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.0-rc3"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.0-rc4"
     return "v\(short)"
   }
 

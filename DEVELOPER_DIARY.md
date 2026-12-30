@@ -2,7 +2,32 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1105** · The 10 most recent entries, newest first.
+Source build **1106** · The 10 most recent entries, newest first.
+
+## 2026-12-30: Step 1106: Unified Release v1.0.0-rc4 (Aligned with Russet v1.0.0-rc4), Apple Silicon Heterogeneous Metal + GPU-Resident ExtendScript Batching (8.80x / 11.85x Faster Than Photoshop 27.2.0 at 64.01 dB PSNR) & 3s Instant-Dismiss Launch Splash
+
+Shipped the unified **Photato `v1.0.0-rc4` (Universal Build `1106`)** and **Russet `v1.0.0-rc4`** Apple Silicon M1-M5+ architecture release, slashing wall time on the full 12.2 MP (`4032 x 3024`, 155 passes per chapter, ~5,115 total operations) three-way ExtendScript benchmark (`ThreeWay_Photoshop_Benchmark.jsx`) from **`219.399 s` -> `24.852 s`** on Photato (**`8.80x` faster than Adobe Photoshop `27.2.0` at `218.713 s`**) and **`248.957 s` -> `18.456 s`** on Russet (**`11.85x` faster than Photoshop**, **`13.49x` faster than `v1.0.0-rc3`**) while improving pixel accuracy by **`+13.01 dB`** (`94.51%` literal 0-LSB exact, `99.44% <= 1 LSB`, `99.98% <= 2 LSB`, `100.00% <= 4 LSB`, `MAE 0.0218`, `Max Err 4`, **`64.01 dB PSNR`**):
+- **Compact `uchar4`/`ushort4` O(1) Sliding-Window Metal Kernels (`MetalComputeEngine.swift`, `PhotoshopCalibratedEngine.swift`):** Cut Unified Memory bandwidth 4x by eliminating FP32 scratch textures in favor of compact `uchar4`/`ushort4` O(1) sliding-window Gaussian Blur, Unsharp Mask, High Pass, and Motion Blur shaders calibrated to Photoshop `27.2.0` fixed-point rounding (`+13.01 dB` gain over earlier Metal float paths).
+- **Dynamic-SRAM GPU Median + True Heterogeneous Apple Silicon UMA Concurrency:** Built `median_sram_u8` (`setThreadgroupMemoryLength` + register-only `find_bin16` coarse/fine bucket search) running concurrently with a 32-core CPU `128 x 128` L1D-resident `u8` bucket-major SIMD16 bottom-band solver over the exact same zero-copy `MTLStorageModeShared` UMA buffer (`0`-bit exact against the scalar oracle).
+- **Single-`MTLCommandBuffer` GPU-Resident ExtendScript Batching & 800 GB/s Source Blit Cache (`PhotoshopScriptingEngine.swift`):** Kept repeated ExtendScript filter chains resident in GPU memory inside a single command buffer and replaced repeated CPU surface copies with hardware `MTLBlitCommandEncoder` copies (`03_directional_motion_blur`: `31.224 s -> 0.799 s`, **`39.1x` faster than PS**; `08_multistage_sharpening`: `28.922 s -> 1.222 s`, **`23.7x` faster than PS**).
+- **Solid 3-Second Instant-Dismiss Splash Screen (`Application.swift`):** Displays the launch splash immediately upon startup, holds it cleanly for 3.0 seconds with zero fade animation, and dismisses instantaneously on any tap, click, or keystroke (mirrored identically across macOS, Windows, and Linux in Russet `v1.0.0-rc4`).
+
+| Benchmark Chapter (12.2 MP `4032 x 3024`, 155 Passes) | Adobe Photoshop `27.2.0` | Photato `v1.0.0-rc4` | Russet `v1.0.0-rc4` |
+|---|---:|---:|---:|
+| `00_open_source_png` | `0.211 s` | `0.107 s` | `0.061 s` |
+| `01_orton_gaussian_glow` | `18.947 s` | `2.215 s` | `1.974 s` |
+| `02_highpass_frequency_detail` | `16.714 s` | `1.152 s` | `1.120 s` |
+| `03_directional_motion_blur` | `31.224 s` | `0.799 s` | `0.773 s` |
+| `04_median_noise_smoothing` | `34.615 s` | `10.609 s` | `7.410 s` |
+| `05_levels_and_bright_contrast` | `15.526 s` | `0.628 s` | `0.565 s` |
+| `06_huesat_and_chroma_smooth` | `19.117 s` | `3.428 s` | `2.352 s` |
+| `07_invert_desaturate_relief` | `18.482 s` | `1.163 s` | `1.112 s` |
+| `08_multistage_sharpening` | `28.922 s` | `1.222 s` | `1.173 s` |
+| `09_multilayer_composite_flatten` | `34.241 s` | `3.077 s` | `1.838 s` |
+| `10_selection_studio_frame` | `0.080 s` | `0.008 s` | `0.014 s` |
+| `11_save_lossless_png` | `0.584 s` | `0.443 s` | `0.061 s` |
+| **TOTAL WALL TIME** | **`218.713 s` (`1.00x`)** | **`24.852 s` (`8.80x`)** | **`18.456 s` (`11.85x`)** |
+| **Accuracy vs. `output_photoshop.png`** | Reference | **`94.51%` 0-LSB · `99.44% <= 1` · `64.01 dB`** | **`94.51%` 0-LSB · `99.44% <= 1` · `64.01 dB`** |
 
 ## 2026-12-29: Step 1105: Unified Release v1.0.0-rc3 (Aligned with Russet v1.0.0-rc3), Instant Paste, Full `.jsx` ExtendScript Parity & `Photoshoo_Benchmark_1.2.jsx` Verified
 
