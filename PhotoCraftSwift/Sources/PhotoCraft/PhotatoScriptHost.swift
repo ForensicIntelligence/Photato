@@ -98,17 +98,128 @@ enum PhotatoScriptHost {
             ? max(1, min(100, Int((Double(max(0, min(12, quality))) / 12.0 * 100.0).rounded())))
             : max(1, min(100, quality))
         }
-        let data = try DocumentIO.encode(doc, format: fmt, options: opts)
+        var docToSave = doc
+        if (fmt == .png || fmt == .jpeg) && doc.layers.count > 1 {
+          if let flat = try? Self.flattenLargeDocumentSafely(doc) {
+            var bg = Layer(name: "Background", content: .raster(flat))
+            bg.background = true
+            docToSave.layers = [bg]
+            docToSave.activeLayerID = bg.id
+          }
+        }
+        let data = try DocumentIO.encode(docToSave, format: fmt, options: opts)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url, options: .atomic)
       },
       onFlattenDocument: { doc in
-        try Renderer.composite(doc)
+        try Self.flattenLargeDocumentSafely(doc)
       },
       onSelectSubject: { doc, layerID, sampleAll in
         try selectSubjectSynchronously(document: doc, layerID: layerID, sampleAllLayers: sampleAll)
       }
     )
+  }
+
+  /// Flattens multi-layer high-resolution documents cleanly without tripping the 1 GiB single-doc
+  /// validation cap on deep 12–48 MP stacks, using parallel Photoshop-calibrated 8-bit compositing
+  /// when all layers are full-canvas `.u8` rasters (preserving `.u8` depth for downstream GPU ops).
+  private static func flattenLargeDocumentSafely(_ doc: CraftDocument) throws -> Surface {
+    let w = doc.width, h = doc.height
+    let canFastU8 =
+      doc.colorMode == .rgb && doc.depth == .u8 && doc.inkMode == nil && doc.restrictedMode == nil
+      && !doc.layers.isEmpty
+      && doc.layers.allSatisfy { l in
+        guard !l.isGroup, l.parentID == nil, l.clipped != true, l.mask == nil,
+          l.vectorMask == nil, l.style == nil, l.affine == nil, l.warp == nil,
+          l.smartFilters == nil, l.x == 0, l.y == 0
+        else { return false }
+        if case .raster(let s) = l.content {
+          return s.width == w && s.height == h && s.depth == .u8
+        }
+        return false
+      }
+    if canFastU8, case .raster(let firstSurf) = doc.layers[0].content {
+      let n = w * h
+      var acc = [UInt8](repeating: 0, count: n * 4)
+      var hasBase = false
+      var enc = firstSurf.colorEncoding
+      for layer in doc.layers {
+        guard layer.visible && layer.opacity > 0 else { continue }
+        guard case .raster(let surf) = layer.content else { continue }
+        enc = surf.colorEncoding
+        var src = [UInt8](repeating: 0, count: n * 4)
+        src.withUnsafeMutableBufferPointer { surf.packRGBA8Parallel(into: $0.baseAddress!) }
+        let opWork = NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8)
+        if !hasBase && layer.blendMode == .normal && opWork == 255 {
+          acc = src
+          hasBase = true
+          continue
+        }
+        hasBase = true
+        let mode = layer.blendMode
+        acc.withUnsafeMutableBufferPointer { dstBuf in
+          src.withUnsafeBufferPointer { srcBuf in
+            nonisolated(unsafe) let dst = dstBuf.baseAddress!
+            nonisolated(unsafe) let sp = srcBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: h) { y in
+              let rowStart = y * w * 4
+              let rowEnd = rowStart + w * 4
+              var o = rowStart
+              while o < rowEnd {
+                let sa = (Int(sp[o + 3]) * opWork + 127) / 255
+                if sa > 0 {
+                  if mode == .normal && dst[o + 3] == 255 {
+                    let inv = 255 - sa
+                    dst[o] = UInt8((Int(sp[o]) * sa + Int(dst[o]) * inv + 127) / 255)
+                    dst[o + 1] = UInt8((Int(sp[o + 1]) * sa + Int(dst[o + 1]) * inv + 127) / 255)
+                    dst[o + 2] = UInt8((Int(sp[o + 2]) * sa + Int(dst[o + 2]) * inv + 127) / 255)
+                  } else {
+                    let bp = Pixel(
+                      Float(dst[o]) / 255.0, Float(dst[o + 1]) / 255.0,
+                      Float(dst[o + 2]) / 255.0, Float(dst[o + 3]) / 255.0)
+                    let fp = Pixel(
+                      Float(sp[o]) / 255.0, Float(sp[o + 1]) / 255.0,
+                      Float(sp[o + 2]) / 255.0, Float(sp[o + 3]) / 255.0)
+                    let res = Phase2CompositingEngine.blendIntegerPixel(
+                      backdrop: bp, source: fp, mode: mode, opacityWork: opWork, depth: .u8)
+                    dst[o] = UInt8(min(255, max(0, Int((res.r * 255.0).rounded()))))
+                    dst[o + 1] = UInt8(min(255, max(0, Int((res.g * 255.0).rounded()))))
+                    dst[o + 2] = UInt8(min(255, max(0, Int((res.b * 255.0).rounded()))))
+                    dst[o + 3] = UInt8(min(255, max(0, Int((res.a * 255.0).rounded()))))
+                  }
+                }
+                o += 4
+              }
+            }
+          }
+        }
+      }
+      return acc.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: enc)
+      }
+    }
+    if let direct = try? Renderer.composite(doc) {
+      return direct
+    }
+    let hasGroupsOrClip = doc.layers.contains { $0.isGroup || $0.parentID != nil || $0.clipped == true }
+    guard !hasGroupsOrClip, !doc.layers.isEmpty else {
+      return try Renderer.composite(doc)
+    }
+    var accDoc = doc
+    accDoc.layers = [doc.layers[0]]
+    accDoc.activeLayerID = doc.layers[0].id
+    var acc = try Renderer.composite(accDoc)
+    for idx in 1..<doc.layers.count {
+      let layer = doc.layers[idx]
+      guard layer.visible && layer.opacity > 0 else { continue }
+      var baseLayer = Layer(name: "Background", content: .raster(acc))
+      baseLayer.background = true
+      var pair = doc
+      pair.layers = [baseLayer, layer]
+      pair.activeLayerID = layer.id
+      acc = try Renderer.composite(pair)
+    }
+    return acc
   }
 
   /// Runs Photato's real Apple Vision / BiRefNet subject detector synchronously for ExtendScript `autoCutout`,

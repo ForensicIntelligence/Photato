@@ -591,7 +591,7 @@ public final class MetalComputeEngine: @unchecked Sendable {
     let padY = abs(slope) < 1e-6 ? 0 : (Int(ceil(abs(slope) * Double(w))) + 4)
     let hs = h + 2 * padY
     let bigBytes = w * hs * 16
-    guard bigBytes <= 256 * 1024 * 1024,
+    guard bigBytes <= 1024 * 1024 * 1024,
           let rawU8 = acquireBuffer(length: w0 * h0 * 4),
           let bufA = acquireBuffer(length: bigBytes),
           let bufB = acquireBuffer(length: bigBytes) else { return nil }

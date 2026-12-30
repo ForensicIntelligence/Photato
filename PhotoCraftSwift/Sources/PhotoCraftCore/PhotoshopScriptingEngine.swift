@@ -627,30 +627,88 @@ public enum PhotoshopScriptingEngine {
         let x1 = Int((args.dropFirst(2).first as? Double ?? 0).rounded())
         let y1 = Int((args.dropFirst(3).first as? Double ?? 0).rounded())
         let rw = max(1, x1 - x0), rh = max(1, y1 - y0)
+        fastSelBytes.removeValue(forKey: workingDocs[idx].id)
         workingDocs[idx].document.selection = IntRect(x: x0, y: y0, width: rw, height: rh)
         workingDocs[idx].document.selectionMask = nil
         markModified(idx)
         return true
       case "fillSelection":
-        let r = Float((args.first as? Double ?? 0) / 255.0)
-        let g = Float((args.dropFirst().first as? Double ?? 0) / 255.0)
-        let b = Float((args.dropFirst(2).first as? Double ?? 0) / 255.0)
-        let op = Float((args.dropFirst(3).first as? Double ?? 100.0) / 100.0)
-        let fillColor = Pixel(r, g, b, op)
+        let uid = workingDocs[idx].id
+        let r8 = UInt8(min(255, max(0, Int((args.first as? Double ?? 0).rounded()))))
+        let g8 = UInt8(min(255, max(0, Int((args.dropFirst().first as? Double ?? 0).rounded()))))
+        let b8 = UInt8(min(255, max(0, Int((args.dropFirst(2).first as? Double ?? 0).rounded()))))
+        let opPct = min(100.0, max(0.0, args.dropFirst(3).first as? Double ?? 100.0))
+        let op8 = UInt32(min(255, max(0, Int((opPct * 255.0 / 100.0).rounded()))))
         if let lid = workingDocs[idx].document.activeLayerID,
           let lpos = workingDocs[idx].document.layers.firstIndex(where: { $0.id == lid })
         {
-          let rect = workingDocs[idx].document.selection
-            ?? IntRect(x: 0, y: 0, width: workingDocs[idx].document.width, height: workingDocs[idx].document.height)
-          let lx = workingDocs[idx].document.layers[lpos].x
-          let ly = workingDocs[idx].document.layers[lpos].y
-          applyRasterInPlace(at: lpos, in: &workingDocs[idx].document) { s in
-            let local = IntRect(x: rect.x - lx, y: rect.y - ly, width: rect.width, height: rect.height)
-              .clipped(toWidth: s.width, height: s.height)
-            guard local.width > 0, local.height > 0 else { return }
-            try s.mapPixels(in: local) { _, _, cur in
-              if op >= 1 { return Pixel(r, g, b, 1) }
-              return Pixel(cur.r * (1 - op) + r * op, cur.g * (1 - op) + g * op, cur.b * (1 - op) + b * op, max(cur.a, fillColor.a))
+          let doc = workingDocs[idx].document
+          let fastMask = fastSelBytes[uid]
+          if case .raster(let src) = doc.layers[lpos].content, src.depth == .u8,
+            doc.layers[lpos].x == 0, doc.layers[lpos].y == 0
+          {
+            let w = src.width, h = src.height
+            var packed = [UInt8](repeating: 0, count: w * h * 4)
+            packed.withUnsafeMutableBufferPointer { src.packRGBA8Parallel(into: $0.baseAddress!) }
+            let selRect = doc.selection ?? IntRect(x: 0, y: 0, width: w, height: h)
+            packed.withUnsafeMutableBufferPointer { dstBuf in
+              nonisolated(unsafe) let dst = dstBuf.baseAddress!
+              if let fm = fastMask, fm.w == w, fm.h == h {
+                fm.bytes.withUnsafeBufferPointer { mBuf in
+                  nonisolated(unsafe) let mask = mBuf.baseAddress!
+                  DispatchQueue.concurrentPerform(iterations: h) { y in
+                    let row = y * w
+                    for x in 0..<w {
+                      let cov = UInt32(mask[row + x])
+                      if cov == 0 { continue }
+                      let a = (cov * op8 + 127) / 255
+                      let inv = 255 - a
+                      let o = (row + x) * 4
+                      dst[o] = UInt8((UInt32(r8) * a + UInt32(dst[o]) * inv + 127) / 255)
+                      dst[o + 1] = UInt8((UInt32(g8) * a + UInt32(dst[o + 1]) * inv + 127) / 255)
+                      dst[o + 2] = UInt8((UInt32(b8) * a + UInt32(dst[o + 2]) * inv + 127) / 255)
+                      dst[o + 3] = 255
+                    }
+                  }
+                }
+              } else {
+                let x0 = max(0, selRect.x), y0 = max(0, selRect.y)
+                let x1 = min(w, selRect.x + selRect.width), y1 = min(h, selRect.y + selRect.height)
+                if x0 < x1 && y0 < y1 {
+                  let a = op8
+                  let inv = 255 - a
+                  DispatchQueue.concurrentPerform(iterations: y1 - y0) { dy in
+                    let y = y0 + dy
+                    let row = y * w
+                    for x in x0..<x1 {
+                      let o = (row + x) * 4
+                      dst[o] = UInt8((UInt32(r8) * a + UInt32(dst[o]) * inv + 127) / 255)
+                      dst[o + 1] = UInt8((UInt32(g8) * a + UInt32(dst[o + 1]) * inv + 127) / 255)
+                      dst[o + 2] = UInt8((UInt32(b8) * a + UInt32(dst[o + 2]) * inv + 127) / 255)
+                      dst[o + 3] = 255
+                    }
+                  }
+                }
+              }
+            }
+            let updated = packed.withUnsafeBufferPointer {
+              Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: src.colorEncoding)
+            }
+            workingDocs[idx].document.layers[lpos].content = .raster(updated)
+          } else {
+            let r = Float(r8) / 255.0, g = Float(g8) / 255.0, b = Float(b8) / 255.0
+            let op = Float(opPct / 100.0)
+            let fillColor = Pixel(r, g, b, op)
+            let rect = doc.selection ?? IntRect(x: 0, y: 0, width: doc.width, height: doc.height)
+            let lx = doc.layers[lpos].x, ly = doc.layers[lpos].y
+            applyRasterInPlace(at: lpos, in: &workingDocs[idx].document) { s in
+              let local = IntRect(x: rect.x - lx, y: rect.y - ly, width: rect.width, height: rect.height)
+                .clipped(toWidth: s.width, height: s.height)
+              guard local.width > 0, local.height > 0 else { return }
+              try s.mapPixels(in: local) { _, _, cur in
+                if op >= 1 { return Pixel(r, g, b, 1) }
+                return Pixel(cur.r * (1 - op) + r * op, cur.g * (1 - op) + g * op, cur.b * (1 - op) + b * op, max(cur.a, fillColor.a))
+              }
             }
           }
           markModified(idx)
@@ -846,6 +904,86 @@ public enum PhotoshopScriptingEngine {
 
       // ── High-Speed Native Photoshop Action Manager Verbs ──────────────────────────────────
       switch eventID {
+      case "Lvls", "levels":
+        if let lid = workingDocs[curDocIdx].document.activeLayerID,
+          let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid }),
+          case .raster(let src) = workingDocs[curDocIdx].document.layers[pos].content
+        {
+          var adj = LevelsAdjustment()
+          if let list = rawDict["Adjs"] as? [[String: Any]] {
+            for item in list {
+              var ch = LevelsChannel()
+              if let inp = item["Inpt"] as? [Any], inp.count >= 2 {
+                let b = (inp[0] as? Double) ?? Double((inp[0] as? Int) ?? 0)
+                let w = (inp[1] as? Double) ?? Double((inp[1] as? Int) ?? 255)
+                ch.inputBlack = min(253, max(0, Int(b.rounded())))
+                ch.inputWhite = min(255, max(ch.inputBlack + 1, Int(w.rounded())))
+              }
+              if let outp = item["Otpt"] as? [Any], outp.count >= 2 {
+                let b = (outp[0] as? Double) ?? Double((outp[0] as? Int) ?? 0)
+                let w = (outp[1] as? Double) ?? Double((outp[1] as? Int) ?? 255)
+                ch.outputBlack = min(255, max(0, Int(b.rounded())))
+                ch.outputWhite = min(255, max(0, Int(w.rounded())))
+              }
+              if let g = item["Gmm "] as? Double { ch.gamma = Float(min(9.99, max(0.1, g))) }
+              let chEnum = (item["Chnl"] as? [[String: Any]])?.first?["v"] as? String ?? "Cmps"
+              switch chEnum {
+              case "Rd  ": adj.red = ch
+              case "Grn ": adj.green = ch
+              case "Bl  ": adj.blue = ch
+              default: adj.rgb = ch
+              }
+            }
+          }
+          if let updated = try? PhotoshopCalibratedEngine.levels(src, adj) {
+            workingDocs[curDocIdx].document.layers[pos].content = .raster(updated)
+            markModified(curDocIdx)
+            actionsExecuted += 1
+            return 1
+          }
+        }
+      case "HStr", "hueSaturation":
+        if let lid = workingDocs[curDocIdx].document.activeLayerID,
+          let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid }),
+          case .raster(let src) = workingDocs[curDocIdx].document.layers[pos].content
+        {
+          let colorize = rawDict["Clrz"] as? Bool ?? false
+          var adj = HueSaturationAdjustment(colorize: colorize)
+          if let list = rawDict["Adjs"] as? [[String: Any]], let first = list.first {
+            let h = Int(((first["H   "] as? Double) ?? Double((first["H   "] as? Int) ?? 0)).rounded())
+            let s = Int(((first["Strt"] as? Double) ?? Double((first["Strt"] as? Int) ?? 0)).rounded())
+            let l = Int(((first["Lght"] as? Double) ?? Double((first["Lght"] as? Int) ?? 0)).rounded())
+            if colorize {
+              adj.colorization = HueSaturationValues(hue: min(360, max(0, h)), saturation: min(100, max(0, s)), lightness: min(100, max(-100, l)))
+            } else {
+              adj.master = HueSaturationValues(hue: min(180, max(-180, h)), saturation: min(100, max(-100, s)), lightness: min(100, max(-100, l)))
+            }
+          }
+          if let updated = try? PhotoshopCalibratedEngine.hueSaturation(src, adj) {
+            workingDocs[curDocIdx].document.layers[pos].content = .raster(updated)
+            markModified(curDocIdx)
+            actionsExecuted += 1
+            return 1
+          }
+        }
+      case "BrgC", "brightnessEvent", "brightnessContrast":
+        if let lid = workingDocs[curDocIdx].document.activeLayerID {
+          let br = Int(((rawDict["Brgh"] as? Double) ?? Double((rawDict["Brgh"] as? Int) ?? 0)).rounded())
+          let ct = Int(((rawDict["Cntr"] as? Double) ?? Double((rawDict["Cntr"] as? Int) ?? 0)).rounded())
+          let useLegacy = rawDict["useLegacy"] as? Bool ?? false
+          if let cmd = try? LayerMatting.preparePhotoshopBrightnessContrast(
+            workingDocs[curDocIdx].document,
+            layerID: lid,
+            brightness: min(150, max(-150, br)),
+            contrast: min(100, max(-100, ct)),
+            useLegacy: useLegacy
+          ), case .preparedAction(let prepared) = cmd {
+            workingDocs[curDocIdx].document = prepared.result
+            markModified(curDocIdx)
+            actionsExecuted += 1
+            return 1
+          }
+        }
       case "Invr", "invert":
         if let lid = workingDocs[curDocIdx].document.activeLayerID,
           let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid })
@@ -2015,6 +2153,7 @@ public enum PhotoshopScriptingEngine {
     DIFFERENCE: "DIFFERENCE", EXCLUSION: "EXCLUSION", SUBTRACT: "SUBTRACT",
     DIVIDE: "DIVIDE", HUE: "HUE", SATURATION: "SATURATION", COLOR: "COLOR", LUMINOSITY: "LUMINOSITY"
   };
+  var ColorBlendMode = BlendMode;
 
   function UnitValue(v, u) {
     if (!(this instanceof UnitValue)) return new UnitValue(v, u);
@@ -2150,6 +2289,24 @@ public enum PhotoshopScriptingEngine {
   function ActionList() { this._items = []; }
   ActionList.prototype.putDouble = function(v) { this._items.push(v); };
   ActionList.prototype.putInteger = function(v) { this._items.push(v | 0); };
+  ActionList.prototype.putBoolean = function(v) { this._items.push(!!v); };
+  ActionList.prototype.putString = function(v) { this._items.push(String(v)); };
+  ActionList.prototype.putUnitDouble = function(u, v) {
+    this._items.push({ _unit: typeIDToStringID(u), _value: v });
+  };
+  ActionList.prototype.putEnumerated = function(t, v) {
+    this._items.push({ _enum: typeIDToStringID(t), _value: typeIDToStringID(v) });
+  };
+  ActionList.prototype.putObject = function(c, d) {
+    var obj = Object.assign({ _obj: typeIDToStringID(c) }, d ? d._fields : {});
+    this._items.push(obj);
+  };
+  ActionList.prototype.putReference = function(r) {
+    this._items.push((r && r._items) ? r._items : []);
+  };
+  ActionList.prototype.putList = function(l) {
+    this._items.push((l && l._items) ? l._items : []);
+  };
 
   function executeAction(eventID, desc, mode) {
     var ev = typeIDToStringID(eventID);

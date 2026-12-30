@@ -113,6 +113,7 @@ enum PhotatoSplashAssets {
 @MainActor final class PhotatoSplashCardWindow: PhotatoWindow {
   var onDismiss: (() -> Void)?
   var dismissOnResignKey: Bool = false
+  var isSplash: Bool = false
   private var pendingDragDownEvent: NSEvent?
 
   init(contentViewController: NSViewController, level: NSWindow.Level = .floating) {
@@ -144,6 +145,15 @@ enum PhotatoSplashAssets {
   }
 
   override func sendEvent(_ event: NSEvent) {
+    if isSplash {
+      switch event.type {
+      case .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .pressure, .directTouch:
+        onDismiss?()
+        return
+      default:
+        break
+      }
+    }
     if attachedSheet == nil {
       switch event.type {
       case .leftMouseDown:
@@ -174,7 +184,7 @@ enum PhotatoSplashAssets {
   }
 
   override func keyDown(with event: NSEvent) {
-    if event.keyCode == 53 {  // Escape
+    if isSplash || event.keyCode == 53 {  // Any key on splash; Escape on About
       onDismiss?()
       return
     }

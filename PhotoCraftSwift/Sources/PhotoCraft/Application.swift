@@ -42,6 +42,7 @@ import SwiftUI
   private var projectInfoWindow: NSWindowController?
   private var splashWindow: PhotatoSplashCardWindow?
   private var splashDismissTask: Task<Void, Never>?
+  private var splashDismissMonitor: Any?
   private var automationWindow: NSWindowController?
   var generatedResultsWindow:GeneratedResultsWindowController?
   var imageProcessorWindow: ImageProcessorWindow?
@@ -89,6 +90,66 @@ import SwiftUI
   func applicationDidFinishLaunching(_ notification: Notification) {
     PhotatoSettingsStore.shared.syncCalibrationRuntime()
     PhotoshopDialogChrome.applyAppAppearance()
+    if let idx = CommandLine.arguments.firstIndex(of: "--run-script"),
+      idx + 1 < CommandLine.arguments.count
+    {
+      let scriptPath = CommandLine.arguments[idx + 1]
+      let url = URL(fileURLWithPath: (scriptPath as NSString).expandingTildeInPath)
+      do {
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let bridge = PhotatoScriptHost.makeDesktopBridge()
+        var entries: [PhotoshopScriptDocumentEntry] = []
+        var active = 0
+        let rep = PhotoshopScriptingEngine.run(
+          script: source,
+          scriptURL: url,
+          documents: &entries,
+          activeIndex: &active,
+          bridge: bridge
+        )
+        if !rep.ok {
+          fputs("[photato] ExtendScript error (\(url.lastPathComponent)): \(rep.error ?? "unknown")\n", stderr)
+          exit(1)
+        }
+        fputs("[photato] ExtendScript OK (\(url.lastPathComponent), \(rep.actionsExecuted) actions)\n", stderr)
+        exit(0)
+      } catch {
+        fputs("[photato] Failed to read script \(scriptPath): \(error)\n", stderr)
+        exit(1)
+      }
+    }
+    let isSnapshotLaunch =
+      CommandLine.arguments.contains("--snapshot-layer-panel-options")
+      || CommandLine.arguments.contains("--snapshot-delete-layer")
+      || CommandLine.arguments.contains("--snapshot-duplicate-layer")
+      || CommandLine.arguments.contains("--snapshot-new-group")
+      || CommandLine.arguments.contains("--snapshot-new-layer")
+      || CommandLine.arguments.contains("--snapshot-adjustments")
+      || CommandLine.arguments.contains("--snapshot")
+      || CommandLine.arguments.contains("--snapshot-small")
+      || CommandLine.arguments.contains("--snapshot-reference")
+      || CommandLine.arguments.contains("--snapshot-selection")
+      || CommandLine.arguments.contains("--snapshot-mask")
+      || CommandLine.arguments.contains("--snapshot-clone")
+      || CommandLine.arguments.contains("--snapshot-clone-mask")
+      || CommandLine.arguments.contains("--snapshot-healing")
+      || CommandLine.arguments.contains("--snapshot-spot-healing")
+      || CommandLine.arguments.contains("--snapshot-toning")
+      || CommandLine.arguments.contains("--snapshot-sponge")
+      || CommandLine.arguments.contains("--snapshot-focus")
+      || CommandLine.arguments.contains("--snapshot-sharpen")
+      || CommandLine.arguments.contains("--snapshot-smudge")
+      || CommandLine.arguments.contains("--snapshot-wand")
+      || CommandLine.arguments.contains("--snapshot-bucket")
+      || CommandLine.arguments.contains("--snapshot-patterns")
+      || CommandLine.arguments.contains("--snapshot-pattern-fill")
+      || CommandLine.arguments.contains("--snapshot-gradient-fill")
+      || CommandLine.arguments.contains("--snapshot-gradient-tool")
+      || CommandLine.arguments.contains("--snapshot-classic-gradient")
+      || CommandLine.arguments.contains("--snapshot-gradients")
+      || CommandLine.arguments.contains("--snapshot-gradient-map")
+    let splashModel: PhotatoSplashModel? = isSnapshotLaunch ? nil : showLaunchSplashIfAppropriate()
+    splashModel?.advance(to: 0.25, message: "Building Photoshop 27.2.0 menus & shortcuts…")
     buildMenus()
     if CommandLine.arguments.contains("--snapshot-layer-panel-options") {
       layerPanelOptionsSnapshot()
@@ -141,7 +202,6 @@ import SwiftUI
       snapshot()
       return
     }
-    let splashModel = showLaunchSplashIfAppropriate()
     splashModel?.advance(to: 0.45, message: "Loading Photoshop 27.2.0 calibration tables…")
     controller.startIndexedRecovery()
     splashModel?.advance(to: 0.72, message: "Preparing brushes, gradients & workspace…")
@@ -849,18 +909,46 @@ import SwiftUI
     let model = PhotatoSplashModel(installed: updates.installed)
     let host = NSHostingController(
       rootView: PhotatoSplashView(model: model) { [weak self] in
-        self?.dismissLaunchSplash(animated: true)
+        self?.dismissLaunchSplash(animated: false)
       }
     )
     let window = PhotatoSplashCardWindow(contentViewController: host, level: .floating)
     window.title = "Photato"
-    window.onDismiss = { [weak self] in self?.dismissLaunchSplash(animated: true) }
+    window.isSplash = true
+    window.onDismiss = { [weak self] in self?.dismissLaunchSplash(animated: false) }
     window.layoutIfNeeded()
     window.center()
     window.alphaValue = 1
     window.orderFrontRegardless()
+    window.displayIfNeeded()
     splashWindow = window
+    installSplashDismissMonitor()
     return model
+  }
+
+  private func installSplashDismissMonitor() {
+    if let existing = splashDismissMonitor {
+      NSEvent.removeMonitor(existing)
+      splashDismissMonitor = nil
+    }
+    let mask: NSEvent.EventTypeMask = [
+      .leftMouseDown,
+      .rightMouseDown,
+      .otherMouseDown,
+      .keyDown,
+      .pressure,
+      .directTouch,
+    ]
+    splashDismissMonitor = NSEvent.addLocalMonitorForEvents(matching: mask) { [weak self] event in
+      guard let self else { return event }
+      let clickedSplash = MainActor.assumeIsolated { () -> Bool in
+        guard let win = self.splashWindow else { return false }
+        let hitSplash = (event.window === win)
+        self.dismissLaunchSplash(animated: false)
+        return hitSplash
+      }
+      return clickedSplash ? nil : event
+    }
   }
 
   private func scheduleSplashAutoDismiss(model: PhotatoSplashModel?) {
@@ -868,15 +956,29 @@ import SwiftUI
     splashDismissTask?.cancel()
     splashDismissTask = Task { @MainActor [weak self] in
       model.advance(to: 1.0, message: "Ready.")
-      try? await Task.sleep(for: .milliseconds(160))
-      guard !Task.isCancelled else { return }
-      self?.dismissLaunchSplash(animated: true)
+      let fadeDuration: TimeInterval = 3.0
+      let start = ProcessInfo.processInfo.systemUptime
+      while !Task.isCancelled {
+        guard let self, let window = self.splashWindow else { return }
+        let elapsed = ProcessInfo.processInfo.systemUptime - start
+        if elapsed >= fadeDuration {
+          self.dismissLaunchSplash(animated: false)
+          return
+        }
+        let progress = max(0.0, min(1.0, elapsed / fadeDuration))
+        window.alphaValue = CGFloat(1.0 - progress)
+        try? await Task.sleep(for: .milliseconds(16))
+      }
     }
   }
 
   func dismissLaunchSplash(animated: Bool) {
     splashDismissTask?.cancel()
     splashDismissTask = nil
+    if let monitor = splashDismissMonitor {
+      NSEvent.removeMonitor(monitor)
+      splashDismissMonitor = nil
+    }
     guard let window = splashWindow else { return }
     splashWindow = nil
     if animated {
@@ -890,6 +992,7 @@ import SwiftUI
         }
       })
     } else {
+      window.alphaValue = 0
       window.orderOut(nil)
       window.contentViewController = nil
     }
