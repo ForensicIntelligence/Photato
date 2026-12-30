@@ -1003,6 +1003,9 @@ import SwiftUI
     projectInfoWindow?.showWindow(nil)
     projectInfoWindow?.window?.makeKeyAndOrderFront(nil)
   }
+  @objc func checkForUpdates() {
+    updates.check(manual: true)
+  }
   @objc func showAutomation() {
     if automationWindow == nil {
       let window = PhotatoWindow(

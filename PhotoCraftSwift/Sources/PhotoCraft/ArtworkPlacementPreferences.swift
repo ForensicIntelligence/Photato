@@ -54,10 +54,33 @@ struct GeneralPlacementPreferencesView: View {
         }.help("Used by rulers, New Document, Image Size, and Canvas Size.")
       }
       if PhotatoUpdates.usesGitHub {
-        Section("Software Updates") {
-          Toggle("Automatically check for updates", isOn: $updates.automaticallyChecks)
-            .toggleStyle(.checkbox)
+        Section("Software Updates (GitHub Releases)") {
+          Toggle("Automatically check for updates on launch", isOn: $updates.automaticallyChecks)
+            .help("Query GitHub Releases in the background when Photato starts.")
+          Toggle("Automatically download and install updates", isOn: $updates.automaticallyInstalls)
+            .disabled(!updates.automaticallyChecks)
+            .help("Download, verify, install, and relaunch automatically when a newer GitHub Release is published.")
+          Toggle("Include pre-release (RC) builds", isOn: $updates.includePrereleases)
+            .help("Receive release candidate builds in addition to final stable releases.")
+          HStack(spacing: 10) {
+            Button(updates.checking ? "Checking…" : "Check Now") {
+              updates.check(manual: true)
+            }
+            .disabled(updates.checking || updates.installing)
+            if let rel = updates.availableRelease {
+              Button(updates.installing ? "Installing…" : "Install \(rel.tagName) & Relaunch") {
+                updates.installAvailableUpdate()
+              }
+              .disabled(updates.installing)
+            }
+          }
+          if let message = updates.message {
+            Text(message)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
         }
+        .toggleStyle(.checkbox)
       }
       Section("Placing Artwork") {
         Toggle("Resize Image During Place", isOn: $preferences.settings.resizeImageDuringPlace)
@@ -70,14 +93,14 @@ struct GeneralPlacementPreferencesView: View {
       .toggleStyle(.checkbox)
     }
     .formStyle(.grouped)
-    .frame(width: 460, height: 375)
+    .frame(width: 480, height: 470)
   }
 }
 
 @MainActor extension AppDelegate {
   @objc func generalPlacementPreferences() {
     if generalPlacementPreferencesWindow == nil {
-      let window = PhotatoWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 375),
+      let window = PhotatoWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 470),
         styleMask: [.titled, .closable], backing: .buffered, defer: false)
       window.title = "Settings — General"
       window.isReleasedWhenClosed = false

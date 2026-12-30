@@ -39,6 +39,7 @@ enum PhotoshopMenuCatalog {
       "Photato",
       [
         .item("About Photato…"),
+        .item("Check for Updates…"),
         .item("Generated Results…"),
         .menu(
           "About Plugins",

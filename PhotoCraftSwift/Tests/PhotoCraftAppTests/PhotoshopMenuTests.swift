@@ -69,7 +69,7 @@ final class PhotoshopMenuTests: XCTestCase {
       // observed 27.2 fixture remains the reference for its captured menu rows.
       let promptEditPath = "Edit > Prompt to Edit…"
       let openRouterPath = "Photato > Settings… > OpenRouter…"
-      let additions = ["Photato > Generated Results…", "Photato > Settings… > Workflow Guide…", openRouterPath,
+      let additions = ["Photato > Check for Updates…", "Photato > Generated Results…", "Photato > Settings… > Workflow Guide…", openRouterPath,
         promptEditPath, SaveDialogFormats.menuPath]
         + ["Light…", "Clarity and dehaze…", "Grain…"].map { "Layer > New Adjustment Layer > " + $0 }
         + ["Filter > Photato", "Filter > Photato > Relight…", "Filter > Photato > Lighting Effects…", "Window > Workflow Guide"]

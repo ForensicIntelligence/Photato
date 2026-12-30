@@ -584,7 +584,15 @@ struct ProjectInfoView: View {
                 .font(.system(size: 10.5))
                 .foregroundStyle(Color(red: 0.30, green: 0.30, blue: 0.34))
             }
-            if updates.available != nil {
+            if let rel = updates.availableRelease {
+              aboutPillButton(updates.installing ? "Installing…" : "Install \(rel.tagName) & Relaunch") {
+                updates.installAvailableUpdate()
+              }
+              .disabled(updates.installing)
+              Link("Release Notes", destination: rel.htmlURL)
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(Color(red: 0.08, green: 0.45, blue: 0.88))
+            } else if updates.available != nil {
               Link("Download Universal Build", destination: PhotatoUpdates.downloadURL)
                 .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(Color(red: 0.08, green: 0.45, blue: 0.88))

@@ -88,6 +88,7 @@ import PhotoCraftCore
       "Window > Brushes": #selector(showBrushes),
       "Edit > Define Brush Preset…": #selector(defineBrushPreset),
       "Photato > About Photato…": #selector(about),
+      "Photato > Check for Updates…": #selector(checkForUpdates),
       "Photato > Settings… > General…": #selector(generalPlacementPreferences),
       "Photato > Settings… > File Handling…": #selector(fileHandlingPreferences),
       "Photato > Settings… > Camera Raw…": #selector(cameraRawPreferences),

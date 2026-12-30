@@ -16,6 +16,75 @@ final class BetaFeedbackRoundThreeTests: XCTestCase {
     XCTAssertNil(PhotatoBuildIdentity(information: build("candidate", "1016")))
   }
 
+  @MainActor func testGitHubReleasesSemVerAndPrereleaseFiltering() throws {
+    XCTAssertLessThan(PhotatoUpdates.compareSemVer("1.0.0-rc4", "1.0.0-rc5"), 0)
+    XCTAssertLessThan(PhotatoUpdates.compareSemVer("1.0.0-rc5", "1.0.0"), 0)
+    XCTAssertLessThan(PhotatoUpdates.compareSemVer("1.0.0", "1.0.1"), 0)
+    XCTAssertEqual(PhotatoUpdates.compareSemVer("v1.0.0-rc4", "1.0.0-rc4"), 0)
+
+    let payload = """
+    [
+      {
+        "tag_name": "v1.0.0-rc5",
+        "name": "Photato v1.0.0-rc5",
+        "body": "RC5 release notes",
+        "draft": false,
+        "prerelease": true,
+        "html_url": "https://github.com/ForensicIntelligence/Photato/releases/tag/v1.0.0-rc5",
+        "assets": [
+          {"name": "Photato-1.0.0-rc5-macos-universal.dmg", "browser_download_url": "https://example.com/Photato.dmg"},
+          {"name": "Photato-1.0.0-rc5-macos-universal.app.zip", "browser_download_url": "https://example.com/Photato-macos.zip"}
+        ]
+      },
+      {
+        "tag_name": "v0.9.9",
+        "name": "Photato v0.9.9",
+        "body": "Older stable",
+        "draft": false,
+        "prerelease": false,
+        "html_url": "https://github.com/ForensicIntelligence/Photato/releases/tag/v0.9.9",
+        "assets": []
+      },
+      {
+        "tag_name": "v2.0.0",
+        "name": "Draft",
+        "body": "",
+        "draft": true,
+        "prerelease": false,
+        "html_url": "https://github.com/ForensicIntelligence/Photato/releases/tag/v2.0.0",
+        "assets": []
+      }
+    ]
+    """.data(using: .utf8)!
+
+    let withRC = try PhotatoUpdates.latestGitHubRelease(from: payload, installedVersion: "1.0.0-rc4", includePrereleases: true)
+    XCTAssertEqual(withRC?.tagName, "v1.0.0-rc5")
+    XCTAssertEqual(withRC?.zipAssetName, "Photato-1.0.0-rc5-macos-universal.app.zip")
+
+    let stableOnly = try PhotatoUpdates.latestGitHubRelease(from: payload, installedVersion: "1.0.0-rc4", includePrereleases: false)
+    XCTAssertNil(stableOnly)
+
+    let alreadyCurrent = try PhotatoUpdates.latestGitHubRelease(from: payload, installedVersion: "1.0.0-rc5", includePrereleases: true)
+    XCTAssertNil(alreadyCurrent)
+
+    // Verify UserDefaults toggle persistence
+    let suite = "Photato.UpdatesToggleTest." + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let first = PhotatoUpdates(defaults: defaults, information: build("1.0.0-rc4", "1106"))
+    XCTAssertTrue(first.automaticallyChecks)
+    XCTAssertFalse(first.automaticallyInstalls)
+    XCTAssertTrue(first.includePrereleases)
+    first.automaticallyChecks = false
+    first.automaticallyInstalls = true
+    first.includePrereleases = false
+
+    let reloaded = PhotatoUpdates(defaults: defaults, information: build("1.0.0-rc4", "1106"))
+    XCTAssertFalse(reloaded.automaticallyChecks)
+    XCTAssertTrue(reloaded.automaticallyInstalls)
+    XCTAssertFalse(reloaded.includePrereleases)
+  }
+
   private func build(_ version: String, _ number: String) -> [String: Any] {
     ["CFBundleShortVersionString": version, "CFBundleVersion": number]
   }
