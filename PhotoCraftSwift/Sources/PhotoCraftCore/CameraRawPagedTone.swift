@@ -70,10 +70,10 @@ extension CameraRawEngine {
         }
       }
       if s.contrast != 0 {
-        let a = (s.contrast / 100) * 0.55
+        let a = (s.contrast / 100) * 0.58
         for ch in 0..<3 {
           let t = c[ch]
-          c[ch] = min(max(t + a * (t - 0.42) * (1 - abs(2 * t - 1) * 0.5) * 1.15, 0), 1)
+          c[ch] = min(max(t + a * (t - 0.54) * (1 - abs(2 * t - 1) * 0.55), 0), 1)
         }
       }
       return c

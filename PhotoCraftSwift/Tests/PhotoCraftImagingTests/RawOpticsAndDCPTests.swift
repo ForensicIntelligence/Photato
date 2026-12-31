@@ -78,4 +78,27 @@ final class RawOpticsAndDCPTests: XCTestCase {
     XCTAssertEqual(sr.height, 48)
     XCTAssertEqual(sr.colorEncoding, .linearRGB)
   }
+
+  func testCalibratedCameraRawMatchesRussetAndPhotoshop2720() throws {
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      let gray = try Surface(width: 8, height: 8, depth: .u8, fill: Pixel(128.0 / 255.0, 128.0 / 255.0, 128.0 / 255.0, 1.0))
+
+      var expP1 = CameraRawSettings(); expP1.exposure = 1.0
+      let outExp = try CameraRawEngine.develop(gray, settings: expP1)
+      let gExp = Int((outExp.pixel(x: 4, y: 4).g * 255.0).rounded())
+      XCTAssertLessThanOrEqual(abs(gExp - 181), 2, "Photato ACR +1 EV gray 128 should match Russet & PS 27.2.0 (181), got \(gExp)")
+
+      var tempP30 = CameraRawSettings(); tempP30.temperature = 30.0
+      let outTemp = try CameraRawEngine.develop(gray, settings: tempP30)
+      let pTemp = outTemp.pixel(x: 4, y: 4)
+      XCTAssertLessThanOrEqual(abs(Int((pTemp.r * 255).rounded()) - 178), 3)
+      XCTAssertLessThanOrEqual(abs(Int((pTemp.g * 255).rounded()) - 156), 3)
+      XCTAssertLessThanOrEqual(abs(Int((pTemp.b * 255).rounded()) - 123), 3)
+
+      var conP50 = CameraRawSettings(); conP50.contrast = 50.0
+      let outCon = try CameraRawEngine.develop(gray, settings: conP50)
+      let gCon = Int((outCon.pixel(x: 4, y: 4).g * 255.0).rounded())
+      XCTAssertLessThanOrEqual(abs(gCon - 122), 3, "Photato ACR Contrast +50 gray 128 should match Russet & PS 27.2.0 (122), got \(gCon)")
+    }
+  }
 }

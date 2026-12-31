@@ -58,6 +58,14 @@ struct ImageExportSheet: View {
               Toggle("Convert to sRGB", isOn: $draft.settings.convertToSRGB).disabled(draft.settings.format == .gif)
               Toggle("Embed Color Profile", isOn: $draft.settings.embedProfile).disabled(draft.settings.format == .gif)
             }
+            if !draft.preferences {
+              Section("Print Prepress & Linear RAW") {
+                Button("Export PDF/X-1a:2001 (CMYK Press)…") { store.exportPDFXPrepress(draft, standard: .pdfX1a2001) }
+                Button("Export PDF/X-4 (Press)…") { store.exportPDFXPrepress(draft, standard: .pdfX4) }
+                Button("Export Linear DNG (16-bit)…") { store.exportLinearDNG(draft, enhance2x: false) }
+                Button("Export Enhanced 2x Super-Res DNG…") { store.exportLinearDNG(draft, enhance2x: true) }
+              }
+            }
             if draft.preferences { Section("Quick Export Location") { Text("Ask where to export each time").foregroundStyle(.secondary) } }
           }.formStyle(.grouped).padding(4)
         }.frame(width: draft.preferences ? 420 : 310)

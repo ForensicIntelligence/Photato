@@ -759,6 +759,31 @@ struct CameraRawSheet: View {
       if group == "Color Mixer" { mixer }
       if group == "Color Grading" { grading }
       if group == "Curve" { curves }
+      if group == "Detail" {
+        Divider().padding(.vertical, 4)
+        Text("On-Device RAW Enhance & Open Profiles").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        Button("Enhance: RAW AI Denoise + 2x Super-Res -> Linear DNG…") {
+          let draft = ImageExportDraft(store.document, settings: .init())
+          store.exportLinearDNG(draft, enhance2x: true)
+        }
+        Button("Load .dcp Camera Profile or .lcp / Lensfun Optics…") {
+          let panel = NSOpenPanel()
+          panel.title = "Load Camera (.dcp) or Lens (.lcp / .xml) Profile"
+          panel.canChooseFiles = true
+          panel.canChooseDirectories = false
+          if panel.runModal() == .OK, let url = panel.url, let data = try? Data(contentsOf: url) {
+            let ext = url.pathExtension.lowercased()
+            if ext == "dcp", let prof = try? DNGCameraProfile.parseDCP(data) {
+              store.status = "Loaded DNG Camera Profile: \(prof.name)"
+            } else if let xml = String(data: data, encoding: .utf8),
+              let lp = OpenLensOpticsProfile.parseLCP(xml) ?? OpenLensOpticsProfile.parseLensfun(xml) {
+              store.status = "Loaded Lens Optics Profile: \(lp.lensName)"
+            } else {
+              model.error = "Could not parse \(url.lastPathComponent) as a valid .dcp, .lcp, or Lensfun XML profile."
+            }
+          }
+        }
+      }
     }
   }
   private var lensBlurControls: some View {

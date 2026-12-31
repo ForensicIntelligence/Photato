@@ -41,6 +41,21 @@ enum PhotatoHelpContent {
         "Open a copy of a sample PSD or PSB and check its layers, masks, color profile and effects before using it for production. Keep the original. Check the Workspace Feature Map for the commands and behaviors this build supports.",
         "Open Workflow Guide with the lightbulb next to Export As, or choose Window › Workflow Guide. To automate edits, see the optional local Automation API."
       ], related: ["workspace", "save", "automation", "help-reference"], target: "Help > Workspace Feature Map…"),
+    .init(id: "camera-raw-studio", category: "RAW & Color", title: "Camera Raw Studio: Linear RAW, DCP Profiles, Optics, Masks & Enhance",
+      keywords: "camera raw acr dng rcd xtrans dcp lcp lensfun xmp sidecar upright hdr merge panorama lens blur denoise super resolution enhance",
+      steps: [
+        "Open Camera Raw Studio via Filter › Camera Raw Filter (⇧⌘A) or open any supported RAW/DNG file directly.",
+        "Linear 32-bit float Bayer RCD & Fujifilm X-Trans demosaicing with chromatic highlight recovery pairs with clean-room DNG .dcp camera profiles and .lcp / Lensfun distortion, lateral CA, and vignetting correction.",
+        "Use Adobe .xmp (crs:*) sidecars, non-destructive Local Masks (Linear/Radial/Brush/Subject/Sky/Background/People/Luminance/Color Range), Auto Upright geometry, 32-bit HDR Merge, Panorama Stitch + Edge Fill, and Depth Lens Blur.",
+        "Run On-Device Linear-RAW AI Denoise and 2x Super Resolution and export standards-compliant 16-bit Linear DNG files directly from Export As."
+      ], related: ["save", "workspace"], target: "Filter > Camera Raw Filter…", shortcut: "⇧⌘A"),
+    .init(id: "prepress-typography-video", category: "Print, Type & Video", title: "Commercial CMYK PDF/X Prepress, OpenType BiDi Type & Video",
+      keywords: "cmyk icc clut swop fogra39 gracol pdfx pdf/x-1a pdf/x-4 soft proof gamut warning overprint opentype bidi rtl video transitions audio",
+      steps: [
+        "Typography uses full OpenType & BiDi RTL shaping (ligatures, kerning, small caps, swashes, oldstyle/tabular figures, fractions, Arabic/Hebrew/CJK).",
+        "Commercial CMYK Prepress runs ColorSync 3D CLUT ICC transforms (SWOP v2, FOGRA39) with live Soft Proofing and Out-of-Gamut warning.",
+        "Export press-ready PDF/X-1a:2001 (DeviceCMYK + OutputIntent + TrimBox + BleedBox) and PDF/X-4 files directly from File › Export › Export As."
+      ], related: ["save", "workspace"], target: "File > Export > Export As…", shortcut: "⌥⇧⌘W"),
     .init(id: "menu-appearance", category: "Getting Started", title: "Customize the application menus",
       keywords: "menu visibility colors show hide appearance menu set",
       steps: [

@@ -37,11 +37,25 @@ public enum RawEnhanceEngine {
     return (max(0, r), max(0, g), max(0, b))
   }
 
+  /// Converts any Surface to a linear 32-bit float Surface (`PixelDepth.f32`, `ColorEncoding.linearRGB`).
+  public static func toLinearF32(_ surface: Surface) -> Surface {
+    if surface.depth == .f32 && surface.colorEncoding == .linearRGB { return surface }
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
+    var out = try! Surface(width: w, height: h, depth: .f32, fill: .clear, colorEncoding: .sRGB)
+    for y in 0..<h {
+      for x in 0..<w {
+        out.setPixel(x: x, y: y, surface.linearPixel(x: x, y: y))
+      }
+    }
+    return try! out.interpretingSamples(as: .linearRGB)
+  }
+
   /// Multi-scale à-trous wavelet edge-stopping linear-RAW denoiser operating on linear float32 pixels.
   public static func denoiseLinearF32(_ surface: Surface, options: RawEnhanceOptions) -> Surface {
     let w = surface.width, h = surface.height
     guard w > 0, h > 0, (options.denoiseAmount > 0.1 || options.colorDenoise > 0.1) else {
-      return surface
+      return toLinearF32(surface)
     }
     let n = w * h
     var yBuf = [Float](repeating: 0, count: n)

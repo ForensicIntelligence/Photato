@@ -126,6 +126,68 @@ extension EditorStore {
     beginImageExport(layers: layers, quick: true)
     if let draft = imageExportDraft { finishNativeImageExport(draft) }
   }
+  func exportPDFXPrepress(_ draft: ImageExportDraft, standard: PDFXStandard) {
+    let doc = draft.original
+    let panel = NSSavePanel()
+    panel.title = standard == .pdfX1a2001 ? "Export PDF/X-1a:2001 (CMYK Press)" : "Export PDF/X-4 (Press)"
+    panel.nameFieldStringValue = "\(ImageAssetExport.safeName(doc.name)).pdf"
+    panel.allowedContentTypes = [.pdf]
+    draft.cancel(); imageExportDraft = nil
+    panel.begin { [weak self] response in
+      guard response == .OK, let destination = panel.url, let self else { return }
+      Task { @MainActor in
+        let scoped = destination.startAccessingSecurityScopedResource()
+        defer { if scoped { destination.stopAccessingSecurityScopedResource() } }
+        do {
+          let data = try await Task.detached(priority: .userInitiated) {
+            let surface = try Renderer.composite(doc)
+            let opts = PDFXExportOptions(
+              standard: standard,
+              dpi: max(72.0, doc.pixelsPerInch),
+              bleedMillimeters: 3.0,
+              outputConditionIdentifier: standard == .pdfX1a2001 ? "CGATS TR 001" : "FOGRA39",
+              outputConditionInfo: standard == .pdfX1a2001 ? "U.S. Web Coated (SWOP) v2" : "ISO Coated v2 (ECI)",
+              documentTitle: doc.name
+            )
+            return try PDFXPrepressExport.export(surface: surface, options: opts)
+          }.value
+          try PreparedDocumentOutput.data(data).write(to: destination)
+          self.status = "Exported \(standard == .pdfX1a2001 ? "PDF/X-1a:2001" : "PDF/X-4") to \(destination.lastPathComponent)"
+        } catch {
+          self.error = "PDF/X export failed: \(error.localizedDescription)"
+        }
+      }
+    }
+  }
+  func exportLinearDNG(_ draft: ImageExportDraft, enhance2x: Bool = false) {
+    let doc = draft.original
+    let panel = NSSavePanel()
+    panel.title = enhance2x ? "Export Enhanced 2x Linear DNG" : "Export Linear DNG (16-bit)"
+    panel.nameFieldStringValue = "\(ImageAssetExport.safeName(doc.name)).dng"
+    panel.allowedContentTypes = [UTType("com.adobe.raw-image") ?? .data]
+    draft.cancel(); imageExportDraft = nil
+    panel.begin { [weak self] response in
+      guard response == .OK, let destination = panel.url, let self else { return }
+      Task { @MainActor in
+        let scoped = destination.startAccessingSecurityScopedResource()
+        defer { if scoped { destination.stopAccessingSecurityScopedResource() } }
+        do {
+          try await Task.detached(priority: .userInitiated) {
+            let comp = try Renderer.composite(doc)
+            let processed = enhance2x
+              ? RawEnhanceEngine.enhanceLinearF32(comp, options: RawEnhanceOptions(denoiseAmount: 45, colorDenoise: 40, superResolution2x: true, detailPreservation: 60))
+              : RawEnhanceEngine.denoiseLinearF32(comp, options: RawEnhanceOptions(denoiseAmount: 0, colorDenoise: 0))
+            var outDoc = try CraftDocument(width: processed.width, height: processed.height, depth: .f32, name: doc.name)
+            outDoc.layers[0].content = .raster(processed)
+            try RawLinearDNG.write(outDoc, to: destination)
+          }.value
+          self.status = "Exported Linear DNG to \(destination.lastPathComponent)"
+        } catch {
+          self.error = "Linear DNG export failed: \(error.localizedDescription)"
+        }
+      }
+    }
+  }
 }
 enum ImageExportPublication {
   static func write(_ files: [ImageExportFile], to destination: URL, directory: Bool) throws {

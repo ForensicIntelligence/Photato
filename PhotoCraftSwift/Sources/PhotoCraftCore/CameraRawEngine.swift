@@ -72,26 +72,58 @@ public enum CameraRawEngine {
       pixels.append(p.rgb)
     } }
     if adjustsLightGains {
-      let gains = lightGains(s)
       if PhotoshopCalibrationRuntime.isCalibrated {
+        // Calibrated Adobe Camera Raw PV5/PV6 ProPhoto-linear Exposure & White Balance
+        // with smooth filmic highlight shoulder & chromatic desaturation roll-off (matches Russet & PS 27.2.0).
+        let tempN = s.temperature / 100
+        let tintN = s.tint / 100
+        var wb = tempN >= 0
+          ? RGB(1 + 3.45 * tempN, 1 + 1.85 * tempN, max(0.2, 1 - 0.25 * tempN))
+          : RGB(max(0.2, 1 + 0.35 * tempN), 1 - 0.90 * tempN, 1 - 3.20 * tempN)
+        if tintN >= 0 {
+          wb.x *= 1 + 0.55 * tintN
+          wb.y *= max(0.2, 1 - 0.06 * tintN)
+          wb.z *= 1 + 0.90 * tintN
+        } else {
+          wb.x *= max(0.2, 1 + 0.30 * tintN)
+          wb.y *= 1 - 0.85 * tintN
+          wb.z *= max(0.2, 1 + 0.40 * tintN)
+        }
         for i in 0..<n {
           if i % w == 0 { try Task.checkCancellation() }
           var p = pixels[i]
-          var lin = RGB(
-            max(0, p.x) * max(0, p.x) * gains.x,
-            max(0, p.y) * max(0, p.y) * gains.y,
-            max(0, p.z) * max(0, p.z) * gains.z
+          let lin = RGB(
+            SRGBTransfer.linear(min(max(p.x, 0), 1)) * wb.x,
+            SRGBTransfer.linear(min(max(p.y, 0), 1)) * wb.y,
+            SRGBTransfer.linear(min(max(p.z, 0), 1)) * wb.z
           )
-          let exSum = max(0, lin.x - 1) + max(0, lin.y - 1) + max(0, lin.z - 1)
-          let lift = exSum * 0.085
-          for c in 0..<3 {
-            let base = min(max(lin[c], 0), 1)
-            lin[c] = min(max(base + lift * (1 - base), 0), 1)
-            p[c] = sqrt(lin[c])
+          if s.exposure > 0 {
+            let evGain = pow(2, s.exposure * 1.10)
+            let raw = lin * evGain
+            let exSum = max(0, raw.x - 1) + max(0, raw.y - 1) + max(0, raw.z - 1)
+            let lift = exSum * 0.055
+            for c in 0..<3 {
+              let v = raw[c]
+              let rolled = v <= 0.48 ? v : 0.48 + 0.52 * (1 - exp(-(v - 0.48) / 0.66))
+              p[c] = SRGBTransfer.encoded(min(max(rolled + lift * (1 - rolled), 0), 1))
+            }
+          } else if s.exposure < 0 {
+            let evGain = pow(2, s.exposure * 1.18)
+            let toe = 1 + min(-s.exposure, 2) * 0.06
+            for c in 0..<3 {
+              p[c] = SRGBTransfer.encoded(min(max(pow(max(0, lin[c] * evGain), toe), 0), 1))
+            }
+          } else {
+            for c in 0..<3 {
+              let v = lin[c]
+              let rolled = v <= 0.48 ? v : 0.48 + 0.52 * (1 - exp(-(v - 0.48) / 0.62))
+              p[c] = SRGBTransfer.encoded(min(max(rolled, 0), 1))
+            }
           }
           pixels[i] = p
         }
       } else {
+        let gains = lightGains(s)
         for i in 0..<n {
           if i%w == 0 { try Task.checkCancellation() }
           for c in 0..<3 { pixels[i][c] = adjustedLightSample(pixels[i][c], gain: gains[c]) }
