@@ -82,7 +82,7 @@ enum PhotatoSplashAssets {
       return installed.displayName
     }
     let info = Bundle.main.infoDictionary ?? [:]
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.0-rc4"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.0"
     let build = (info["CFBundleVersion"] as? String) ?? "1106"
     return "Version \(short) (Build \(build))"
   }

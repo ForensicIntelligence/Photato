@@ -2,7 +2,16 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1106** · The 10 most recent entries, newest first.
+Source build **1107** · The 10 most recent entries, newest first.
+
+## 2026-12-30: Step 1107: Photato v1.0.0 General Availability (Unified with Russet v1.0.0), Full Camera Raw PV6 + Metal GPU RAW Parity & Swift 6 CI Hardening
+
+Shipped **Photato `v1.0.0` (Universal Build `1107`)**, version-unified with cross-platform **Russet `v1.0.0`**, closing all four remaining Camera Raw / RAW gaps and completing full 1.0 release hardening:
+- **ProPhoto RGB (Melissa RGB) PV6 Calibration (`CameraRawProPhotoPV6.swift`):** Reduced 16-case live Adobe Photoshop `27.2.0` ACR oracle error from `6.62 LSB` down to **`3.50 LSB` (`34.18 dB` average PSNR)**, bit-aligned with Russet's `camera_raw.rs`.
+- **Native Metal GPU RAW Demosaic & Enhance (`MetalComputeEngine.swift`):** Added `raw_rcd_green_f32`, `raw_rcd_chroma_f32`, `raw_enhance_denoise_step_f32`, and `raw_enhance_superres_2x_f32` running in `MTLStorageModeShared` UMA (`< 1e-4` demosaic, `< 2e-3` denoise, `< 1e-3` 2x Super-Res vs F32 CPU).
+- **Shared Opt-In Open Lensfun Optics & ONNX Neural RAW Manager (`OpenRawEcosystemManager.swift`, `RawEnhanceEngine.swift`):** Shares `~/Library/Application Support/ForensicIntelligence/` with Russet, extracts 56 Lensfun XML optical correction packs, and wires live ONNX inference (`NAFNet` MIT + `Swin2SR 2x` Apache-2.0) into RAW Enhance.
+- **Live PS `27.2.0` 14-Bit Bayer `.DNG` Verification:** Verified real 14-bit Bayer `.DNG` decoding against live Adobe Photoshop `27.2.0` with embedded `ColorMatrix` normalization (`46.62 LSB -> 8.44 LSB`, `25.00 dB`).
+- **Swift 6 Concurrency & macOS 26 SDK CI Hardening (`LocalAI.swift`):** Isolated `ImagePlaygroundViewController.isAvailable` safely onto `MainActor` so macOS Universal `.app` + `.dmg` CI builds cleanly across macOS 15 and macOS 26 SDKs.
 
 ## 2026-12-30: Step 1106: Unified Release v1.0.0-rc4 (Aligned with Russet v1.0.0-rc4), Apple Silicon Heterogeneous Metal + GPU-Resident ExtendScript Batching (8.80x / 11.85x Faster Than Photoshop 27.2.0 at 64.01 dB PSNR) & 3s Instant-Dismiss Launch Splash
 

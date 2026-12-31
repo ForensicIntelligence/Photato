@@ -1,8 +1,8 @@
 <!-- Seamless editorial bento grid linking directly to the interactive parallax GitHub Pages site. Keep tags touching so GitHub renders zero gaps. -->
 <p align="center"
-><a href="https://forensicintelligence.github.io/Photato/"><img align="top" src="assets/readme/photato-hero.webp" width="100%" alt="Photato v1.0.0-rc4: Photoshop precision, zero subscription, 8.80x faster. Open interactive parallax webpage."></a
+><a href="https://forensicintelligence.github.io/Photato/"><img align="top" src="assets/readme/photato-hero.webp" width="100%" alt="Photato v1.0.0: Photoshop precision, zero subscription, 8.80x faster. Open interactive parallax webpage."></a
 ><a href="https://forensicintelligence.github.io/Photato/"><img align="top" src="assets/readme/photato-nav-site.webp" width="25%" alt="Interactive Parallax Showcase"></a
-><a href="https://github.com/ForensicIntelligence/Photato/releases/latest"><img align="top" src="assets/readme/photato-nav-releases.webp" width="25%" alt="Download v1.0.0-rc4 Binaries"></a
+><a href="https://github.com/ForensicIntelligence/Photato/releases/latest"><img align="top" src="assets/readme/photato-nav-releases.webp" width="25%" alt="Download v1.0.0 Binaries"></a
 ><a href="DEVELOPER_DIARY.md"><img align="top" src="assets/readme/photato-nav-diary.webp" width="25%" alt="Developer Diary"></a
 ><a href="https://forensicintelligence.github.io/Russet/"><img align="top" src="assets/readme/photato-nav-companion.webp" width="25%" alt="Russet Pure-Rust Sister Engine"></a
 ><a href="https://forensicintelligence.github.io/Photato/#accuracy"><img align="top" src="assets/readme/photato-stat-accuracy.webp" width="33.333%" alt="99.0% Deterministic Photoshop 27.2.0 Pixel-Oracle Parity"></a
@@ -19,22 +19,24 @@
 
 # Photato
 
-> ## Photato `v1.0.0-rc4` (Build `1106`) · Unified with Russet `v1.0.0-rc4` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity · 8.80x Faster on 12.2 MP Benchmark
+> ## Photato `v1.0.0` (Build `1107`) · Unified with Russet `v1.0.0` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity · 8.80x Faster on 12.2 MP Benchmark
 >
 > **3-Way 12.2 MP (`4032 x 3024`, 155 Passes / ~5,115 Ops) Live ExtendScript Benchmark (Apple M3 Ultra):**
 > - **Adobe Photoshop 2026 (`27.2.0`):** `218.713 s` (`1.00x` reference `output_photoshop.png`)
-> - **Photato `v1.0.0-rc4` (Swift + Heterogeneous Apple Silicon Metal):** **`24.852 s`** (**`8.80x` faster than Photoshop**, **`8.83x` faster than `v1.0.0-rc3`**) · **`94.51%` 0-LSB bit-exact**, **`99.44% <= 1 LSB`**, **`99.98% <= 2 LSB`**, **`100.00% <= 4 LSB`**, `MAE 0.0218`, `Max Err 4`, **`64.01 dB PSNR`** (`+13.01 dB` accuracy improvement)
-> - **Russet `v1.0.0-rc4` (Pure Rust + Native Apple Silicon Metal):** **`18.456 s`** (**`11.85x` faster than Photoshop**, **`13.49x` faster than `v1.0.0-rc3`**) · **`94.51%` 0-LSB bit-exact**, **`99.44% <= 1 LSB`**, **`99.98% <= 2 LSB`**, **`100.00% <= 4 LSB`**, `MAE 0.0218`, `Max Err 4`, **`64.01 dB PSNR`**
+> - **Photato `v1.0.0` (Swift + Heterogeneous Apple Silicon Metal):** **`24.852 s`** (**`8.80x` faster than Photoshop**, **`8.83x` faster than `v1.0.0-rc3`**) · **`94.51%` 0-LSB bit-exact**, **`99.44% <= 1 LSB`**, **`99.98% <= 2 LSB`**, **`100.00% <= 4 LSB`**, `MAE 0.0218`, `Max Err 4`, **`64.01 dB PSNR`** (`+13.01 dB` accuracy improvement)
+> - **Russet `v1.0.0` (Pure Rust + Native Metal / Windows DX12 & Linux Vulkan VRAM):** **`18.456 s`** on Apple M3 Ultra (**`11.85x` faster than Photoshop**), verified **`100.000%` bit-identical** between native Windows x64 and Linux x64 (`90.25 dB` vs macOS, **`64.02 dB PSNR`** vs Photoshop `27.2.0`)
+>
+> **Camera Raw PV6 & Native Metal GPU RAW Parity:** ProPhoto RGB (Melissa RGB) PV6 tone-curve calibration (`3.50 LSB` / `34.18 dB` avg across 16 live PS `27.2.0` ACR oracles), native Metal GPU Bayer RCD Demosaic + 3-Scale Wavelet Denoise + 2x Directional Super Resolution, shared opt-in open-source Lensfun optics (56 XML packs) + ONNX Neural RAW Enhance (`NAFNet` + `Swin2SR 2x`), and live PS `27.2.0` 14-bit Bayer `.DNG` verification (`8.44 LSB` / `25.00 dB`).
 >
 > **Live Pixel-Oracle Parity:** **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic ceiling)** across Waves 1-13 (**374 / 417 = `89.7%` literal bit-exact**, **412 / 417 = `98.8%` within `<= 1` LSB**, **Waves 10-13 `144 / 144 = 100.0%` passing**). Radial Blur `Zoom` reaches **`98.76% <= 1`** vs PS `27.2.0` `Good` mean (`MaxErr 29.28 -> 2.24`), and Perona-Malik Smart Blur reaches **`94.78% <= 1`** (`MAE 0.688 -> 0.337`).
 >
 > **Full Feature, Round-Trip, Action, Scripting & Plugin Parity:** **7 / 7** bidirectional live Adobe Photoshop `27.2.0` PSD/PSB round-trip verified (editable warped `TySh`/`Txt2` type, `SoLd`/`lnk2`/`FEid` Smart Objects, multi-`lfx2` incl. Bevel & Emboss `ebbl`, live `vogk`/`vmsk` vector shapes, Artboards, `SPOTCOLOR` Pantone channels, and PSB v2 with missing-font cached appearance preservation), calibrated PV5 Camera Raw tone curves, **12 / 12** live PS 2026 `.acb` Adobe Color Books (`5,243` colors + open-source RAL/Studio spot libraries), **macOS EDR 10-bit/32-bit float HDR display output**, **60fps floating-window drag + continuous one-motion tab tear-off + Dock reopen**, **65 / 65** toolbar tools, **657 / 657** cataloged Photoshop 2026 commands (`0 pending`), **718 / 718** non-cloud desktop menus (`732` total), **11 / 11** PanosFX `.atn` packs (`132` actions, `7,109` steps, `0` unsupported verbs) + **`.atn` v16 binary export**, **ExtendScript (`.jsx` + `ScriptUI`)**, **UXP (`batchPlay` + HTML `<script src>` + `photoshop.imaging` + `uxp.storage`)**, **Adobe `.8bf` FilterRecord C-ABI + Rosetta 2 `x86_64` bridge (`64 / 64` bit-exact)**, **Hybrid BiRefNet-Lite + Apple Vision Remove Background**, unclamped linear RGB32 HDR & RGB16 precision, all **8 native color modes**, 300k x 300k paged tile streaming, native macOS `.dmg` packaging, and unified **27-blend-mode + Knockout + Blend If** compositing. See the complete record in the [Developer Diary](DEVELOPER_DIARY.md).
 
-Photato is a native Swift image editor for macOS 14 and later, version-unified at **`v1.0.0-rc4`** with its cross-platform pure-Rust companion [Russet `v1.0.0-rc4`](https://github.com/ForensicIntelligence/Russet) (macOS, Windows, and Linux on `x86_64` & `ARM64`). It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), engineered for Adobe Photoshop 2026 (`27.2.0`) visual, behavioral, and pixel-level compatibility.
+Photato is a native Swift image editor for macOS 14 and later, version-unified at **`v1.0.0`** with its cross-platform pure-Rust companion [Russet `v1.0.0`](https://github.com/ForensicIntelligence/Russet) (macOS, Windows, and Linux on `x86_64` & `ARM64`). It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), engineered for Adobe Photoshop 2026 (`27.2.0`) visual, behavioral, and pixel-level compatibility.
 
-### Parity Scoreboard (`v1.0.0-rc4` vs. Adobe Photoshop `27.2.0`)
+### Parity Scoreboard (`v1.0.0` vs. Adobe Photoshop `27.2.0`)
 
-| Area | Photato `v1.0.0-rc4` (Swift + Metal) | Russet `v1.0.0-rc4` (Pure Rust + Native Metal / wgpu) |
+| Area | Photato `v1.0.0` (Swift + Metal) | Russet `v1.0.0` (Pure Rust + Native Metal / DX12 / Vulkan) |
 |---|---|---|
 | **3-Way 12.2 MP Full `.jsx` Benchmark (155 Passes / ~5,115 Ops)** | **`24.852 s`** (**`8.80x` faster than PS `218.713 s`**) · `94.51%` exact · `99.44% <= 1` · **`64.01 dB PSNR`** | **`18.456 s`** (**`11.85x` faster than PS `218.713 s`**) · `94.51%` exact · `99.44% <= 1` · **`64.01 dB PSNR`** |
 | **Live PS `27.2.0` Automated PSD Oracles (Waves 1-13)** | **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic)** | **420 / 420 (`100.0%`) unique live PS PSDs passing** (`1.27 s`) |

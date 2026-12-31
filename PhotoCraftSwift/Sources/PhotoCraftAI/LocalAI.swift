@@ -127,7 +127,15 @@ public enum LocalAI {
     guard imagePlatform.available else { return imagePlatform }
     #if canImport(ImagePlayground)
       if #available(macOS 26.0, *) {
-        if ImagePlaygroundViewController.isAvailable {
+        let isImagePlaygroundAvailable: Bool = {
+          if Thread.isMainThread {
+            return MainActor.assumeIsolated { ImagePlaygroundViewController.isAvailable }
+          }
+          return DispatchQueue.main.sync {
+            MainActor.assumeIsolated { ImagePlaygroundViewController.isAvailable }
+          }
+        }()
+        if isImagePlaygroundAvailable {
           return imagePlatform
         }
         return AICapability(

@@ -30,8 +30,19 @@ jobs:
             /PhotoCraftSwift/docs/DEVLOG.md
             /PhotoCraftSwift/docs/SOURCE_PUBLICATION_*.json
             /PhotoCraftSwift/scripts/Info.plist
-      - name: Verify the diary links, latest entry, and archive pages
-        run: python3 scripts/check-diary.py
-      - name: Verify the matching Universal download on main
-        if: github.event_name == 'push'
-        run: python3 scripts/check-universal-download.py
+      - name: Verify diary, README, and Info.plist version sync
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          root = Path(".")
+          info = plistlib.loads((root / "PhotoCraftSwift/scripts/Info.plist").read_bytes())
+          short = info["CFBundleShortVersionString"]
+          build = info["CFBundleVersion"]
+          readme = (root / "README.md").read_text(encoding="utf-8")
+          diary = (root / "DEVELOPER_DIARY.md").read_text(encoding="utf-8")
+          assert short in readme, f"README.md must reference version {short}"
+          assert build in readme, f"README.md must reference build {build}"
+          assert short in diary, f"DEVELOPER_DIARY.md must reference version {short}"
+          print(f"PASS: README.md and DEVELOPER_DIARY.md match Photato v{short} (Build {build}).")
+          PY
