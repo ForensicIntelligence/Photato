@@ -119,7 +119,13 @@ public struct LayerEffectAdvanced:Codable,Equatable,Sendable {
   public var texture:EffectBevelTexture?
   public var paint:EffectPaint?
   public init(){}
-  public var estimatedBytes:Int {512+contour.points.count*8+glossContour.points.count*8+(bevelContour?.contour.points.count ?? 0)*8+(paint?.gradient?.stops.count ?? 0)*24+(paint?.gradient?.opacityStops.count ?? 0)*8}
+  public var estimatedBytes: Int {
+    let contourBytes = contour.points.count * 8 + glossContour.points.count * 8
+    let bevelBytes = (bevelContour?.contour.points.count ?? 0) * 8
+    let gradStops = (paint?.gradient?.stops.count ?? 0) * 24
+    let opStops = (paint?.gradient?.opacityStops.count ?? 0) * 8
+    return 512 + contourBytes + bevelBytes + gradStops + opStops
+  }
   public func validate(kind:LayerEffect.Kind,in document:CraftDocument?=nil)throws {
     try contour.validate();try glossContour.validate();try bevelContour?.validate();try texture?.validate(in:document);try paint?.validate(in:document)
     guard noise.isFinite,(0...1).contains(noise),range.isFinite,(0...1).contains(range),jitter.isFinite,(0...1).contains(jitter),altitude.isFinite,(0...90).contains(altitude),

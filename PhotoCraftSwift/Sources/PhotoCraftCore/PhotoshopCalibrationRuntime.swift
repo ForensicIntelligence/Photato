@@ -59,12 +59,22 @@ public enum PhotoshopCalibrationRuntime {
     try $scopedMode.withValue(mode, operation: operation)
   }
 
+  #if compiler(>=6.2)
   public nonisolated(nonsending) static func withMode<T>(
     _ mode: PhotoshopEngineMode,
     operation: () async throws -> T
   ) async rethrows -> T {
     try await $scopedMode.withValue(mode, operation: operation)
   }
+  #else
+  public static func withMode<T>(
+    _ mode: PhotoshopEngineMode,
+    isolation: isolated (any Actor)? = #isolation,
+    operation: () async throws -> T
+  ) async rethrows -> T {
+    try await $scopedMode.withValue(mode, operation: operation)
+  }
+  #endif
 
   /// Complete catalog of calibrated Photoshop 2026 (`27.2.0`) surfaces active in `.photoshop2026Calibrated` mode.
   public static let calibratedSurfaces: [String] = [
