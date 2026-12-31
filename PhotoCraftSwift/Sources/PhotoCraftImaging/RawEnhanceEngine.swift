@@ -68,6 +68,19 @@ public enum RawEnhanceEngine {
           rgba[o] = p.r; rgba[o + 1] = p.g; rgba[o + 2] = p.b; rgba[o + 3] = p.a
         }
       }
+      if let neuralOut = OpenRawEcosystemManager.runONNXRawDenoiseF32(
+        width: w, height: h, rgbaF32: rgba, denoiseAmount: options.denoiseAmount
+      ) {
+        var out = try! Surface(width: w, height: h, depth: .f32, fill: .clear, colorEncoding: .sRGB)
+        for py in 0..<h {
+          let row = py * w
+          for px in 0..<w {
+            let o = (row + px) * 4
+            out.setPixel(x: px, y: py, Pixel(neuralOut[o], neuralOut[o + 1], neuralOut[o + 2], neuralOut[o + 3]))
+          }
+        }
+        return try! out.interpretingSamples(as: .linearRGB)
+      }
       if let gpuOut = MetalComputeEngine.shared.enhanceRawDenoiseF32(
         width: w, height: h, rgbaF32: rgba,
         denoiseAmount: options.denoiseAmount,
@@ -171,6 +184,20 @@ public enum RawEnhanceEngine {
           let o = (row + x) * 4
           rgba[o] = p.r; rgba[o + 1] = p.g; rgba[o + 2] = p.b; rgba[o + 3] = p.a
         }
+      }
+      if let neuralOut = OpenRawEcosystemManager.runONNXRawSuperRes2xF32(
+        width: sw, height: sh, rgbaF32: rgba
+      ) {
+        let dw = sw * 2, dh = sh * 2
+        var out = try! Surface(width: dw, height: dh, depth: .f32, fill: .clear, colorEncoding: .sRGB)
+        for y in 0..<dh {
+          let row = y * dw
+          for x in 0..<dw {
+            let o = (row + x) * 4
+            out.setPixel(x: x, y: y, Pixel(neuralOut[o], neuralOut[o + 1], neuralOut[o + 2], neuralOut[o + 3]))
+          }
+        }
+        return try! out.interpretingSamples(as: .linearRGB)
       }
       if let gpuOut = MetalComputeEngine.shared.enhanceRawSuperRes2xF32(
         width: sw, height: sh, rgbaF32: rgba, detailPreservation: detailPreservation
