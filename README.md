@@ -1,3 +1,21 @@
+<!-- Seamless editorial bento grid linking directly to the interactive parallax GitHub Pages site. Keep tags touching so GitHub renders zero gaps. -->
+<p align="center"
+><a href="https://forensicintelligence.github.io/Photato/"><img align="top" src="assets/readme/photato-hero.webp" width="100%" alt="Photato v1.0.0-rc4: Photoshop precision, zero subscription, 8.80x faster. Open interactive parallax webpage."></a
+><a href="https://forensicintelligence.github.io/Photato/"><img align="top" src="assets/readme/photato-nav-site.webp" width="25%" alt="Interactive Parallax Showcase"></a
+><a href="https://github.com/ForensicIntelligence/Photato/releases/latest"><img align="top" src="assets/readme/photato-nav-releases.webp" width="25%" alt="Download v1.0.0-rc4 Binaries"></a
+><a href="DEVELOPER_DIARY.md"><img align="top" src="assets/readme/photato-nav-diary.webp" width="25%" alt="Developer Diary"></a
+><a href="https://forensicintelligence.github.io/Russet/"><img align="top" src="assets/readme/photato-nav-companion.webp" width="25%" alt="Russet Pure-Rust Sister Engine"></a
+><a href="https://forensicintelligence.github.io/Photato/#accuracy"><img align="top" src="assets/readme/photato-stat-accuracy.webp" width="33.333%" alt="99.0% Deterministic Photoshop 27.2.0 Pixel-Oracle Parity"></a
+><a href="https://forensicintelligence.github.io/Photato/#performance"><img align="top" src="assets/readme/photato-stat-speed.webp" width="33.333%" alt="8.80x Faster than Photoshop 27.2.0 on 12.2 MP Benchmark"></a
+><a href="https://forensicintelligence.github.io/Photato/#capabilities"><img align="top" src="assets/readme/photato-stat-coverage.webp" width="33.333%" alt="65 Tools, 732 Dispatched Commands, Full Camera Raw Studio and PDF/X"></a
+><a href="https://forensicintelligence.github.io/Photato/#performance"><img align="top" src="assets/readme/photato-benchmark.webp" width="100%" alt="3-Way 12.2 MP Live ExtendScript Benchmark: Photoshop 218.713s, Photato 24.852s (8.80x), Russet 18.456s (11.85x)"></a
+><a href="https://forensicintelligence.github.io/Photato/#capabilities"><img align="top" src="assets/readme/photato-card-acr.webp" width="50%" alt="Full Clean-Room Camera Raw Studio with RCD/X-Trans, DCP/LCP, Masks, HDR, Panorama, and 2x Super-Res"></a
+><a href="https://forensicintelligence.github.io/Photato/#capabilities"><img align="top" src="assets/readme/photato-card-prepress.webp" width="50%" alt="Commercial 3D CLUT CMYK PDF/X-1a/X-4 Prepress, OpenType BiDi, and .jsx/.atn/.8bf"></a
+><a href="https://forensicintelligence.github.io/Photato/#beyond"><img align="top" src="assets/readme/photato-card-unique-api.webp" width="50%" alt="Offline Interactive Workflow Guide and Dual Local Automation APIs (/v1 + Adobe /v2)"></a
+><a href="https://forensicintelligence.github.io/Photato/#beyond"><img align="top" src="assets/readme/photato-card-unique-ai.webp" width="50%" alt="On-Device AI, BYOK Cloud AI, and Toggle-able GitHub Releases Auto-Updater"></a
+><a href="https://forensicintelligence.github.io/Russet/"><img align="top" src="assets/readme/photato-companion.webp" width="100%" alt="Also available as Russet: 100% Pure Rust cross-platform sister engine"></a
+></p>
+
 # Photato
 
 > ## Photato `v1.0.0-rc4` (Build `1106`) · Unified with Russet `v1.0.0-rc4` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity · 8.80x Faster on 12.2 MP Benchmark
