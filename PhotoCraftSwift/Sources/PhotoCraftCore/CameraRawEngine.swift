@@ -55,6 +55,31 @@ public enum CameraRawEngine {
     if localSharpness == nil, adjustsLightGains, hasIndependentLightAdjustments(source, settings: s) {
       return try applyLightGains(source, gains: lightGains(s))
     }
+    if PhotoshopCalibrationRuntime.isCalibrated && source.colorEncoding == .sRGB {
+      let w = source.width, h = source.height
+      var pixels = [RGB](); pixels.reserveCapacity(w * h)
+      for y in 0..<h {
+        try Task.checkCancellation()
+        for x in 0..<w {
+          let p = source.pixel(x: x, y: y)
+          guard p.isFinite, max(abs(p.r), abs(p.g), abs(p.b)) <= 1e6 else {
+            throw CraftError.invalid("Camera Raw input exceeds its numeric range.")
+          }
+          pixels.append(p.rgb)
+        }
+      }
+      try applyCalibratedProPhotoPV6(&pixels, width: w, height: h, canvasHeight: canvasHeight, top: top, settings: s)
+      var colorOnly = s
+      colorOnly.vibrance = 0
+      colorOnly.saturation = 0
+      try color(&pixels, colorOnly, w)
+      if hasDetailAdjustments(s) || localSharpness != nil {
+        try detail(&pixels, w, h, s, localSharpness: localSharpness)
+      }
+      var grainOnly = s
+      grainOnly.vignetteAmount = 0
+      return try finishBand(&pixels, source: source, settings: grainOnly, canvasHeight: canvasHeight, top: top)
+    }
     var pixels = try prepareRGB(source, settings: s)
     if hasDetailAdjustments(s) || localSharpness != nil {
       try detail(&pixels, source.width, source.height, s, localSharpness: localSharpness)

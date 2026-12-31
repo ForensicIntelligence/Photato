@@ -88,6 +88,7 @@ public enum RawLinearDemosaic {
 
     var cfa = [Float](repeating: 0, count: n)
     var clipped = [Bool](repeating: false, count: n)
+    var clippedU8 = [UInt8](repeating: 0, count: n)
     for y in 0..<h {
       let rowBase = y * w
       for x in 0..<w {
@@ -96,9 +97,37 @@ public enum RawLinearDemosaic {
         let b = bl[phase]
         let wt = max(b + 1.0, wl[phase])
         let lin = max(0.0, (plane.data[rowBase + x] - b) / (wt - b))
-        clipped[rowBase + x] = lin >= 0.985
+        let isClip = lin >= 0.985
+        clipped[rowBase + x] = isClip
+        clippedU8[rowBase + x] = isClip ? 1 : 0
         cfa[rowBase + x] = lin * wb[ch]
       }
+    }
+
+    // Native Apple Silicon Metal GPU fast path for Bayer mosaics (single MTLCommandBuffer, StorageModeShared UMA)
+    let bayerCode: Int32? = {
+      switch plane.cfa {
+      case .rggb: return 0
+      case .bggr: return 1
+      case .grbg: return 2
+      case .gbrg: return 3
+      case .xTrans: return nil
+      }
+    }()
+    if let code = bayerCode,
+       MetalComputeEngine.shouldUseGPU(pixelCount: n),
+       let gpuOut = MetalComputeEngine.shared.demosaicBayerRCDF32(
+         width: w, height: h, cfaPatternCode: code, normalizedCFA: cfa, clippedMask: clippedU8
+       ) {
+      var out = try! Surface(width: w, height: h, depth: .f32, fill: .clear, colorEncoding: .sRGB)
+      for y in 0..<h {
+        let row = y * w
+        for x in 0..<w {
+          let o = (row + x) * 4
+          out.setPixel(x: x, y: y, Pixel(gpuOut[o], gpuOut[o + 1], gpuOut[o + 2], gpuOut[o + 3]))
+        }
+      }
+      return try! out.interpretingSamples(as: .linearRGB)
     }
 
     @inline(__always)

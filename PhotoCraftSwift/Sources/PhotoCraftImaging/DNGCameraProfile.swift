@@ -27,6 +27,15 @@ public struct DNGCameraProfile: Equatable, Sendable {
     toneCurve: [(0, 0), (1, 1)], monochrome: false
   )
 
+  public static let dngStandardDefault = DNGCameraProfile(
+    name: "Photato DNG Standard Default",
+    illuminant1: 21, illuminant2: 21,
+    colorMatrix1: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    colorMatrix2: nil, forwardMatrix1: nil, forwardMatrix2: nil,
+    toneCurve: [(0, 0), (0.05, 0.0666), (0.18, 0.3813), (0.45, 0.7605), (0.78, 0.9560), (1, 1)],
+    monochrome: false
+  )
+
   public static let monochromePreset = DNGCameraProfile(
     name: "Photato Monochrome",
     illuminant1: 21, illuminant2: 21,

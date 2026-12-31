@@ -115,6 +115,10 @@ public final class MetalComputeEngine: @unchecked Sendable {
       "median_sram_u8",
       "invert_rgb8",
       "desaturate_rgb8",
+      "raw_rcd_green_f32",
+      "raw_rcd_chroma_f32",
+      "raw_enhance_denoise_step_f32",
+      "raw_enhance_superres_2x_f32",
     ]
     var built: [String: MTLComputePipelineState] = [:]
     built.reserveCapacity(names.count)
@@ -154,6 +158,180 @@ public final class MetalComputeEngine: @unchecked Sendable {
         list.append(wrapped)
       }
     }
+  }
+
+  // MARK: - Native Metal GPU Linear-RAW Demosaic & Enhance (Zero-Copy StorageModeShared UMA)
+
+  /// GPU-accelerated linear 32-bit float Bayer RCD demosaicing + chromatic highlight recovery
+  /// in zero-copy Apple Silicon Unified Memory (single `MTLCommandBuffer`).
+  public func demosaicBayerRCDF32(
+    width w: Int,
+    height h: Int,
+    cfaPatternCode pat: Int32,
+    normalizedCFA: [Float],
+    clippedMask: [UInt8]
+  ) -> [Float]? {
+    guard isAvailable, let device, let queue,
+          let greenPSO = pipelines["raw_rcd_green_f32"],
+          let chromaPSO = pipelines["raw_rcd_chroma_f32"],
+          w > 0, h > 0 else { return nil }
+    let n = w * h
+    guard normalizedCFA.count >= n, clippedMask.count >= n else { return nil }
+    let cfaBytes = max(64, n * MemoryLayout<Float>.stride)
+    let clipBytes = max(64, n)
+    let dstBytes = max(64, n * 4 * MemoryLayout<Float>.stride)
+    guard let cfaBuf = acquireBuffer(length: cfaBytes),
+          let greenBuf = acquireBuffer(length: cfaBytes),
+          let clipBuf = acquireBuffer(length: clipBytes),
+          let dstBuf = acquireBuffer(length: dstBytes) else { return nil }
+    defer {
+      releaseBuffer(cfaBuf); releaseBuffer(greenBuf)
+      releaseBuffer(clipBuf); releaseBuffer(dstBuf)
+    }
+    normalizedCFA.withUnsafeBytes { src in
+      if let base = src.baseAddress { memcpy(cfaBuf.contents(), base, n * MemoryLayout<Float>.stride) }
+    }
+    clippedMask.withUnsafeBytes { src in
+      if let base = src.baseAddress { memcpy(clipBuf.contents(), base, n) }
+    }
+    struct RawRcdParams { var w, h, cfaPat, pad: Int32 }
+    var params = RawRcdParams(w: Int32(w), h: Int32(h), cfaPat: pat, pad: 0)
+    guard let cmd = queue.makeCommandBuffer(),
+          let enc = cmd.makeComputeCommandEncoder() else { return nil }
+    enc.setComputePipelineState(greenPSO)
+    enc.setBuffer(cfaBuf, offset: 0, index: 0)
+    enc.setBuffer(greenBuf, offset: 0, index: 1)
+    enc.setBytes(&params, length: MemoryLayout<RawRcdParams>.stride, index: 2)
+    dispatch2D(encoder: enc, pipeline: greenPSO, width: w, height: h)
+
+    enc.setComputePipelineState(chromaPSO)
+    enc.setBuffer(cfaBuf, offset: 0, index: 0)
+    enc.setBuffer(greenBuf, offset: 0, index: 1)
+    enc.setBuffer(clipBuf, offset: 0, index: 2)
+    enc.setBuffer(dstBuf, offset: 0, index: 3)
+    enc.setBytes(&params, length: MemoryLayout<RawRcdParams>.stride, index: 4)
+    dispatch2D(encoder: enc, pipeline: chromaPSO, width: w, height: h)
+    enc.endEncoding()
+    cmd.commit()
+    cmd.waitUntilCompleted()
+
+    var out = [Float](repeating: 0, count: n * 4)
+    out.withUnsafeMutableBytes { dst in
+      if let base = dst.baseAddress { memcpy(base, dstBuf.contents(), n * 4 * MemoryLayout<Float>.stride) }
+    }
+    return out
+  }
+
+  /// GPU-accelerated 3-scale ping-pong linear-RAW à-trous wavelet edge-stopping denoiser
+  /// (single `MTLCommandBuffer`, zero intermediate CPU readbacks).
+  public func enhanceRawDenoiseF32(
+    width w: Int,
+    height h: Int,
+    rgbaF32: [Float],
+    denoiseAmount: Float,
+    colorDenoise: Float,
+    detailPreservation: Float
+  ) -> [Float]? {
+    guard isAvailable, let queue,
+          let pso = pipelines["raw_enhance_denoise_step_f32"],
+          w > 0, h > 0 else { return nil }
+    let n4 = w * h * 4
+    guard rgbaF32.count >= n4 else { return nil }
+    let bytes = max(64, n4 * MemoryLayout<Float>.stride)
+    guard let bufA = acquireBuffer(length: bytes),
+          let bufB = acquireBuffer(length: bytes) else { return nil }
+    defer { releaseBuffer(bufA); releaseBuffer(bufB) }
+    rgbaF32.withUnsafeBytes { src in
+      if let base = src.baseAddress { memcpy(bufA.contents(), base, n4 * MemoryLayout<Float>.stride) }
+    }
+    let detail = min(1, max(0, detailPreservation / 100))
+    let lumaSigma = min(1, max(0, denoiseAmount / 100)) * (0.14 - 0.06 * detail)
+    let chromaSigma = min(1, max(0, colorDenoise / 100)) * 0.18
+    struct RawDenoiseParams {
+      var w, h, step, doLuma: Int32
+      var doChroma: Int32
+      var inv2sy2, inv2sc2, pad: Float
+    }
+    guard let cmd = queue.makeCommandBuffer(),
+          let enc = cmd.makeComputeCommandEncoder() else { return nil }
+    enc.setComputePipelineState(pso)
+    for scale in 0..<3 {
+      let step = Int32(1 << scale)
+      let scaleAtt: Float = 1.0 / (1.0 + Float(scale) * 0.55)
+      let sigY = max(1e-5, lumaSigma * scaleAtt)
+      let sigC = max(1e-5, chromaSigma * (1.0 + Float(scale) * 0.35))
+      var params = RawDenoiseParams(
+        w: Int32(w), h: Int32(h), step: step,
+        doLuma: denoiseAmount > 0.1 ? 1 : 0,
+        doChroma: colorDenoise > 0.1 ? 1 : 0,
+        inv2sy2: 1.0 / (2.0 * sigY * sigY),
+        inv2sc2: 1.0 / (2.0 * sigC * sigC),
+        pad: 0
+      )
+      let (sBuf, dBuf) = (scale % 2 == 0) ? (bufA, bufB) : (bufB, bufA)
+      enc.setBuffer(sBuf, offset: 0, index: 0)
+      enc.setBuffer(dBuf, offset: 0, index: 1)
+      enc.setBytes(&params, length: MemoryLayout<RawDenoiseParams>.stride, index: 2)
+      dispatch2D(encoder: enc, pipeline: pso, width: w, height: h)
+    }
+    enc.endEncoding()
+    cmd.commit()
+    cmd.waitUntilCompleted()
+
+    var out = [Float](repeating: 0, count: n4)
+    out.withUnsafeMutableBytes { dst in
+      if let base = dst.baseAddress { memcpy(base, bufB.contents(), n4 * MemoryLayout<Float>.stride) }
+    }
+    return out
+  }
+
+  /// GPU-accelerated linear-RAW directional 2x Super Resolution (`2W x 2H`).
+  public func enhanceRawSuperRes2xF32(
+    width sw: Int,
+    height sh: Int,
+    rgbaF32: [Float],
+    detailPreservation: Float
+  ) -> [Float]? {
+    guard isAvailable, let queue,
+          let pso = pipelines["raw_enhance_superres_2x_f32"],
+          sw > 0, sh > 0 else { return nil }
+    let dw = sw * 2, dh = sh * 2
+    let srcCount = sw * sh * 4
+    let dstCount = dw * dh * 4
+    guard rgbaF32.count >= srcCount else { return nil }
+    let srcBytes = max(64, srcCount * MemoryLayout<Float>.stride)
+    let dstBytes = max(64, dstCount * MemoryLayout<Float>.stride)
+    guard let srcBuf = acquireBuffer(length: srcBytes),
+          let dstBuf = acquireBuffer(length: dstBytes) else { return nil }
+    defer { releaseBuffer(srcBuf); releaseBuffer(dstBuf) }
+    rgbaF32.withUnsafeBytes { src in
+      if let base = src.baseAddress { memcpy(srcBuf.contents(), base, srcCount * MemoryLayout<Float>.stride) }
+    }
+    struct RawSuperResParams {
+      var sw, sh, dw, dh: Int32
+      var boost, pad0, pad1, pad2: Float
+    }
+    let boost = min(1, max(0, detailPreservation / 100)) * 0.28
+    var params = RawSuperResParams(
+      sw: Int32(sw), sh: Int32(sh), dw: Int32(dw), dh: Int32(dh),
+      boost: boost, pad0: 0, pad1: 0, pad2: 0
+    )
+    guard let cmd = queue.makeCommandBuffer(),
+          let enc = cmd.makeComputeCommandEncoder() else { return nil }
+    enc.setComputePipelineState(pso)
+    enc.setBuffer(srcBuf, offset: 0, index: 0)
+    enc.setBuffer(dstBuf, offset: 0, index: 1)
+    enc.setBytes(&params, length: MemoryLayout<RawSuperResParams>.stride, index: 2)
+    dispatch2D(encoder: enc, pipeline: pso, width: dw, height: dh)
+    enc.endEncoding()
+    cmd.commit()
+    cmd.waitUntilCompleted()
+
+    var out = [Float](repeating: 0, count: dstCount)
+    out.withUnsafeMutableBytes { dst in
+      if let base = dst.baseAddress { memcpy(base, dstBuf.contents(), dstCount * MemoryLayout<Float>.stride) }
+    }
+    return out
   }
 
   @inline(__always)
@@ -2735,6 +2913,209 @@ kernel void desaturate_rgb8(
   uchar mn = min(p.x, min(p.y, p.z));
   uchar v = uchar((int(mx) + int(mn)) >> 1);
   px[gid] = uchar4(v, v, v, p.w);
+}
+
+struct RawRcdParams { int w, h, cfa_pat, pad; };
+
+inline int bayer_color(int x, int y, int pat) {
+  int rx = x & 1, ry = y & 1;
+  if (pat == 0) return (ry == 0 && rx == 0) ? 0 : ((ry == 1 && rx == 1) ? 2 : 1);
+  if (pat == 1) return (ry == 0 && rx == 0) ? 2 : ((ry == 1 && rx == 1) ? 0 : 1);
+  if (pat == 2) return (ry == 0 && rx == 1) ? 0 : ((ry == 1 && rx == 0) ? 2 : 1);
+  return (ry == 0 && rx == 1) ? 2 : ((ry == 1 && rx == 0) ? 0 : 1);
+}
+
+inline float sample_f32_clamped(device const float* buf, int w, int h, int x, int y) {
+  return buf[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
+}
+
+kernel void raw_rcd_green_f32(
+  device const float* cfa [[buffer(0)]],
+  device float* green [[buffer(1)]],
+  constant RawRcdParams& p [[buffer(2)]],
+  uint2 gid [[thread_position_in_grid]]
+) {
+  int x = int(gid.x), y = int(gid.y);
+  if (x >= p.w || y >= p.h) return;
+  int idx = y * p.w + x;
+  if (bayer_color(x, y, p.cfa_pat) == 1) { green[idx] = cfa[idx]; return; }
+  const float eps = 1e-5f;
+  float c0 = sample_f32_clamped(cfa, p.w, p.h, x, y);
+  float gn = sample_f32_clamped(cfa, p.w, p.h, x, y - 1);
+  float gs = sample_f32_clamped(cfa, p.w, p.h, x, y + 1);
+  float gw = sample_f32_clamped(cfa, p.w, p.h, x - 1, y);
+  float ge = sample_f32_clamped(cfa, p.w, p.h, x + 1, y);
+  float cn = sample_f32_clamped(cfa, p.w, p.h, x, y - 2);
+  float cs = sample_f32_clamped(cfa, p.w, p.h, x, y + 2);
+  float cw = sample_f32_clamped(cfa, p.w, p.h, x - 2, y);
+  float ce = sample_f32_clamped(cfa, p.w, p.h, x + 2, y);
+  float v_grad = fabs(gn - gs) + fabs(2.0f * c0 - cn - cs)
+    + 0.5f * (fabs(sample_f32_clamped(cfa, p.w, p.h, x, y - 3) - gn)
+            + fabs(sample_f32_clamped(cfa, p.w, p.h, x, y + 3) - gs));
+  float h_grad = fabs(gw - ge) + fabs(2.0f * c0 - cw - ce)
+    + 0.5f * (fabs(sample_f32_clamped(cfa, p.w, p.h, x - 3, y) - gw)
+            + fabs(sample_f32_clamped(cfa, p.w, p.h, x + 3, y) - ge));
+  float v_est = 0.5f * (gn + gs) + 0.25f * (2.0f * c0 - cn - cs);
+  float h_est = 0.5f * (gw + ge) + 0.25f * (2.0f * c0 - cw - ce);
+  float wv = 1.0f / (v_grad * v_grad + eps);
+  float wh = 1.0f / (h_grad * h_grad + eps);
+  float est = (wv * v_est + wh * h_est) / (wv + wh);
+  float g_min = min(min(gn, gs), min(gw, ge));
+  float g_max = max(max(gn, gs), max(gw, ge));
+  green[idx] = max(clamp(est, g_min * 0.85f, g_max * 1.15f), 0.0f);
+}
+
+kernel void raw_rcd_chroma_f32(
+  device const float* cfa [[buffer(0)]],
+  device const float* green [[buffer(1)]],
+  device const uchar* clipped [[buffer(2)]],
+  device float4* dst [[buffer(3)]],
+  constant RawRcdParams& p [[buffer(4)]],
+  uint2 gid [[thread_position_in_grid]]
+) {
+  int x = int(gid.x), y = int(gid.y);
+  if (x >= p.w || y >= p.h) return;
+  int idx = y * p.w + x;
+  int ch = bayer_color(x, y, p.cfa_pat);
+  float g0 = green[idx];
+  const float eps = 1e-5f;
+  float r = g0, g = g0, b = g0;
+  if (ch == 0 || ch == 2) {
+    float d_nw = sample_f32_clamped(cfa, p.w, p.h, x - 1, y - 1) - sample_f32_clamped(green, p.w, p.h, x - 1, y - 1);
+    float d_ne = sample_f32_clamped(cfa, p.w, p.h, x + 1, y - 1) - sample_f32_clamped(green, p.w, p.h, x + 1, y - 1);
+    float d_sw = sample_f32_clamped(cfa, p.w, p.h, x - 1, y + 1) - sample_f32_clamped(green, p.w, p.h, x - 1, y + 1);
+    float d_se = sample_f32_clamped(cfa, p.w, p.h, x + 1, y + 1) - sample_f32_clamped(green, p.w, p.h, x + 1, y + 1);
+    float dp = d_nw - d_se, dq = d_ne - d_sw;
+    float wp = 1.0f / (dp * dp + eps), wq = 1.0f / (dq * dq + eps);
+    float opp_diff = (wp * 0.5f * (d_nw + d_se) + wq * 0.5f * (d_ne + d_sw)) / (wp + wq);
+    if (ch == 0) { r = cfa[idx]; b = max(g0 + opp_diff, 0.0f); }
+    else { b = cfa[idx]; r = max(g0 + opp_diff, 0.0f); }
+  } else {
+    float dh_l = sample_f32_clamped(cfa, p.w, p.h, x - 1, y) - sample_f32_clamped(green, p.w, p.h, x - 1, y);
+    float dh_r = sample_f32_clamped(cfa, p.w, p.h, x + 1, y) - sample_f32_clamped(green, p.w, p.h, x + 1, y);
+    float dv_u = sample_f32_clamped(cfa, p.w, p.h, x, y - 1) - sample_f32_clamped(green, p.w, p.h, x, y - 1);
+    float dv_d = sample_f32_clamped(cfa, p.w, p.h, x, y + 1) - sample_f32_clamped(green, p.w, p.h, x, y + 1);
+    float h_val = max(g0 + 0.5f * (dh_l + dh_r), 0.0f);
+    float v_val = max(g0 + 0.5f * (dv_u + dv_d), 0.0f);
+    if (bayer_color(min(x + 1, p.w - 1), y, p.cfa_pat) == 0) { r = h_val; b = v_val; }
+    else { b = h_val; r = v_val; }
+  }
+  if (clipped[idx] != 0) {
+    float max_c = max(r, max(g, b)), min_c = min(r, min(g, b));
+    if (max_c > 0.98f) {
+      float blend = clamp((max_c - 0.98f) / 0.35f, 0.0f, 1.0f);
+      float lum = max(r * 0.2126f + g * 0.7152f + b * 0.0722f, min_c);
+      float target = max(lum, max_c * 0.96f);
+      r = mix(r, target, blend); g = mix(g, target, blend); b = mix(b, target, blend);
+    }
+  }
+  dst[idx] = float4(r, g, b, 1.0f);
+}
+
+struct RawDenoiseParams {
+  int w, h, step, do_luma;
+  int do_chroma;
+  float inv_2sy2, inv_2sc2, pad;
+};
+
+inline float3 lin_rgb_to_ycbcr(float3 c) {
+  float y = 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
+  return float3(y, (c.z - y) * 0.5389f, (c.x - y) * 0.6350f);
+}
+inline float3 ycbcr_to_lin_rgb(float3 ycc) {
+  float r = ycc.x + ycc.z / 0.6350f;
+  float b = ycc.x + ycc.y / 0.5389f;
+  float g = (ycc.x - 0.2126f * r - 0.0722f * b) / 0.7152f;
+  return max(float3(r, g, b), float3(0.0f));
+}
+
+kernel void raw_enhance_denoise_step_f32(
+  device const float4* src [[buffer(0)]],
+  device float4* dst [[buffer(1)]],
+  constant RawDenoiseParams& p [[buffer(2)]],
+  uint2 gid [[thread_position_in_grid]]
+) {
+  int x = int(gid.x), y = int(gid.y);
+  if (x >= p.w || y >= p.h) return;
+  int idx = y * p.w + x;
+  float4 c_rgba = src[idx];
+  float3 c_ycc = lin_rgb_to_ycbcr(c_rgba.xyz);
+  const float kw[3] = { 0.25f, 0.5f, 0.25f };
+  float acc_y = 0.0f, w_y = 0.0f, acc_cb = 0.0f, acc_cr = 0.0f, w_c = 0.0f;
+  float adaptive = 1.0f + sqrt(max(c_ycc.x, 0.0f)) * 2.0f;
+  for (int ky = 0; ky < 3; ky++) {
+    int ny = clamp(y + (ky - 1) * p.step, 0, p.h - 1);
+    for (int kx = 0; kx < 3; kx++) {
+      int nx = clamp(x + (kx - 1) * p.step, 0, p.w - 1);
+      float sp = kw[kx] * kw[ky];
+      float3 n_ycc = lin_rgb_to_ycbcr(src[ny * p.w + nx].xyz);
+      float dy = n_ycc.x - c_ycc.x;
+      if (p.do_luma != 0) {
+        float wr = sp * exp(-(dy * dy) * p.inv_2sy2 / adaptive);
+        acc_y += n_ycc.x * wr; w_y += wr;
+      }
+      if (p.do_chroma != 0) {
+        float dcb = n_ycc.y - c_ycc.y, dcr = n_ycc.z - c_ycc.z;
+        float wc = sp * exp(-(dcb * dcb + dcr * dcr + dy * dy * 0.35f) * p.inv_2sc2);
+        acc_cb += n_ycc.y * wc; acc_cr += n_ycc.z * wc; w_c += wc;
+      }
+    }
+  }
+  float oy = (p.do_luma != 0 && w_y > 1e-6f) ? (acc_y / w_y) : c_ycc.x;
+  float ocb = (p.do_chroma != 0 && w_c > 1e-6f) ? (acc_cb / w_c) : c_ycc.y;
+  float ocr = (p.do_chroma != 0 && w_c > 1e-6f) ? (acc_cr / w_c) : c_ycc.z;
+  dst[idx] = float4(ycbcr_to_lin_rgb(float3(oy, ocb, ocr)), c_rgba.w);
+}
+
+struct RawSuperResParams { int sw, sh, dw, dh; float boost, pad0, pad1, pad2; };
+inline float4 sample_f4_clamped(device const float4* src, int w, int h, int x, int y) {
+  return src[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
+}
+inline float4 catmull4(float t, float4 p0, float4 p1, float4 p2, float4 p3) {
+  float t2 = t * t, t3 = t2 * t;
+  return 0.5f * ((2.0f * p1) + (-p0 + p2) * t + (2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3) * t2
+    + (-p0 + 3.0f * p1 - 3.0f * p2 + p3) * t3);
+}
+
+kernel void raw_enhance_superres_2x_f32(
+  device const float4* src [[buffer(0)]],
+  device float4* dst [[buffer(1)]],
+  constant RawSuperResParams& p [[buffer(2)]],
+  uint2 gid [[thread_position_in_grid]]
+) {
+  int dx = int(gid.x), dy = int(gid.y);
+  if (dx >= p.dw || dy >= p.dh) return;
+  float sx_f = (float(dx) + 0.5f) * 0.5f - 0.5f;
+  float sy_f = (float(dy) + 0.5f) * 0.5f - 0.5f;
+  int x0 = int(floor(sx_f)), y0 = int(floor(sy_f));
+  float fx = sx_f - float(x0), fy = sy_f - float(y0);
+  float4 p00 = sample_f4_clamped(src, p.sw, p.sh, x0, y0);
+  float4 p10 = sample_f4_clamped(src, p.sw, p.sh, x0 + 1, y0);
+  float4 p01 = sample_f4_clamped(src, p.sw, p.sh, x0, y0 + 1);
+  float4 p11 = sample_f4_clamped(src, p.sw, p.sh, x0 + 1, y0 + 1);
+  float l00 = 0.2126f * p00.x + 0.7152f * p00.y + 0.0722f * p00.z;
+  float l10 = 0.2126f * p10.x + 0.7152f * p10.y + 0.0722f * p10.z;
+  float l01 = 0.2126f * p01.x + 0.7152f * p01.y + 0.0722f * p01.z;
+  float l11 = 0.2126f * p11.x + 0.7152f * p11.y + 0.0722f * p11.z;
+  float dA = fabs(l00 - l11), dB = fabs(l10 - l01);
+  float wA = 1.0f / (dA * dA + 1e-4f), wB = 1.0f / (dB * dB + 1e-4f);
+  float aniso = clamp(fabs(dA - dB) / (dA + dB + 0.02f), 0.0f, 1.0f);
+  float4 col[4];
+  for (int j = 0; j < 4; j++) {
+    int yy = y0 + j - 1;
+    col[j] = catmull4(fx, sample_f4_clamped(src, p.sw, p.sh, x0 - 1, yy),
+      sample_f4_clamped(src, p.sw, p.sh, x0, yy),
+      sample_f4_clamped(src, p.sw, p.sh, x0 + 1, yy),
+      sample_f4_clamped(src, p.sw, p.sh, x0 + 2, yy));
+  }
+  float4 bicubic = catmull4(fy, col[0], col[1], col[2], col[3]);
+  float4 diag = (wA * 0.5f * (p00 + p11) + wB * 0.5f * (p10 + p01)) / (wA + wB);
+  float4 blended = mix(bicubic, diag, aniso * 0.45f);
+  float4 cmin = min(min(p00, p10), min(p01, p11));
+  float4 cmax = max(max(p00, p10), max(p01, p11));
+  float3 clamped = clamp(blended.xyz, cmin.xyz * 0.96f, cmax.xyz * 1.04f + 1e-4f);
+  float3 avg = 0.25f * (p00.xyz + p10.xyz + p01.xyz + p11.xyz);
+  dst[dy * p.dw + dx] = float4(max(clamped + (clamped - avg) * p.boost, float3(0.0f)), clamp(blended.w, 0.0f, 1.0f));
 }
 """
 }

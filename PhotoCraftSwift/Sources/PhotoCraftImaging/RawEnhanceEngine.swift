@@ -58,6 +58,33 @@ public enum RawEnhanceEngine {
       return toLinearF32(surface)
     }
     let n = w * h
+    if MetalComputeEngine.shouldUseGPU(pixelCount: n) {
+      var rgba = [Float](repeating: 0, count: n * 4)
+      for py in 0..<h {
+        let row = py * w
+        for px in 0..<w {
+          let p = surface.linearPixel(x: px, y: py)
+          let o = (row + px) * 4
+          rgba[o] = p.r; rgba[o + 1] = p.g; rgba[o + 2] = p.b; rgba[o + 3] = p.a
+        }
+      }
+      if let gpuOut = MetalComputeEngine.shared.enhanceRawDenoiseF32(
+        width: w, height: h, rgbaF32: rgba,
+        denoiseAmount: options.denoiseAmount,
+        colorDenoise: options.colorDenoise,
+        detailPreservation: options.detailPreservation
+      ) {
+        var out = try! Surface(width: w, height: h, depth: .f32, fill: .clear, colorEncoding: .sRGB)
+        for py in 0..<h {
+          let row = py * w
+          for px in 0..<w {
+            let o = (row + px) * 4
+            out.setPixel(x: px, y: py, Pixel(gpuOut[o], gpuOut[o + 1], gpuOut[o + 2], gpuOut[o + 3]))
+          }
+        }
+        return try! out.interpretingSamples(as: .linearRGB)
+      }
+    }
     var yBuf = [Float](repeating: 0, count: n)
     var cbBuf = [Float](repeating: 0, count: n)
     var crBuf = [Float](repeating: 0, count: n)
@@ -135,6 +162,31 @@ public enum RawEnhanceEngine {
   public static func superResolution2xF32(_ surface: Surface, detailPreservation: Float = 60.0) -> Surface {
     let sw = surface.width, sh = surface.height
     guard sw > 0, sh > 0 else { return surface }
+    if MetalComputeEngine.shouldUseGPU(pixelCount: sw * sh * 4) {
+      var rgba = [Float](repeating: 0, count: sw * sh * 4)
+      for y in 0..<sh {
+        let row = y * sw
+        for x in 0..<sw {
+          let p = surface.linearPixel(x: x, y: y)
+          let o = (row + x) * 4
+          rgba[o] = p.r; rgba[o + 1] = p.g; rgba[o + 2] = p.b; rgba[o + 3] = p.a
+        }
+      }
+      if let gpuOut = MetalComputeEngine.shared.enhanceRawSuperRes2xF32(
+        width: sw, height: sh, rgbaF32: rgba, detailPreservation: detailPreservation
+      ) {
+        let dw = sw * 2, dh = sh * 2
+        var out = try! Surface(width: dw, height: dh, depth: .f32, fill: .clear, colorEncoding: .sRGB)
+        for y in 0..<dh {
+          let row = y * dw
+          for x in 0..<dw {
+            let o = (row + x) * 4
+            out.setPixel(x: x, y: y, Pixel(gpuOut[o], gpuOut[o + 1], gpuOut[o + 2], gpuOut[o + 3]))
+          }
+        }
+        return try! out.interpretingSamples(as: .linearRGB)
+      }
+    }
     var src = [Pixel](repeating: .clear, count: sw * sh)
     for y in 0..<sh {
       for x in 0..<sw { src[y * sw + x] = surface.linearPixel(x: x, y: y) }

@@ -337,6 +337,9 @@ struct PhotatoSettingsView: View {
                 Text("Camera Settings").tag("Camera Settings")
               }
               Text("Configure per-camera adaptive RAW defaults in Photato → Settings… → Camera Raw…").font(.caption).foregroundStyle(.secondary)
+              Divider()
+              LensfunOpticsStatusRow()
+              NeuralRawEnhanceStatusRow()
             }
           }.formStyle(.grouped)
         }
@@ -382,6 +385,104 @@ private struct BiRefNetModelStatusRow: View {
                   installed = CoreMLBackgroundMatting.isModelInstalled
                   installing = false
                   statusText = "Installed and ready."
+                }
+              } catch {
+                await MainActor.run {
+                  installing = false
+                  statusText = "Install failed: \(error.localizedDescription)"
+                }
+              }
+            }
+          }
+          .disabled(installing)
+          .controlSize(.small)
+        }
+      }
+      if !statusText.isEmpty {
+        Text(statusText).font(.caption2).foregroundStyle(.secondary)
+      }
+    }
+  }
+}
+
+private struct LensfunOpticsStatusRow: View {
+  @State private var packCount = OpenRawEcosystemManager.installedLensfunXMLCount
+  @State private var installing = false
+  @State private var statusText: String = ""
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack {
+        Image(systemName: packCount > 0 ? "checkmark.circle.fill" : "arrow.down.circle")
+          .foregroundStyle(packCount > 0 ? .green : .secondary)
+        Text(packCount > 0
+             ? "Open Lensfun Optics Database installed (\(packCount) XML camera/lens packs, shared with Russet)"
+             : "Open Lensfun Camera & Lens Optics Database not installed (optional one-click download)")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+        Spacer()
+        Button(installing ? "Installing…" : (packCount > 0 ? "Update" : "Install")) {
+          guard !installing else { return }
+          installing = true
+          statusText = "Starting Lensfun download…"
+          Task {
+            do {
+              let count = try await OpenRawEcosystemManager.downloadAndInstallLensfunDatabase { msg in
+                Task { @MainActor in statusText = msg }
+              }
+              await MainActor.run {
+                packCount = count
+                installing = false
+                statusText = "Installed \(count) Lensfun optics packs."
+              }
+            } catch {
+              await MainActor.run {
+                installing = false
+                statusText = "Download failed: \(error.localizedDescription)"
+              }
+            }
+          }
+        }
+        .disabled(installing)
+        .controlSize(.small)
+      }
+      if !statusText.isEmpty {
+        Text(statusText).font(.caption2).foregroundStyle(.secondary)
+      }
+    }
+  }
+}
+
+private struct NeuralRawEnhanceStatusRow: View {
+  @State private var installed = OpenRawEcosystemManager.areNeuralRawModelsInstalled
+  @State private var installing = false
+  @State private var statusText: String = ""
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack {
+        Image(systemName: installed ? "checkmark.circle.fill" : "arrow.down.circle")
+          .foregroundStyle(installed ? .green : .secondary)
+        Text(installed
+             ? "Neural RAW Enhance installed: NAFNet (MIT) Denoise + Swin2SR 2x (Apache-2.0)"
+             : "Optional Neural RAW Enhance models not installed (using Metal GPU linear-RAW wavelet + 2x SR)")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+        Spacer()
+        if !installed {
+          Button(installing ? "Installing…" : "Install") {
+            guard !installing else { return }
+            installing = true
+            statusText = "Starting download…"
+            Task {
+              do {
+                try await OpenRawEcosystemManager.downloadAndInstallNeuralRawModels { msg in
+                  Task { @MainActor in statusText = msg }
+                }
+                await MainActor.run {
+                  installed = OpenRawEcosystemManager.areNeuralRawModelsInstalled
+                  installing = false
+                  statusText = "Installed and shared with Russet."
                 }
               } catch {
                 await MainActor.run {

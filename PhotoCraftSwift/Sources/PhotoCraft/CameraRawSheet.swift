@@ -783,6 +783,23 @@ struct CameraRawSheet: View {
             }
           }
         }
+        Button(OpenRawEcosystemManager.installedLensfunXMLCount > 0
+          ? "Update Open Lensfun Optics Database (\(OpenRawEcosystemManager.installedLensfunXMLCount) packs)"
+          : "Download Open Lensfun Optics Database…") {
+          store.status = "Downloading Open Lensfun optics database…"
+          Task {
+            do {
+              let count = try await OpenRawEcosystemManager.downloadAndInstallLensfunDatabase { _ in }
+              await MainActor.run {
+                store.status = "Installed \(count) Open Lensfun optics XML databases (shared with Russet)."
+              }
+            } catch {
+              await MainActor.run {
+                model.error = "Lensfun download failed: \(error.localizedDescription)"
+              }
+            }
+          }
+        }
       }
     }
   }
