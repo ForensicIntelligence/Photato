@@ -222,29 +222,49 @@ enum WorkflowGuideContent {
     .init("Photato runs Hybrid BiRefNet-Lite + Apple Vision segmentation locally on Apple Silicon with an editable layer mask.", target: .control(.mask)),
     .init("Refine edges with Select > Select and Mask… or paint black/white on the generated mask with Brush (B).", target: .tool(.brush)),
   ])
-  static let floatAndCompare = WorkflowGuideLesson("float-and-compare", "Tear off tabs and float windows at 60fps", .document, diaryStep: "1101", steps: [
+  static let floatAndCompare = WorkflowGuideLesson("float-and-compare", "Tear off tabs, float windows & cross-doc drag", .document, diaryStep: "1108", steps: [
     .init("Drag any document tab straight down to tear it off into a floating window in one continuous 60fps motion.", target: .control(.canvas)),
-    .init("Floating windows stay elevated above panels while dragging and switch without flicker; drag back into the top 32pt tab strip to redock.", target: .control(.canvas)),
-    .init("Press ⌘0 to fit any floating canvas, or click the Photato Dock icon anytime to restore minimized floating windows.", target: .menu("View > Fit on Screen")),
+    .init("Drag a layer with Move (V) from one document window onto another: Photato displays a translucent live thumbnail ghost, green + copy badge, and crisp blue destination drop border while compositing via 32 MP GPU-backed 3-plane previews.", target: .control(.canvas)),
+    .init("Press ⌘0 to fit any floating canvas, ⌘~ to cycle floating windows, or click the Photato Dock icon anytime to restore minimized floating windows.", target: .menu("View > Fit on Screen")),
+  ])
+  static let exportWorkflowMacro = WorkflowGuideLesson("export-workflow-macro", "Export a live workflow to .jsx, Python, or curl", .document, diaryStep: "1108", steps: [
+    .init("Perform your edits normally; Photato's Workflow Macro Recorder captures steps and parameters automatically.", target: .control(.canvas)),
+    .init("Choose File > Export > Export Workflow Script (.jsx / Python / curl)… and pick a .jsx, .py, or .sh filename.", target: .menu("File > Export > Export Workflow Script (.jsx / Python / curl)…")),
+    .init("Replay the .jsx file in Photato, Russet, or Adobe Photoshop, or run the Python/curl script against the local REST API.", target: .control(.canvas)),
+  ])
+  static let rawAndAiSmartLayers = WorkflowGuideLesson("raw-ai-smart-layers", "Edit non-destructive RAW & AI Smart Layers", .document, diaryStep: "1108", steps: [
+    .init("Open Camera Raw (⇧⌘A) or Select > Subject / Remove Background to attach non-destructive RAW or AI Mask parameters to a Smart Layer.", target: .menu("Filter > Camera Raw Filter…")),
+    .init("Adjust exposure, contrast, temperature, or AI mask threshold, feather, and inversion anytime without mutating original source pixels.", target: .control(.canvas)),
+    .init("Toggle the layer eye in Layers to compare the re-evaluated Smart Layer cleanly against the original.", target: .control(.layerEye)),
+  ])
+  static let syncPhotatoKit = WorkflowGuideLesson("sync-photato-kit", "Sync presets & workspace with .photato-kit", .document, diaryStep: "1108", steps: [
+    .init("Choose File > Export > Export Cross-App Kit (.photato-kit)… to bundle your workspace layout, shortcuts, brushes, actions, and LUT references.", target: .menu("File > Export > Export Cross-App Kit (.photato-kit)…")),
+    .init("Open Russet (on macOS, Windows, or Linux) or another Mac running Photato and choose File > Export > Import Cross-App Kit (.photato-kit)…", target: .menu("File > Export > Import Cross-App Kit (.photato-kit)…")),
+    .init("Confirm your dock width, rulers, and active brush settings match immediately with zero cloud sign-in.", target: .control(.canvas)),
+  ])
+  static let diagnosticsAndRecovery = WorkflowGuideLesson("diagnostics-and-recovery", "Copy diagnostics bundle & restore unsaved work", .document, diaryStep: "1108", steps: [
+    .init("Choose Help > Copy Diagnostics Bundle to copy version, build, Metal GPU working set, and document metadata (zero pixel data) to your clipboard.", target: .menu("Help > Copy Diagnostics Bundle")),
+    .init("Choose Help > What's New… anytime to review Latest Build and Previous Build changes or toggle auto-display.", target: .menu("Help > What's New…")),
+    .init("After any unexpected exit, click Restore Unsaved Documents in the workspace recovery banner to reopen backups safely.", target: .control(.canvas)),
   ])
 
   private static let choices: [WorkflowGuideContext: [WorkflowGuideLesson]] = [
-    .document: [select, crop, save, export, dragDropFormats, removeBackgroundAI],
+    .document: [select, crop, save, export, exportWorkflowMacro, syncPhotatoKit, dragDropFormats, removeBackgroundAI],
     .layer: [opacity, duplicate, paintMask, addMask, transform, appearance, brush, save],
     .selection: [saveSelection, inverse, clearSelection, select, addMask, removeBackgroundAI],
-    .mask: [paintMask, addMask, brush, appearance, removeBackgroundAI],
+    .mask: [paintMask, addMask, rawAndAiSmartLayers, brush, appearance, removeBackgroundAI],
     .brush: [brush, sample, paintMask, opacity],
-    .retouch: [retouch, removeBackgroundAI, duplicate, fit, history],
+    .retouch: [retouch, removeBackgroundAI, rawAndAiSmartLayers, duplicate, fit, history],
     .crop: [crop, save, export, fit],
     .transform: [transform, fit, duplicate, history],
     .navigation: [fit, floatAndCompare, crop, select, history],
-    .color: [sample, applyColorLUT, opacity, brush, export],
+    .color: [sample, applyColorLUT, rawAndAiSmartLayers, opacity, brush, export],
     .type: [type, transform, opacity, export],
     .shape: [shape, transform, opacity, export],
-    .export: [export, save, dragDropFormats, fit, duplicate],
+    .export: [export, save, exportWorkflowMacro, syncPhotatoKit, dragDropFormats, fit, duplicate],
     .channels: [saveSelection, select, paintMask, inverse],
-    .history: [history, playATNAction, duplicate, appearance, save],
-    .automation: [runExtendScript, playATNAction, dragDropFormats, history],
+    .history: [history, diagnosticsAndRecovery, playATNAction, duplicate, appearance, save],
+    .automation: [exportWorkflowMacro, runExtendScript, playATNAction, syncPhotatoKit, dragDropFormats, history],
   ]
 
   static func suggestions(for context: WorkflowGuideContext, state: WorkflowGuideSnapshot, maximum: Int) -> [WorkflowGuideLesson] {

@@ -11,7 +11,7 @@ final class PhotatoHelpTests: XCTestCase {
     XCTAssertTrue(topics.allSatisfy { !$0.steps.isEmpty && Set($0.related).isSubset(of: identifiers) })
     let lessons = Set(WorkflowGuideContent.lessons.map(\.id))
     XCTAssertTrue(Set(topics.compactMap(\.lesson)).isSubset(of: lessons))
-    XCTAssertEqual(PhotatoTourRoute.switching.pages.count, 3)
+    XCTAssertEqual(PhotatoTourRoute.switching.pages.count, 4)
     XCTAssertEqual(PhotatoTourRoute.beginner.pages.count, 5)
     for route in PhotatoTourRoute.allCases {
       XCTAssertTrue(route.pages.allSatisfy { identifiers.contains($0.topic) && !$0.instructions.isEmpty })

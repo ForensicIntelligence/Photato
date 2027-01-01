@@ -142,7 +142,7 @@ enum PhotatoHelpContent {
       keywords: "brush pencil eraser clone stamp heal spot healing gradient paint bucket size hardness opacity color",
       steps: [
         "Choose Layer › New › Layer to add a pixel layer and select Brush (B). Click the foreground swatch to choose a color.",
-        "Set size, hardness, opacity or flow in the tool options. Use the bracket keys to resize the brush with the canvas focused.",
+        "Set size, hardness, opacity or flow in the tool options. Use the bracket keys to resize the brush with the canvas focused. Tablet styluses automatically drive pressure, tilt, and barrel rotation across Brush, Clone, and History Brush strokes while keeping mouse strokes bit-exact.",
         "For a blemish, duplicate the image layer and use Spot Healing Brush. For Clone Stamp, hold Option while clicking to set the source before painting."
       ], related: ["layers", "masks", "history"], lesson: "paint-with-brush", target: "Window > Brushes"),
     .init(id: "crop", category: "Editing", title: "Crop, resize or transform",
@@ -394,7 +394,35 @@ enum PhotatoHelpContent {
       steps: [
         "Photato (.photato), Russet (.russet), and Photoshop (.psd / .psb) documents round-trip seamlessly across Photato (macOS Swift + Metal), Russet (macOS AppKit, Windows Win32, Linux GTK4), and live Adobe Photoshop 27.2.0 (7/7 bidirectional round-trip verified).",
         "Editable warped TySh/Txt2 text (preserving cached appearance for missing fonts), nested Smart Objects (SoLd/lnk2/FEid), multi-lfx2 Layer Styles (including Bevel & Emboss and transparent-backdrop compositing), live Vector Shapes (vogk/vmsk), Artboards, Spot channels, and PSB v2 retain full fidelity."
-      ], related: ["save", "drag-drop-formats", "adobe-atn"]),
+      ], related: ["save", "drag-drop-formats", "adobe-atn", "photato-kit-sync"]),
+    .init(id: "workflow-macro-export", category: "Photato", title: "Live Workflow Recorder: Export to .jsx, Python & curl",
+      keywords: "workflow macro recorder export extendscript jsx python requests curl bash automation script",
+      steps: [
+        "Work normally in Photato; the built-in Workflow Macro Recorder captures document commands and parameters automatically.",
+        "Choose File › Export › Export Workflow Script (.jsx / Python / curl)… and pick a filename ending in .jsx (Adobe ExtendScript), .py (Python requests targeting the local REST API), or .sh (curl shell script).",
+        "Run the exported .jsx script inside Photato, Russet, or Adobe Photoshop, or execute the Python/curl scripts against Photato's local loopback API at $0 per call."
+      ], related: ["automation", "scripting-and-plugins", "photato-kit-sync"], lesson: "export-workflow-macro", target: "File > Export > Export Workflow Script (.jsx / Python / curl)…"),
+    .init(id: "raw-ai-smart-layers", category: "Color & Effects", title: "Non-Destructive RAW & Local AI Smart Layers",
+      keywords: "smart layer raw smart parameters camera raw ai mask birefnet skyseg people non destructive re-edit threshold feather invert",
+      steps: [
+        "Store editable Camera Raw develop recipes (RawSmartParameters: exposure, contrast, highlights, shadows, temperature, tint, vibrance, saturation, clarity, noise reduction) directly alongside immutable original source pixels.",
+        "Store editable Local AI mask recipes (AiMaskSmartParameters: BiRefNet, SkySeg, People, threshold, feather, expand, invert, preserve edges) so you can re-refine masks anytime without degrading source quality.",
+        "Re-open or tweak parameters non-destructively at any point; Photato re-evaluates cleanly from the original source surface."
+      ], related: ["raw", "smart", "ai"], lesson: "raw-ai-smart-layers", target: "Filter > Camera Raw Filter…"),
+    .init(id: "photato-kit-sync", category: "Photato", title: "Portable .photato-kit Cross-App Sync with Russet",
+      keywords: "photato-kit kit sync export import presets workspace brushes shortcuts actions lut russet cross-app",
+      steps: [
+        "Choose File › Export › Export Cross-App Kit (.photato-kit)… to save your workspace layout, keyboard shortcuts, active brushes, recorded workflow actions, and LUT references into one canonical JSON .photato-kit package.",
+        "Import that exact .photato-kit file into Russet (macOS, Windows, or Linux) or another Mac running Photato via File › Export › Import Cross-App Kit (.photato-kit)…",
+        "Both Photato (Swift) and Russet (Rust) share format version 1 identically so your studio environment travels anywhere with zero cloud account."
+      ], related: ["russet-interchange", "workflow-macro-export", "workspace"], lesson: "sync-photato-kit", target: "File > Export > Export Cross-App Kit (.photato-kit)…"),
+    .init(id: "whats-new-diagnostics-recovery", category: "Photato", title: "What's New, Smart Updater, Diagnostics Bundle & Crash Recovery",
+      keywords: "whats new changelog update updater build number developer id signed diagnostics bundle clipboard zero pixel crash recovery restore unsaved banner",
+      steps: [
+        "After a fresh install or update, Photato automatically displays the What's New dialog highlighting both the Latest Build and Previous Build in separate sections. Check 'Don't show this again' anytime, or reopen it from Help › What's New…",
+        "Choose Help › Copy Diagnostics Bundle to copy app version, build, macOS version, Metal GPU working set, memory footprint, and active document metadata to the clipboard with zero pixel data.",
+        "If Photato ever exits unexpectedly with unsaved work, a non-blocking 'Restore Unsaved Documents' banner appears automatically across the top of the workspace on next launch. GitHub Releases updates compare both SemVer and Build number and can be toggled in Settings › Updates."
+      ], related: ["history", "apple-silicon-performance", "help-reference"], lesson: "diagnostics-and-recovery", target: "Help > Copy Diagnostics Bundle"),
   ]
 
   @MainActor static func reference(in menu: NSMenu?) -> [PhotatoHelpTopic] {

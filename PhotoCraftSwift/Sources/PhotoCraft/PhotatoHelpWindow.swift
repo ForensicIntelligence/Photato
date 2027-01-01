@@ -179,7 +179,7 @@ enum PhotatoTourRoute: String, CaseIterable {
         title: "Find the controls you know",
         instructions: [
           "Tools sit on the left rail (21 groups, 65 tools; right-click or Option-click any tool to cycle its group). Tool Options span the top bar, and Layers, Channels, Paths and Properties dock on the right.",
-          "Use Window to open any panel or switch saved workspaces, drag tabs to float windows, or press Tab to hide panels and focus on your canvas."
+          "Tear off tabs to float windows, drag layers between documents with a live translucent thumbnail ghost and blue drop border, enjoy 32 MP 3-plane GPU Move previews, double-line Layers reorder, and 1-click Align To Canvas."
         ],
         shortcuts: [
           .init(key: "Tab", label: "Toggle Panels"),
@@ -194,7 +194,7 @@ enum PhotatoTourRoute: String, CaseIterable {
         icon: "cursorarrow.rays",
         title: "Familiar shortcuts & live modifiers",
         instructions: [
-          "Use V (Move), M (Marquee), L (Lasso), W (Wand), B (Brush), G (Gradient), T (Type), and C (Crop). Every tool cursor updates immediately on hover and acts on the very first click with 60 fps marching ants.",
+          "Use V (Move), M (Marquee), L (Lasso), W (Wand), B (Brush), G (Gradient), T (Type), and C (Crop). Every tool cursor updates immediately on hover and acts on the very first click with 60 fps marching ants and full stylus pressure, tilt, and barrel rotation.",
           "Hold Space to pan, Space+⌘ for Scrubby Zoom, Option while painting for Eyedropper, [ / ] for brush size, ⇧[ / ⇧] for hardness, ⌥Delete / ⌘Delete to fill, ⌘T for Free Transform, and ⌘Z to undo."
         ],
         shortcuts: [
@@ -221,6 +221,21 @@ enum PhotatoTourRoute: String, CaseIterable {
           .init(key: "⌥F9", label: "Actions"),
         ],
         topic: "drag-drop-formats"
+      ),
+      .init(
+        eyebrow: "BEYOND PHOTOSHOP · MACROS, SMART LAYERS & .PHOTATO-KIT",
+        icon: "sparkles.rectangle.stack",
+        title: "Automate, sync with Russet & stay protected",
+        instructions: [
+          "Export live sessions with one click via File › Export › Export Workflow Script (.jsx / Python / curl)…, edit Non-Destructive RAW & Local AI Smart Layers without mutating source pixels, and sync workspaces, brushes, shortcuts, actions, and LUTs with Russet via portable .photato-kit packages.",
+          "Signed with Apple Developer ID hardened runtime, paired with a toggle-able (SemVer, Build) GitHub updater, automatic What's New release notes, one-click Help › Copy Diagnostics Bundle (zero pixel data), and a non-blocking Restore Unsaved Documents crash-recovery banner."
+        ],
+        shortcuts: [
+          .init(key: "File›Export", label: ".jsx / Py / curl"),
+          .init(key: ".photato-kit", label: "Cross-App Sync"),
+          .init(key: "Help", label: "What's New / Diag"),
+        ],
+        topic: "workflow-macro-export"
       ),
     ]
     case .beginner: [
@@ -392,7 +407,7 @@ private struct PhotatoWelcomeTour: View {
 
   private var releaseText: String {
     let info = Bundle.main.infoDictionary ?? [:]
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.1"
     return "v\(short)"
   }
 
@@ -491,9 +506,9 @@ private struct PhotatoWelcomeTour: View {
               PhotatoTourTrackCard(
                 icon: "wand.and.stars",
                 accent: spectrumBlue,
-                badge: "3 STEPS",
+                badge: "4 STEPS",
                 title: "Coming from Photoshop",
-                subtitle: "Jump straight to familiar tools, Adobe modifier keys, PSD/PSB files, and .atn Actions."
+                subtitle: "Jump straight to familiar tools, stylus dynamics, PSD/PSB/.atn compatibility, Live Macro export, RAW/AI Smart Layers, and .photato-kit sync."
               ) {
                 route = .switching
                 index = 0
