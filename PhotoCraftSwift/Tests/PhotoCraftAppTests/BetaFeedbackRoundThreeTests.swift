@@ -67,6 +67,27 @@ final class BetaFeedbackRoundThreeTests: XCTestCase {
     let alreadyCurrent = try PhotatoUpdates.latestGitHubRelease(from: payload, installedVersion: "1.0.0-rc5", includePrereleases: true)
     XCTAssertNil(alreadyCurrent)
 
+    // Same SemVer with newer Build number (Build 1100 -> Build 1107) must be detected!
+    let sameSemVer = Data("""
+    [
+      {
+        "tag_name": "v1.0.0",
+        "name": "Photato v1.0.0 (Build 1107)",
+        "body": "GA release",
+        "draft": false,
+        "prerelease": false,
+        "html_url": "https://github.com/ForensicIntelligence/Photato/releases/tag/v1.0.0",
+        "assets": [
+          { "name": "Photato-v1.0.0-macos-universal.app.zip", "browser_download_url": "https://example.com/u.zip" }
+        ]
+      }
+    ]
+    """.utf8)
+    let newerBuild = try PhotatoUpdates.latestGitHubRelease(from: sameSemVer, installedVersion: "1.0.0", installedBuild: 1100, includePrereleases: true)
+    XCTAssertEqual(newerBuild?.buildNumber, 1107)
+    let sameBuild = try PhotatoUpdates.latestGitHubRelease(from: sameSemVer, installedVersion: "1.0.0", installedBuild: 1107, includePrereleases: true)
+    XCTAssertNil(sameBuild)
+
     // Verify UserDefaults toggle persistence
     let suite = "Photato.UpdatesToggleTest." + UUID().uuidString
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -163,11 +184,11 @@ final class BetaFeedbackRoundThreeTests: XCTestCase {
     XCTAssertEqual(DocumentScreenMode.canvasOnly.next(backwards: false), .standard)
 
     document.store.beginLayerStyle(.dropShadow)
-    for _ in 0..<50 where window.childWindows?.contains(where: { $0.title == "Layer Style" }) != true {
+    for _ in 0..<50 where !NSApp.windows.contains(where: { $0.title == "Layer Style" }) {
       window.contentView?.layoutSubtreeIfNeeded()
       try await Task.sleep(for: .milliseconds(20))
     }
-    let panel = try XCTUnwrap(window.childWindows?.first { $0.title == "Layer Style" })
+    let panel = try XCTUnwrap(NSApp.windows.first { $0.title == "Layer Style" })
     let initial = panel.contentLayoutRect.size
     panel.setContentSize(CGSize(width: initial.width, height: initial.height + 80))
     panel.contentView?.layoutSubtreeIfNeeded()

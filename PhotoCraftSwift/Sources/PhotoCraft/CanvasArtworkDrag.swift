@@ -85,9 +85,15 @@ extension CraftCanvas {
     let pasteboard = NSPasteboardItem()
     pasteboard.setString(store.identity.uuidString, forType: CanvasArtworkDrag.pasteboardType)
     let item = NSDraggingItem(pasteboardWriter: pasteboard)
-    let image = NSImage(systemSymbolName: "square.on.square", accessibilityDescription: "Copy artwork")
+    let (dragImage, dragSize) = makeDragGhostThumbnail()
     let location = convert(event.locationInWindow, from: nil)
-    item.setDraggingFrame(NSRect(x: location.x - 12, y: location.y - 12, width: 24, height: 24), contents: image)
+    item.setDraggingFrame(
+      NSRect(
+        x: location.x - dragSize.width * 0.5,
+        y: location.y - dragSize.height * 0.5,
+        width: dragSize.width,
+        height: dragSize.height),
+      contents: dragImage)
     start = nil
     end = nil
     transformStart = nil
@@ -95,5 +101,58 @@ extension CraftCanvas {
     endCursorGesture(event)
     beginDraggingSession(with: [item], event: event, source: payload)
     return true
+  }
+
+  /// Renders a translucent Photoshop-style drag ghost thumbnail with a crisp white outline
+  /// and green `+` copy badge for cross-document Move drag feedback.
+  private func makeDragGhostThumbnail() -> (NSImage, NSSize) {
+    let sourceCG: CGImage? = {
+      if let active = store.activeLayer, case .raster(let pixels) = active.content,
+         let cg = try? ColorManagement.displayImage(pixels, in: store.document) {
+        return cg
+      }
+      return store.image
+    }()
+    guard let cg = sourceCG, cg.width > 0, cg.height > 0 else {
+      let fallback = NSImage(systemSymbolName: "square.on.square", accessibilityDescription: "Copy artwork")
+        ?? NSImage(size: NSSize(width: 24, height: 24))
+      return (fallback, NSSize(width: 24, height: 24))
+    }
+    let maxSide: CGFloat = 136
+    let aspect = CGFloat(cg.width) / CGFloat(cg.height)
+    let thumbW = aspect >= 1 ? maxSide : max(36, maxSide * aspect)
+    let thumbH = aspect >= 1 ? max(36, maxSide / aspect) : maxSide
+    let canvasSize = NSSize(width: thumbW + 14, height: thumbH + 14)
+    let ghost = NSImage(size: canvasSize, flipped: false) { _ in
+      let rect = NSRect(x: 4, y: 8, width: thumbW, height: thumbH)
+      let clip = NSBezierPath(roundedRect: rect, xRadius: 4, yRadius: 4)
+      NSGraphicsContext.saveGraphicsState()
+      clip.addClip()
+      NSImage(cgImage: cg, size: rect.size).draw(
+        in: rect, from: .zero, operation: .sourceOver, fraction: 0.65)
+      NSGraphicsContext.restoreGraphicsState()
+
+      NSColor.white.withAlphaComponent(0.88).setStroke()
+      clip.lineWidth = 1.5
+      clip.stroke()
+
+      // Green `+` copy badge in bottom-right corner
+      let badgeRect = NSRect(x: rect.maxX - 11, y: rect.minY - 6, width: 16, height: 16)
+      let badgePath = NSBezierPath(ovalIn: badgeRect)
+      NSColor(calibratedRed: 0.16, green: 0.72, blue: 0.34, alpha: 0.96).setFill()
+      badgePath.fill()
+      NSColor.white.setStroke()
+      badgePath.lineWidth = 1.2
+      badgePath.stroke()
+      let plus = NSBezierPath()
+      plus.lineWidth = 1.8
+      plus.move(to: NSPoint(x: badgeRect.midX - 4, y: badgeRect.midY))
+      plus.line(to: NSPoint(x: badgeRect.midX + 4, y: badgeRect.midY))
+      plus.move(to: NSPoint(x: badgeRect.midX, y: badgeRect.midY - 4))
+      plus.line(to: NSPoint(x: badgeRect.midX, y: badgeRect.midY + 4))
+      plus.stroke()
+      return true
+    }
+    return (ghost, canvasSize)
   }
 }

@@ -91,7 +91,23 @@ public enum Painter {
     var coverage: [Int: Float] = [:]
     func dab(_ p: StrokePoint) {
       guard p.pressure > 0 else { return }
-      let radius = max(0.25, brush.size * Double(p.pressure) / 2)
+      let tx = (p.tiltX ?? 0) / 90.0
+      let ty = (p.tiltY ?? 0) / 90.0
+      let tiltMag = min(1.0, hypot(tx, ty))
+      let hasStylusShape = tiltMag > 0.05 || p.rotation != nil
+      let majorRadius = max(0.25, brush.size * Double(p.pressure) * (1.0 + 0.35 * tiltMag) / 2.0)
+      let minorRadius = max(0.25, majorRadius * (1.0 - 0.55 * tiltMag))
+      let nibAngle: Double
+      if let rot = p.rotation, rot.isFinite {
+        nibAngle = rot * .pi / 180.0
+      } else if tiltMag > 0.05 {
+        nibAngle = atan2(ty, tx)
+      } else {
+        nibAngle = 0
+      }
+      let cosA = cos(nibAngle)
+      let sinA = sin(nibAngle)
+      let radius = majorRadius
       let center = inverse.point(p.x, p.y)
       let rx = radius * hypot(inverse.a, inverse.c)
       let ry = radius * hypot(inverse.b, inverse.d)
@@ -108,7 +124,16 @@ public enum Painter {
           if let selection, !selection.contains(dx, dy) { continue }
           let selectionCoverage = selectionMask?.coverage(x: dx, y: dy) ?? 1
           guard selectionCoverage > 0 else { continue }
-          let d = Float(hypot(point.x - p.x, point.y - p.y) / radius)
+          let ox = point.x - p.x
+          let oy = point.y - p.y
+          let d: Float
+          if hasStylusShape && tiltMag > 0.05 {
+            let rxLocal = ox * cosA + oy * sinA
+            let ryLocal = -ox * sinA + oy * cosA
+            d = Float(hypot(rxLocal / majorRadius, ryLocal / minorRadius))
+          } else {
+            d = Float(hypot(ox, oy) / radius)
+          }
           guard d <= 1 else { continue }
           let edge =
             brush.hardness >= 0.999

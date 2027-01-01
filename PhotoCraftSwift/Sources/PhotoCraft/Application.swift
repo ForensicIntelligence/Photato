@@ -52,6 +52,7 @@ import SwiftUI
   var workflowGuidePreferencesWindow: NSWindowController?
   let welcomeTourDefaults: UserDefaults?
   var welcomeTourWindow: NSWindowController?
+  var whatsNewWindow: NSWindow?
   var helpWindow: NSWindowController?
   var generalPlacementPreferencesWindow: NSWindowController?
   var cameraRawPreferencesWindow: NSWindowController?
@@ -218,7 +219,12 @@ import SwiftUI
       dismissLaunchSplash(animated: false)
       showWelcomeTour()
     }
+    if CommandLine.arguments.contains("--show-whats-new") {
+      dismissLaunchSplash(animated: false)
+      presentWhatsNewWindow()
+    }
     Task { [weak self] in self?.showWelcomeTourIfNeeded() }
+    showWhatsNewIfNeeded()
   }
   func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
   // Let AppKit finish recovery before deciding whether launch needs a new document.

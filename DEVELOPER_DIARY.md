@@ -2,7 +2,16 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1107** · The 10 most recent entries, newest first.
+Source build **1108** · The 10 most recent entries, newest first.
+
+## 2027-01-01: Step 1108: Photato v1.0.1 (Unified with Russet v1.0.1), Developer ID Signing, What's New Auto-Dialog, Cross-Doc Drag Ghost, 32MP GPU Move Preview, Stylus Tilt/Rotation, -Onone Debug Fix, Diagnostics & Strategic Suite
+
+Shipped **Photato `v1.0.1` (Universal Build `1108`)**, version-unified with **Russet `v1.0.1`**, completing the 4-section engineering & UX roadmap:
+- **Release CI, Updater & Developer ID Signing:** Fixed Swift 6.1 `macos-15` type-checker timeout in `PaintByExamplePipeline.swift`, upgraded `PhotatoUpdates.swift` to compare `(semver, buildNumber)`, updated the 2 stale regression tests in `UserFeedbackRegressionTests.swift`, and wired real Apple Developer ID (`--options runtime --timestamp`) + optional `notarytool` notarization into `scripts/build-app.sh` and `.github/workflows/ci-release.yml`.
+- **Automatic What's New Dialog (`WhatsNewWindow.swift`):** Opens automatically on fresh install or update, displays Latest Build (`v1.0.1` Build `1108`) and Previous Build (`v1.0.0` Build `1107`) in separate sections, and includes an unchecked-by-default `"Don't show this again"` option plus `Help > What's New…`.
+- **UX Polish, GPU Preview & Stylus Dynamics (`CanvasArtworkDrag.swift`, `CanvasView.swift`, `SelectedPixelTransformPreview.swift`, `Paint.swift`):** Replaced the tiny SF Symbol cross-doc drag cursor with a translucent live thumbnail ghost + green `+` badge and 3.5 pt blue destination canvas border, raised 3-plane `DirectLayerMovePreview` to 32 MP with asynchronous GPU layer backing, and extended stylus pressure/tilt/barrel-rotation dynamics across Clone, History Brush, and legacy Painter strokes.
+- **Compiler Fix, UI Smoke Harness, Diagnostics & Crash Recovery (`RasterTileMap.swift`, `PhotatoDiagnostics.swift`, `WorkspaceView.swift`, `scripts/ui-smoke-test.py`):** Boxed `RasterTileMap.KeyUnion` state to eliminate the Xcode 27 `-Onone` `PredictableDeadAllocationElimination` SIGILL crash (full `PhotoCraftCore` debug builds now finish in 12.9 s), added `Help > Copy Diagnostics Bundle` (zero pixel data), added a non-blocking `"Restore Unsaved Documents"` crash-recovery banner, and checked in repeatable `scripts/ui-smoke-test.py`.
+- **Strategic Features (`StrategicWorkflowAndKit.swift`):** Added Live Workflow Recorder one-click `.jsx` / Python / `curl` script export, non-destructive RAW (`RawSmartParameters`) and local AI Mask (`AiMaskSmartParameters`) Smart Layer re-evaluation, and portable `.photato-kit` cross-app preset & workspace sync packages natively shared with Russet.
 
 ## 2026-12-30: Step 1107: Photato v1.0.0 General Availability (Unified with Russet v1.0.0), Full Camera Raw PV6 + Metal GPU RAW Parity & Swift 6 CI Hardening
 

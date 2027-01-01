@@ -103,8 +103,14 @@ public final class PaintByExamplePipeline {
         let maskedBatch = MLShapedArray<Float32>(concatenating: [maskedLatent, maskedLatent], alongAxis: 0)
         // The exemplar model receives keep coverage, the inverse of the
         // editor's selection and the mask used by text-conditioned inpainting.
-        let smallMask = (0..<(64 * 64)).map { 1 - mask[($0 / 64 * 8) * side + ($0 % 64 * 8)] }
-        let maskBatch = MLShapedArray<Float32>(scalars: smallMask + smallMask, shape: [2, 1, 64, 64])
+        let smallMask: [Float] = (0..<(64 * 64)).map { idx in
+            let row = (idx / 64) * 8
+            let col = (idx % 64) * 8
+            return Float(1) - mask[row * side + col]
+        }
+        var maskBatchScalars = smallMask
+        maskBatchScalars.append(contentsOf: smallMask)
+        let maskBatch = MLShapedArray<Float32>(scalars: maskBatchScalars, shape: [2, 1, 64, 64])
         for timestep in scheduler.timeSteps {
             try Task.checkCancellation()
             let input = MLShapedArray<Float32>(concatenating: [latent, latent], alongAxis: 0)

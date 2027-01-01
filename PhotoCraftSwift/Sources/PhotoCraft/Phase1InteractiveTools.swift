@@ -387,8 +387,13 @@ struct Phase1CanvasGestureState {
       return true
 
     case .historyBrush, .artHistoryBrush:
-      let pressure = event.subtype == .tabletPoint ? unit(event.pressure) : 1
-      store.historyStrokePoints = [StrokePoint(x: pt.x, y: pt.y, pressure: pressure)]
+      let tablet = event.subtype == .tabletPoint
+      let pressure = tablet ? unit(event.pressure) : 1
+      store.historyStrokePoints = [StrokePoint(
+        x: pt.x, y: pt.y, pressure: pressure,
+        tiltX: tablet ? Double(event.tilt.x) * 90 : nil,
+        tiltY: tablet ? Double(event.tilt.y) * 90 : nil,
+        rotation: tablet ? Double(event.rotation) : nil)]
       phase1Gesture.activeTool = store.tool
       needsDisplay = true
       return true
@@ -462,9 +467,14 @@ struct Phase1CanvasGestureState {
       return true
 
     case .historyBrush, .artHistoryBrush:
-      let pressure = event.subtype == .tabletPoint ? unit(event.pressure) : 1
+      let tablet = event.subtype == .tabletPoint
+      let pressure = tablet ? unit(event.pressure) : 1
       if store.historyStrokePoints.count < 50_000 {
-        store.historyStrokePoints.append(StrokePoint(x: pt.x, y: pt.y, pressure: pressure))
+        store.historyStrokePoints.append(StrokePoint(
+          x: pt.x, y: pt.y, pressure: pressure,
+          tiltX: tablet ? Double(event.tilt.x) * 90 : nil,
+          tiltY: tablet ? Double(event.tilt.y) * 90 : nil,
+          rotation: tablet ? Double(event.rotation) : nil))
       }
       needsDisplay = true
       return true

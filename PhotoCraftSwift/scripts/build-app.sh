@@ -35,8 +35,19 @@ for size in 16 32 128 256 512; do
   fi
 done
 iconutil --convert icns --output "$app/Contents/Resources/Photato.icns" "$iconset"
-find "$app" -exec xattr -c {} + 2>/dev/null || true
-codesign --force --deep --sign - "$app"
+find "$app" -exec /usr/bin/xattr -c {} + 2>/dev/null || true
+# Auto-detect installed Apple Developer ID certificate (or SIGN_IDENTITY override); fall back to ad-hoc on CI.
+SIGN_ID="${SIGN_IDENTITY:-}"
+if [[ -z "$SIGN_ID" ]]; then
+  SIGN_ID=$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Developer ID Application:/ {print $2; exit}' || true)
+fi
+if [[ -n "$SIGN_ID" ]]; then
+  echo "Signing Photato.app with Developer ID: $SIGN_ID"
+  codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$app"
+else
+  echo "Signing Photato.app ad-hoc (no Developer ID identity configured)"
+  codesign --force --deep --sign - "$app"
+fi
 codesign --verify --deep --strict "$app"
 ditto -c -k --noextattr --norsrc --keepParent "$app" "$PWD/build/Photato.zip"
 dmg_stage="$stage_root/dmg"
@@ -44,6 +55,17 @@ mkdir -p "$dmg_stage"
 cp -R "$app" "$dmg_stage/Photato.app"
 ln -s /Applications "$dmg_stage/Applications"
 hdiutil create -volname "Photato" -srcfolder "$dmg_stage" -ov -format UDZO "$PWD/build/Photato.dmg" >/dev/null
+if [[ -n "$SIGN_ID" ]]; then
+  codesign --force --timestamp --sign "$SIGN_ID" "$PWD/build/Photato.dmg"
+  if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+    echo "Notarizing Photato.dmg via notarytool profile $NOTARY_PROFILE..."
+    xcrun notarytool submit "$PWD/build/Photato.dmg" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$PWD/build/Photato.dmg"
+    xcrun notarytool submit "$PWD/build/Photato.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$app"
+    ditto -c -k --noextattr --norsrc --keepParent "$app" "$PWD/build/Photato.zip"
+  fi
+fi
 ditto --noextattr --norsrc "$app" "$PWD/build/Photato.app"
 # Desktop's file provider can add FinderInfo immediately after the copy or clear.
 # Keep the clean staged ZIP and bound retries; never report an unverified local app.

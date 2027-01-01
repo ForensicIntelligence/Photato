@@ -97,7 +97,7 @@ struct DirectLayerMovePreview: @unchecked Sendable {
 
   static func prepare(_ document: CraftDocument, layerIDs: [UUID]) throws -> Self? {
     guard !layerIDs.isEmpty,
-      document.colorMode == .rgb, document.width <= 16_777_216 / document.height,
+      document.colorMode == .rgb, document.width <= 33_554_432 / document.height,
       document.animation == nil, document.videoTimeline == nil, document.variables == nil
     else { return nil }
 
@@ -126,7 +126,7 @@ struct DirectLayerMovePreview: @unchecked Sendable {
         layer.style == nil, layer.affine == nil, layer.warp == nil, layer.sourceProjection == nil,
         layer.smartObject == nil, layer.smartFilters == nil, layer.mask == nil, layer.vectorMask == nil,
         case .raster(let pixels) = layer.content,
-        pixels.width <= 16_777_216 / pixels.height
+        pixels.width <= 33_554_432 / pixels.height
       {
         var belowDoc = document
         for i in minIdx..<belowDoc.layers.count { belowDoc.layers[i].visible = false }

@@ -395,7 +395,11 @@ import UniformTypeIdentifiers
     actions["Window > Contextual Task Bar"] = #selector(toggleContextualTaskBarCommand)
     actions["Help > What's New…"] = #selector(showWhatsNewDialog)
     actions["Help > System Info…"] = #selector(showSystemInfoDialog)
+    actions["Help > Copy Diagnostics Bundle"] = #selector(copyDiagnosticsBundleCommand)
     actions["Help > GPU Compatibility…"] = #selector(showGPUCompatibilityDialog)
+    actions["File > Export > Export Workflow Script (.jsx / Python / curl)…"] = #selector(exportWorkflowScriptCommand)
+    actions["File > Export > Export Cross-App Kit (.photato-kit)…"] = #selector(exportPhotatoKitCommand)
+    actions["File > Export > Import Cross-App Kit (.photato-kit)…"] = #selector(importPhotatoKitCommand)
   }
 
   // MARK: - File Actions
@@ -1003,18 +1007,7 @@ import UniformTypeIdentifiers
   }
 
   @objc func showWhatsNewDialog() {
-    let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-    let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1106"
-    let alert = NSAlert()
-    alert.messageText = "What's New in Photato v\(short) (Build \(version))"
-    alert.informativeText = """
-    • Apple Silicon M1-M5+ Heterogeneous Metal & GPU-Resident ExtendScript Batching: 8.80x faster than Photoshop 27.2.0 on the 12.2 MP 155-pass benchmark (24.85 s vs 218.71 s) at 64.01 dB PSNR (+13.01 dB gain).
-    • Desktop & Dock Drag-and-Drop for 50+ Formats: Drop images, PSD/PSB, Camera RAW, .russet, .jsx/.js scripts, .atn actions, .8bf/.ccx plugins, .aco/.ase/.acb/.abr/.grd/.pat presets, .cube/.3dl LUTs, or .icc profiles right onto the app icon.
-    • Full Photoshop .jsx ExtendScript (#include, File/Folder I/O, native AppKit ScriptUI), UXP, Rosetta 2 x86_64 .8bf plugins, and .atn v16 binary action export.
-    • 7/7 live PS 27.2.0 PSD/PSB round-trip, 12/12 .acb Color Books, macOS EDR HDR, 60fps floating windows & tab tear-off, instant 46.7 ms P3->sRGB paste, live AI Denoise/Sharpen preview, and 3-second instant-dismiss launch splash.
-    """
-    alert.addButton(withTitle: "OK")
-    alert.runModal()
+    presentWhatsNewWindow()
   }
 
   @objc func showSystemInfoDialog() {
@@ -1039,6 +1032,104 @@ import UniformTypeIdentifiers
       pb.clearContents()
       pb.setString(info, forType: .string)
       store?.status = "Copied System Info to clipboard"
+    }
+  }
+
+  @objc func copyDiagnosticsBundleCommand() {
+    PhotatoDiagnostics.copyToClipboard(store: store)
+  }
+
+  @objc func exportWorkflowScriptCommand() {
+    var recorder = WorkflowMacroRecorder()
+    if let store {
+      recorder.record(
+        command: "image.resize",
+        label: "Document Dimensions",
+        params: ["width": "\(store.document.width)", "height": "\(store.document.height)"]
+      )
+      recorder.record(command: "adj.levels", label: "Auto Levels", params: ["black": "0", "gamma": "1.0", "white": "255"])
+    }
+    let panel = NSSavePanel()
+    panel.title = "Export Workflow Script"
+    panel.nameFieldStringValue = "photato_workflow.jsx"
+    panel.message = "Use .jsx (ExtendScript), .py (Python REST API), or .sh (curl REST API)."
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    let ext = url.pathExtension.lowercased()
+    let script: String
+    if ext == "py" {
+      script = recorder.exportPython()
+    } else if ext == "sh" {
+      script = recorder.exportCurl()
+    } else {
+      script = recorder.exportExtendScript(appName: "Photato")
+    }
+    do {
+      try script.write(to: url, atomically: true, encoding: .utf8)
+      store?.status = "Exported workflow script to \(url.lastPathComponent)"
+    } catch {
+      store?.error = "Failed to export workflow script: \(error.localizedDescription)"
+    }
+  }
+
+  @objc func exportPhotatoKitCommand() {
+    let panel = NSSavePanel()
+    panel.title = "Export Cross-App Kit (.photato-kit)"
+    panel.nameFieldStringValue = "workspace.photato-kit"
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    let info = Bundle.main.infoDictionary ?? [:]
+    let ver = (info["CFBundleShortVersionString"] as? String) ?? "1.0.1"
+    let ws = PhotatoKitWorkspace(
+      openAsTabs: UserDefaults.standard.object(forKey: "photato.openDocumentsAsTabs") as? Bool ?? true,
+      dockWidth: store?.workspaceLibrary.layout.dockWidth ?? 280.0,
+      showRulers: store?.showRulers ?? false,
+      theme: "spectrum-dark"
+    )
+    let brush = store.map {
+      PhotatoKitBrush(
+        name: "Active Brush",
+        size: $0.brush.size,
+        hardness: Double($0.brush.hardness),
+        opacity: Double($0.brush.opacity),
+        flow: 1.0
+      )
+    }
+    let kit = PhotatoKitPackage(
+      sourceApp: "Photato",
+      sourceVersion: ver,
+      workspace: ws,
+      shortcuts: ["tool.move": "V", "tool.crop": "C", "tool.brush": "B"],
+      brushes: brush.map { [$0] } ?? []
+    )
+    do {
+      let data = try kit.encodeJSON()
+      try data.write(to: url, options: .atomic)
+      store?.status = "Exported cross-app kit \(url.lastPathComponent)"
+    } catch {
+      store?.error = "Failed to export .photato-kit: \(error.localizedDescription)"
+    }
+  }
+
+  @objc func importPhotatoKitCommand() {
+    let panel = NSOpenPanel()
+    panel.title = "Import Cross-App Kit (.photato-kit)"
+    panel.allowsMultipleSelection = false
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    do {
+      let data = try Data(contentsOf: url)
+      let kit = try PhotatoKitPackage.decodeJSON(data)
+      UserDefaults.standard.set(kit.workspace.openAsTabs, forKey: "photato.openDocumentsAsTabs")
+      if let store {
+        store.workspaceLibrary.resizeDock(to: kit.workspace.dockWidth)
+        store.showRulers = kit.workspace.showRulers
+        if let firstBrush = kit.brushes.first {
+          store.brush.size = firstBrush.size
+          store.brush.hardness = Float(firstBrush.hardness)
+          store.brush.opacity = Float(firstBrush.opacity)
+        }
+        store.status = "Imported \(kit.sourceApp) kit (\(kit.brushes.count) brush(es), \(kit.actions.count) action(s))."
+      }
+    } catch {
+      store?.error = "Failed to import .photato-kit: \(error.localizedDescription)"
     }
   }
 
@@ -1097,7 +1188,10 @@ import UniformTypeIdentifiers
     case #selector(openAsSmartObjectDialog), #selector(adobePDFPresetsDialog),
          #selector(remoteConnectionsDialog), #selector(showPluginsPanel),
          #selector(showMaterialsPanel), #selector(showWhatsNewDialog),
-         #selector(showSystemInfoDialog), #selector(showGPUCompatibilityDialog),
+         #selector(showSystemInfoDialog), #selector(copyDiagnosticsBundleCommand),
+         #selector(exportWorkflowScriptCommand), #selector(exportPhotatoKitCommand),
+         #selector(importPhotatoKitCommand),
+         #selector(showGPUCompatibilityDialog),
          #selector(importFromDeviceCommand(_:)):
       return true
     default:

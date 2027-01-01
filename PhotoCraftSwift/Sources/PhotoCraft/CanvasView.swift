@@ -304,6 +304,7 @@ struct CanvasHost: NSViewRepresentable {
   var selectionTransformGestureMode:SelectionTransformMode?
   var transformStart: TransformDraft?
   var artworkDrag: CanvasArtworkDrag?
+  var isArtworkDropTargeted = false
   var pendingPixelMove = false
   var gradientDragStart: GradientFill?
   var patternDragStart: PatternFill?
@@ -326,6 +327,7 @@ struct CanvasHost: NSViewRepresentable {
     wantsLayer = true
     clipsToBounds = true
     layer?.masksToBounds = true
+    layer?.drawsAsynchronously = true
     if #available(macOS 14.0, *) {
       layer?.wantsExtendedDynamicRangeContent = store.document.depth == .f32
     }
@@ -411,7 +413,16 @@ struct CanvasHost: NSViewRepresentable {
   }
   override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
     if let artwork = CanvasArtworkDrag.payload(sender) {
-      return artwork.canCopy(to: store) ? .copy : []
+      let ok = artwork.canCopy(to: store)
+      if isArtworkDropTargeted != ok {
+        isArtworkDropTargeted = ok
+        needsDisplay = true
+      }
+      return ok ? .copy : []
+    }
+    if isArtworkDropTargeted {
+      isArtworkDropTargeted = false
+      needsDisplay = true
     }
     if sender.draggingPasteboard.availableType(from: [ChannelDrag.pasteboardType]) != nil {
       return ChannelDrag.canReceive(.canvas, in: store) ? .copy : []
@@ -424,10 +435,26 @@ struct CanvasHost: NSViewRepresentable {
   override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
     draggingEntered(sender)
   }
+  override func draggingExited(_ sender: (any NSDraggingInfo)?) {
+    if isArtworkDropTargeted {
+      isArtworkDropTargeted = false
+      needsDisplay = true
+    }
+  }
+  override func concludeDragOperation(_ sender: (any NSDraggingInfo)?) {
+    if isArtworkDropTargeted {
+      isArtworkDropTargeted = false
+      needsDisplay = true
+    }
+  }
   override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
     draggingEntered(sender) == .copy
   }
   override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+    if isArtworkDropTargeted {
+      isArtworkDropTargeted = false
+      needsDisplay = true
+    }
     if let artwork = CanvasArtworkDrag.payload(sender) {
       guard artwork.canCopy(to: store), activateDocument() else { return false }
       window?.makeKeyAndOrderFront(nil)
@@ -775,6 +802,13 @@ struct CanvasHost: NSViewRepresentable {
     drawWave2Overlays(in: c, imageRect: r)
     drawPhase1ToolOverlays(in: c, imageRect: r)
     drawBrushHoverOutline(in: c)
+    if isArtworkDropTargeted {
+      c.saveGState()
+      c.setStrokeColor(NSColor(calibratedRed: 0.22, green: 0.59, blue: 1.0, alpha: 0.95).cgColor)
+      c.setLineWidth(3.5)
+      c.stroke(bounds.insetBy(dx: 2, dy: 2))
+      c.restoreGState()
+    }
     if screenMode == .standard && store.showRulers { drawRulers(in: c, imageRect: r) }
   }
   func drawBrushHoverOutline(in c: CGContext) {
@@ -1111,9 +1145,13 @@ struct CanvasHost: NSViewRepresentable {
         store.setCloneSource(at: PathPoint(p.x, p.y))
       } else {
         start = p
+        let tablet = event.subtype == .tabletPoint
         store.beginClone(
           StrokePoint(
-            x: p.x, y: p.y, pressure: event.subtype == .tabletPoint ? unit(event.pressure) : 1),
+            x: p.x, y: p.y, pressure: tablet ? unit(event.pressure) : 1,
+            tiltX: tablet ? Double(event.tilt.x) * 90 : nil,
+            tiltY: tablet ? Double(event.tilt.y) * 90 : nil,
+            rotation: tablet ? Double(event.rotation) : nil),
           alternate: event.modifierFlags.contains(.option), eventTimestamp: event.timestamp)
         if store.cloneDraft != nil { drawingEvents.begin(); synchronizeFrameProbe() }
       }
@@ -1315,9 +1353,13 @@ struct CanvasHost: NSViewRepresentable {
       let previous = cloneHover
       let p = docPoint(event)
       cloneHover = p
+      let tablet = event.subtype == .tabletPoint
       store.extendClone(
         StrokePoint(
-          x: p.x, y: p.y, pressure: event.subtype == .tabletPoint ? unit(event.pressure) : 1), eventTimestamp: event.timestamp)
+          x: p.x, y: p.y, pressure: tablet ? unit(event.pressure) : 1,
+          tiltX: tablet ? Double(event.tilt.x) * 90 : nil,
+          tiltY: tablet ? Double(event.tilt.y) * 90 : nil,
+          rotation: tablet ? Double(event.rotation) : nil), eventTimestamp: event.timestamp)
       invalidateRetouchFeedback(from: previous)
       return
     }
@@ -1463,9 +1505,13 @@ struct CanvasHost: NSViewRepresentable {
     if store.cloneDraft != nil {
       let p = docPoint(event)
       cloneHover = p
+      let tablet = event.subtype == .tabletPoint
       store.extendClone(
         StrokePoint(
-          x: p.x, y: p.y, pressure: event.subtype == .tabletPoint ? unit(event.pressure) : 1), eventTimestamp: event.timestamp)
+          x: p.x, y: p.y, pressure: tablet ? unit(event.pressure) : 1,
+          tiltX: tablet ? Double(event.tilt.x) * 90 : nil,
+          tiltY: tablet ? Double(event.tilt.y) * 90 : nil,
+          rotation: tablet ? Double(event.rotation) : nil), eventTimestamp: event.timestamp)
       store.finishClone()
       return
     }

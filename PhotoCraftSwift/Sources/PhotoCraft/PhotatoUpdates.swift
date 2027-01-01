@@ -32,6 +32,7 @@ struct PhotatoBuildIdentity: Equatable, Sendable {
 struct PhotatoGitHubRelease: Equatable, Sendable {
   let tagName: String
   let version: String
+  let buildNumber: UInt64?
   let title: String
   let notes: String
   let prerelease: Bool
@@ -124,12 +125,13 @@ struct PhotatoGitHubRelease: Equatable, Sendable {
         if let release = try Self.latestGitHubRelease(
           from: data,
           installedVersion: installed.version,
+          installedBuild: installed.build,
           includePrereleases: allowPrerelease
         ) {
           availableRelease = release
           available = PhotatoBuildIdentity(information: [
             "CFBundleShortVersionString": release.version,
-            "CFBundleVersion": String(installed.build + 1),
+            "CFBundleVersion": String(release.buildNumber ?? (installed.build + 1)),
           ])
           message = "Photato \(release.tagName) is available on GitHub Releases."
           if automaticallyInstalls && release.zipAssetURL != nil && Self.canSelfReplaceCurrentBundle() {
@@ -303,9 +305,50 @@ struct PhotatoGitHubRelease: Equatable, Sendable {
     return current.build > installed.build ? current : nil
   }
 
+  /// Extracts a numeric build identifier from a release tag (`+1108`), title (`Build 1107`),
+  /// or release notes so same-semver builds (e.g. Build 1100 vs Build 1107) are always detected.
+  static func parseBuildNumber(tag: String, title: String, notes: String) -> UInt64? {
+    if let plus = tag.lastIndex(of: "+") {
+      let digits = tag[tag.index(after: plus)...].prefix { $0.isNumber }
+      if let n = UInt64(digits), n > 0 { return n }
+    }
+    for text in [title, notes] {
+      let lower = text.lowercased()
+      var searchStart = lower.startIndex
+      while let range = lower.range(of: "build", range: searchStart..<lower.endIndex) {
+        var cursor = range.upperBound
+        while cursor < lower.endIndex && (lower[cursor] == " " || lower[cursor] == "#" || lower[cursor] == ":" || lower[cursor] == "-") {
+          cursor = lower.index(after: cursor)
+        }
+        let digits = lower[cursor...].prefix { $0.isNumber }
+        if let n = UInt64(digits), n > 0 { return n }
+        searchStart = range.upperBound
+      }
+    }
+    return nil
+  }
+
+  /// Compares `(version, buildNumber)` pairs: SemVer takes precedence, with `buildNumber`
+  /// breaking ties cleanly when two builds share the same marketing version.
+  static func isNewerRelease(
+    version: String,
+    buildNumber: UInt64?,
+    thanVersion installedVersion: String,
+    installedBuild: UInt64
+  ) -> Bool {
+    let cmp = compareSemVer(version, installedVersion)
+    if cmp > 0 { return true }
+    if cmp < 0 { return false }
+    if let buildNumber, installedBuild > 0 {
+      return buildNumber > installedBuild
+    }
+    return false
+  }
+
   static func latestGitHubRelease(
     from jsonData: Data,
     installedVersion: String,
+    installedBuild: UInt64 = 0,
     includePrereleases: Bool
   ) throws -> PhotatoGitHubRelease? {
     guard let array = try JSONSerialization.jsonObject(with: jsonData) as? [[String: Any]] else {
@@ -319,8 +362,17 @@ struct PhotatoGitHubRelease: Equatable, Sendable {
       guard let tag = item["tag_name"] as? String, !tag.isEmpty,
         let htmlStr = item["html_url"] as? String, let htmlURL = URL(string: htmlStr)
       else { continue }
-      let version = tag.hasPrefix("v") || tag.hasPrefix("V") ? String(tag.dropFirst()) : tag
-      guard compareSemVer(version, installedVersion) > 0 else { continue }
+      let rawVersion = tag.hasPrefix("v") || tag.hasPrefix("V") ? String(tag.dropFirst()) : tag
+      let version = rawVersion.split(separator: "+", maxSplits: 1).first.map(String.init) ?? rawVersion
+      let title = (item["name"] as? String) ?? tag
+      let notes = (item["body"] as? String) ?? ""
+      let buildNumber = parseBuildNumber(tag: tag, title: title, notes: notes)
+      guard isNewerRelease(
+        version: version,
+        buildNumber: buildNumber,
+        thanVersion: installedVersion,
+        installedBuild: installedBuild
+      ) else { continue }
 
       var zipURL: URL?
       var zipName: String?
@@ -342,15 +394,21 @@ struct PhotatoGitHubRelease: Equatable, Sendable {
       let candidate = PhotatoGitHubRelease(
         tagName: tag,
         version: version,
-        title: (item["name"] as? String) ?? tag,
-        notes: (item["body"] as? String) ?? "",
+        buildNumber: buildNumber,
+        title: title,
+        notes: notes,
         prerelease: pre,
         htmlURL: htmlURL,
         zipAssetURL: zipURL,
         zipAssetName: zipName
       )
       if let existing = best {
-        if compareSemVer(candidate.version, existing.version) > 0 { best = candidate }
+        if isNewerRelease(
+          version: candidate.version,
+          buildNumber: candidate.buildNumber,
+          thanVersion: existing.version,
+          installedBuild: existing.buildNumber ?? 0
+        ) { best = candidate }
       } else {
         best = candidate
       }

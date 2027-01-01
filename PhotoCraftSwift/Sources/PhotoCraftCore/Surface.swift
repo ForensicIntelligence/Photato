@@ -111,39 +111,54 @@ public struct Surface: Codable, Equatable, Sendable {
       opaqueProof = SurfaceOpaqueProof()
     }
   }
+  private static func tilesMatch(lhs: Surface, rhs: Surface, key: Int) -> Bool {
+    let a = lhs.tiles[key], b = rhs.tiles[key]
+    if let a, let b {
+      let shared = a.withUnsafeBufferPointer { x in
+        b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress }
+      }
+      if shared { return true }
+    }
+    let left = key % lhs.columns * Self.tileSide, top = key / lhs.columns * Self.tileSide
+    for y in top..<min(lhs.height, top + Self.tileSide) {
+      for x in left..<min(lhs.width, left + Self.tileSide) {
+        let offset = (y - top) * Self.tileSide + x - left
+        let p = a?[offset] ?? lhs.storedDefaultPixel, q = b?[offset] ?? rhs.storedDefaultPixel
+        if !p.hasSameBits(as: q) { return false }
+      }
+    }
+    return true
+  }
+
+  private static func sameDefaultTilesEqual(_ lhs: Surface, _ rhs: Surface) -> Bool {
+    if lhs.tiles.sharesRasterStorage(with: rhs.tiles) { return true }
+    var iter = lhs.tiles.candidateKeys(comparedTo: rhs.tiles).makeIterator()
+    while let key = iter.next() {
+      if !Self.tilesMatch(lhs: lhs, rhs: rhs, key: key) { return false }
+    }
+    return true
+  }
+
+  private static func mixedDefaultTilesEqual(_ lhs: Surface, _ rhs: Surface) -> Bool {
+    var covered = 0
+    let ok = lhs.tiles.forEachUnionKey(with: rhs.tiles) { key in
+      if !Self.tilesMatch(lhs: lhs, rhs: rhs, key: key) { return false }
+      let left = key % lhs.columns * Self.tileSide, top = key / lhs.columns * Self.tileSide
+      covered += min(Self.tileSide, lhs.width - left) * min(Self.tileSide, lhs.height - top)
+      return true
+    }
+    return ok && covered == lhs.width * lhs.height
+  }
+
   /// Compare document sample bits, independent of implicit/mapped/owned layout.
   /// Shared edit trees skip untouched branches; tile padding is not image data.
   public static func == (lhs: Surface, rhs: Surface) -> Bool {
     guard lhs.width == rhs.width, lhs.height == rhs.height, lhs.depth == rhs.depth,
       lhs.colorEncoding == rhs.colorEncoding else { return false }
-    func matches(_ key: Int) -> Bool {
-      let a = lhs.tiles[key], b = rhs.tiles[key]
-      if let a, let b {
-        let shared = a.withUnsafeBufferPointer { x in b.withUnsafeBufferPointer { y in x.baseAddress == y.baseAddress } }
-        if shared { return true }
-      }
-      let left = key % lhs.columns * Self.tileSide, top = key / lhs.columns * Self.tileSide
-      for y in top..<min(lhs.height, top + Self.tileSide) {
-        for x in left..<min(lhs.width, left + Self.tileSide) {
-          let offset = (y - top) * Self.tileSide + x - left
-          let p = a?[offset] ?? lhs.storedDefaultPixel, q = b?[offset] ?? rhs.storedDefaultPixel
-          if !p.hasSameBits(as: q) { return false }
-        }
-      }
-      return true
-    }
     if lhs.storedDefaultPixel.hasSameBits(as: rhs.storedDefaultPixel) {
-      if lhs.tiles.sharesRasterStorage(with:rhs.tiles) { return true }
-      for key in lhs.tiles.candidateKeys(comparedTo: rhs.tiles) where !matches(key) { return false }
-      return true
+      return Self.sameDefaultTilesEqual(lhs, rhs)
     }
-    var covered = 0
-    for key in lhs.tiles.unionKeys(with: rhs.tiles) {
-      if !matches(key) { return false }
-      let left = key % lhs.columns * Self.tileSide, top = key / lhs.columns * Self.tileSide
-      covered += min(Self.tileSide, lhs.width - left) * min(Self.tileSide, lhs.height - top)
-    }
-    return covered == lhs.width * lhs.height
+    return Self.mixedDefaultTilesEqual(lhs, rhs)
   }
   /// Retain the exact normalized samples of a fully opaque integer raster
   /// when it becomes the entire Float32 sRGB composite.

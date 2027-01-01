@@ -44,6 +44,7 @@ struct WorkspaceView: View {
   @State var brushPopover = false
   @State var gradientPresetPopover = false
   @State var hue: Double = 0.64
+  @State var recoveryBannerDismissed = false
   @ViewBuilder
   var body: some View {
     if let floatingPanelGroup {
@@ -55,7 +56,23 @@ struct WorkspaceView: View {
     }
   }
   @ViewBuilder var completeWorkspace: some View {
+    let recoveryEntries = RecoveryIndexStore.shared.entries
     let workspaceContent = VStack(spacing: 0) {
+      if !recoveryBannerDismissed && !recoveryEntries.isEmpty {
+        CrashRecoveryBannerView(
+          entryCount: recoveryEntries.count,
+          onRestore: {
+            recoveryBannerDismissed = true
+            for entry in recoveryEntries {
+              NSDocumentController.shared.openDocument(withContentsOf: entry.backupURL, display: true) { _, _, _ in }
+            }
+            store.status = "Restoring \(recoveryEntries.count) unsaved document(s)..."
+          },
+          onDismiss: {
+            recoveryBannerDismissed = true
+          }
+        )
+      }
       if store.workspace.options { optionsBar }
       workspaceColumns
       if store.timelineVisible { Divider(); if store.document.videoTimeline != nil { VideoTimelinePanel(store: store) } else { TimelinePanel(store: store) } }

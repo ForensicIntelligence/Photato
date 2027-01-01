@@ -27,7 +27,9 @@ final class UserFeedbackRegressionTests: XCTestCase {
     let controller = CraftDocumentController(workspaces: WorkspaceLibrary())
     let windows = controller.documentWindows
     windows.usePresentationDefaults(defaults)
-    XCTAssertFalse(windows.opensAsTabs)
+    // Default matches Photoshop (documents open as tabs); toggling to floating opens floating windows and persists.
+    XCTAssertTrue(windows.opensAsTabs)
+    windows.opensAsTabs = false
     let first = CraftNSDocument(model: try CraftNSDocument.blankModel(width: 72, height: 50))
     let second = CraftNSDocument(model: try CraftNSDocument.blankModel(width: 84, height: 60))
     defer {
@@ -103,6 +105,7 @@ final class UserFeedbackRegressionTests: XCTestCase {
     defer { store.renderTask?.cancel() }
     let scroll = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel,
       wheelCount: 2, wheel1: -24, wheel2: 12, wheel3: 0))
+    scroll.flags = []
     let event = try XCTUnwrap(NSEvent(cgEvent: scroll))
     XCTAssertLessThan(event.scrollingDeltaY, 0)
     XCTAssertGreaterThan(event.scrollingDeltaX, 0)
@@ -149,8 +152,10 @@ final class UserFeedbackRegressionTests: XCTestCase {
     workspace.float(second)
     let earlier = try XCTUnwrap(workspace.group(for: first))
     let later = try XCTUnwrap(workspace.group(for: second))
-    XCTAssertNil(earlier.window?.parent)
-    XCTAssertNil(later.window?.parent)
+    // Floating windows stay attached above the application frame so clicking side panels never buries art.
+    XCTAssertTrue(earlier.window !== later.window)
+    XCTAssertTrue(earlier.workspace.floating)
+    XCTAssertTrue(later.workspace.floating)
     XCTAssertNotEqual(earlier.window?.frame.origin, later.window?.frame.origin)
     earlier.workspace.select(first)
     XCTAssertTrue(workspace.activeDocument === first)

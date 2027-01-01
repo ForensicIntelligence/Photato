@@ -268,17 +268,31 @@ struct RasterTileMap: Sendable, Equatable, Sequence, ExpressibleByDictionaryLite
       return nil
     }
   }
-  struct KeyUnion: Sequence,IteratorProtocol {
-    private var a:Iterator,b:Iterator
-    private var left:(Int,RasterTile)?,right:(Int,RasterTile)?
-    fileprivate init(_ a:RasterTileMap,_ b:RasterTileMap) {
-      self.a=a.makeIterator();self.b=b.makeIterator();left=self.a.next();right=self.b.next()
+  struct KeyUnion: Sequence, IteratorProtocol {
+    private final class State {
+      var a: Iterator
+      var b: Iterator
+      var left: (Int, RasterTile)?
+      var right: (Int, RasterTile)?
+      init(_ a: RasterTileMap, _ b: RasterTileMap) {
+        self.a = a.makeIterator()
+        self.b = b.makeIterator()
+        self.left = self.a.next()
+        self.right = self.b.next()
+      }
+      func next() -> Int? {
+        guard left != nil || right != nil else { return nil }
+        let l = left?.0 ?? Int.max, r = right?.0 ?? Int.max, key = Swift.min(l, r)
+        if l == key { left = a.next() }
+        if r == key { right = b.next() }
+        return key
+      }
     }
-    mutating func next() -> Int? {
-      guard left != nil || right != nil else {return nil}
-      let l=left?.0 ?? Int.max,r=right?.0 ?? Int.max,key=Swift.min(l,r)
-      if l==key {left=a.next()};if r==key {right=b.next()};return key
+    private let state: State
+    fileprivate init(_ a: RasterTileMap, _ b: RasterTileMap) {
+      self.state = State(a, b)
     }
+    mutating func next() -> Int? { state.next() }
   }
   /// The direct dictionaries have a bounded size. Walk them in their native
   /// order and skip shared sample storage before asking Surface to compare bits.
@@ -334,6 +348,13 @@ struct RasterTileMap: Sendable, Equatable, Sequence, ExpressibleByDictionaryLite
     return true
   }
   func unionKeys(with other:Self) -> KeyUnion {KeyUnion(self,other)}
+  func forEachUnionKey(with other: Self, _ body: (Int) -> Bool) -> Bool {
+    var iter = KeyUnion(self, other)
+    while let key = iter.next() {
+      if !body(key) { return false }
+    }
+    return true
+  }
   func candidateKeys(comparedTo other:Self) -> CandidateKeys {CandidateKeys(self,other)}
   static func == (a:Self,b:Self) -> Bool {
     guard a.count==b.count else{return false}
