@@ -136,7 +136,7 @@ struct PhotatoGitHubRelease: Equatable, Sendable {
           message = "Photato \(release.tagName) is available on GitHub Releases."
           if automaticallyInstalls && release.zipAssetURL != nil && Self.canSelfReplaceCurrentBundle() {
             installAvailableUpdate()
-          } else if manual {
+          } else if manual || (defaults != nil && NSApp?.modalWindow == nil) {
             presentUpdateAlert(for: release)
           }
         } else {
@@ -226,7 +226,8 @@ struct PhotatoGitHubRelease: Equatable, Sendable {
         while kill -0 "$PID" 2>/dev/null; do sleep 0.2; done
         rm -rf "$BACKUP"
         if mv "$DEST" "$BACKUP"; then
-          if /usr/bin/ditto --noextattr --norsrc "$SRC" "$DEST"; then
+          if /usr/bin/ditto "$SRC" "$DEST"; then
+            /usr/bin/xattr -dr com.apple.quarantine "$DEST" >/dev/null 2>&1 || true
             rm -rf "$BACKUP"
             /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST" >/dev/null 2>&1 || true
             /usr/bin/open -n "$DEST"
@@ -243,8 +244,12 @@ struct PhotatoGitHubRelease: Equatable, Sendable {
         message = "Installing Photato \(release.tagName) and relaunching…"
         let launcher = Process()
         launcher.executableURL = URL(fileURLWithPath: "/bin/sh")
-        launcher.arguments = [scriptPath.path]
+        launcher.arguments = ["-c", "nohup /bin/sh \"$1\" </dev/null >/dev/null 2>&1 &", "_", scriptPath.path]
+        launcher.standardInput = FileHandle.nullDevice
+        launcher.standardOutput = FileHandle.nullDevice
+        launcher.standardError = FileHandle.nullDevice
         try launcher.run()
+        launcher.waitUntilExit()
         NSApp.terminate(nil)
       } catch {
         installing = false
