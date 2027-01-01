@@ -1,19 +1,24 @@
 ---
 trigger: always_on
-description: Automatically port approved Photato main commits to Russet (Rust) after committing or merging to main.
+description: Enforce 100% feature, UI/UX, version, docs, and microsite parity between Photato (Swift) and Russet (Rust) at every single commit.
 ---
 
-# Photato `main` → Russet (Rust) Sync Rule
+# Mandatory 100% Per-Commit Feature Parity Rule (Photato <-> Russet)
 
-Swift (`Photato`) is the primary implementation, and **Russet** (`/Users/johnczlonka/Developer/notadobe/Russet`) is its cross-platform Rust mirror.
+**Photato** (`/Users/johnczlonka/Developer/notadobe/Photato-current`) and **Russet** (`/Users/johnczlonka/Developer/notadobe/Russet`) MUST maintain **100% feature, behavior, UX, and version alignment at EVERY commit**.
 
-Whenever the user approves a commit, merge, or promotion onto **`Photato` `main`** (e.g., committing directly on `main`, fast-forwarding `main` from `development`, or merging `development` into `main`):
+Never ship a feature, menu item, studio control, dialog option, preference toggle, onboarding page, help topic, workflow guide lesson, What's New bullet, dev diary entry, or microsite update in one app without implementing the exact equivalent in the other app in the **same commit pair**.
 
-1. Do **not** port unapproved work-in-progress commits that exist only on `development`.
-2. As soon as `Photato` `main` advances, immediately activate and follow the `sync-to-russet` skill (`.agents/skills/sync-to-russet/SKILL.md`):
-   - Check pending commits via `python3 /Users/johnczlonka/Developer/notadobe/Russet/scripts/russet_sync.py status`.
-   - Inspect each pending commit (`russet_sync.py inspect <sha>`) and port all portable Swift/Metal/API/Web-Studio changes idiomatically into the corresponding Rust crates in `/Users/johnczlonka/Developer/notadobe/Russet`.
-   - Preserve Photoshop 27.2.0 pixel-calibration math and add/update Rust unit tests.
-   - Run `python3 /Users/johnczlonka/Developer/notadobe/Russet/scripts/russet_sync.py verify` (`cargo clippy --workspace --all-targets -- -D warnings` + `cargo test --workspace`) as a hard gate before committing.
-   - Update `SYNC_STATE.json` via `russet_sync.py record <sha>`, commit to `Russet` `main` with `Ported-From: ForensicIntelligence/Photato@<full_sha>`, and push to `origin main`.
-3. Report both the `Photato` `main` commit SHA and the corresponding `Russet` `main` commit SHA (with Rust test results) in your reply.
+## Mandatory Pre-Commit Parity Gate
+
+Before committing or pushing either repository, verify ALL 7 parity checks:
+
+1. **Feature & Control Surface Parity (1:1):** Every node kind, menu command, toolbar control, inspector slider/field, toggle, keyboard shortcut, and edge-case fallback (such as auto-compositing non-raster layers) exists and works identically in both Photato and Russet.
+2. **Core Math & Calibration Parity:** Identical Photoshop 27.2.0 pixel-calibration math, variable bindings, and execution semantics in both Swift (`PhotoCraftCore`/`PhotoCraftImaging`) and Rust (`russet-core`/`russet-imaging`/`russet-ui-core`).
+3. **Unified Version & Build Number:** Both repos MUST share the exact same SemVer and Build number (`Info.plist`, `Cargo.toml`, `updates.rs`, `WhatsNew`, `.github/workflows/ci-release.yml`).
+4. **Onboarding, Help, Workflow Guide & What's New Parity:** Both apps document every new feature in Onboarding Welcome Tour, Help Center, Workflow Guide, and What's New (`Latest Build` + `Previous Build`).
+5. **Dev Diaries, READMEs & GitHub Pages Microsites Parity:** Both `DEVELOPER_DIARY.md` / `DEV_DIARY.md`, `README.md`, and `docs/index.html` (`forensicintelligence.github.io/Photato/` and `forensicintelligence.github.io/Russet/`) reflect the same release and feature set.
+6. **Automated Test & Lint Verification in BOTH Repos:**
+   - Photato: `swift test` green on affected suites.
+   - Russet: `cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace` green.
+7. **Paired Commit & Release Reporting:** Always commit and push the matching commit pair together (updating `SYNC_STATE.json` when applicable) and report both commit SHAs in the response.
