@@ -194,6 +194,9 @@ struct CanvasRenderRequest: Sendable {
   @ObservationIgnored var ordinaryCanvasImage = false
   var image: CGImage? { didSet { canvasRasterPreview = nil; ordinaryCanvasImage = false } }
   var pendingLayerMoveDisplay: (preview: DirectLayerMovePreview, dx: Int, dy: Int)?
+  var pendingPixelPreviewDisplay: SelectedPixelTransformPreviewImage?
+  @ObservationIgnored var layerNudgeCommitTask: Task<Void, Never>?
+  @ObservationIgnored var liveLayerNudgeActive = false
   var surface: Surface? { didSet { channelCompositeRevision = UUID() } }
   var patternCanvasPreview: PatternCanvasPreview?
   var rasterViewportPreview: RasterViewportPreview?
@@ -1248,6 +1251,7 @@ struct CanvasRenderRequest: Sendable {
         self.canvasRasterPreview = pair.6
         self.ordinaryCanvasImage = ordinaryDisplay
         self.pendingLayerMoveDisplay = nil
+        self.pendingPixelPreviewDisplay = nil
         self.canvasFrameTrace?.prepared(frameTraceToken, worker: pair.8)
         if !brushPoints.isEmpty {
           self.brushPreviewFrameCount += 1
@@ -1276,6 +1280,7 @@ struct CanvasRenderRequest: Sendable {
         guard !Task.isCancelled, let self, self.revision == request else { return }
         self.error = error.localizedDescription
         self.pendingLayerMoveDisplay = nil
+        self.pendingPixelPreviewDisplay = nil
         self.rendering = false
       }
     }
@@ -1679,6 +1684,20 @@ struct CanvasRenderRequest: Sendable {
         }
       }
       if alpha > 0.01 {
+        let hitAncestors = Set(document.ancestors(of: l.id).map(\.id))
+        let mods = NSEvent.modifierFlags
+        if mods.contains(.shift) {
+          select(l.id, modifiers: .shift)
+          return
+        }
+        // Photoshop behavior: when multiple layers are already selected, clicking on a pixel
+        // belonging to ANY selected layer (or a child of a selected group) keeps the entire
+        // multi-layer selection intact so the user can move the whole group together!
+        if selectedLayerIDs.count > 1,
+          selectedLayerIDs.contains(l.id) || !selectedLayerIDs.isDisjoint(with: hitAncestors)
+        {
+          return
+        }
         select(l.id)
         return
       }

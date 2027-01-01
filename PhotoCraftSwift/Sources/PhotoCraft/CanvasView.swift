@@ -26,6 +26,7 @@ struct CanvasHost: NSViewRepresentable {
     _ = store.transformDraft;_ = store.selectionTransform?.previewPath;_ = store.selectionTransform?.pixelPreview
     _ = store.selectionTransform?.directLayerPreview
     _ = store.pendingLayerMoveDisplay
+    _ = store.pendingPixelPreviewDisplay
     _ = store.selectionTransform?.vectorPreviews;_ = store.selectedPathChoices;_ = store.pathMarquee
     _ = store.pathWarp?.pathEdit; _ = store.pathWarp?.settings; _ = store.pathWarp?.showGuides
     _ = store.pathWarp?.selectedPoint; _ = store.pathWarp?.pathProjection
@@ -651,6 +652,17 @@ struct CanvasHost: NSViewRepresentable {
     } else if let move = store.pendingLayerMoveDisplay {
       c.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .low
       move.preview.draw(in: c, imageRect: r, scale: scale, dx: move.dx, dy: move.dy)
+    } else if let preview = store.pendingPixelPreviewDisplay,
+              preview.documentRegion == nil || preview.documentRegion == viewport.largeCanvasRequest.region {
+      let target = preview.documentRegion.map {
+        CGRect(x: r.minX + CGFloat($0.x) * scale, y: r.minY + CGFloat($0.y) * scale,
+               width: CGFloat($0.width) * scale, height: CGFloat($0.height) * scale)
+      } ?? r
+      c.saveGState()
+      c.translateBy(x: target.minX, y: target.maxY); c.scaleBy(x: 1, y: -1)
+      c.interpolationQuality = preview.documentRegion != nil && viewport.resolvedZoom >= 1 ? .none : .high
+      c.draw(preview.image, in: CGRect(origin: .zero, size: target.size))
+      c.restoreGState()
     } else if store.transformDraft?.selectedPixels == true,
        let preview = store.selectionTransform?.pixelPreview,
        preview.documentRegion == nil || preview.documentRegion == viewport.largeCanvasRequest.region {
@@ -989,6 +1001,7 @@ struct CanvasHost: NSViewRepresentable {
     if store.typeEditingDraft != nil, !store.finishType() { return }
     synchronizeTypeEditor()
     window?.makeFirstResponder(self)
+    if store.liveLayerNudgeActive { store.flushLiveLayerNudge() }
     if store.selectionBorderNudgeTask != nil { store.cancelSelectionBorderInteraction() }
     guard !store.geometryBusy else { return }
     // Adobe Photoshop Ctrl+Option+Drag: Live Ruby Brush Diameter (horizontal) & Hardness (vertical) HUD
@@ -1730,7 +1743,7 @@ struct CanvasHost: NSViewRepresentable {
     }
     if store.nudgeSelectionBorder(keyCode:event.keyCode,modifiers:event.modifierFlags){return}
     if store.nudgeSelectedPixels(keyCode:event.keyCode,modifiers:event.modifierFlags){return}
-    if store.nudgeWholeLayers(keyCode:event.keyCode,modifiers:event.modifierFlags){return}
+    if store.nudgeWholeLayersLive(keyCode:event.keyCode,modifiers:event.modifierFlags){needsDisplay=true;return}
     // Photoshop Fill Foreground (Option+Delete) / Fill Background (Command+Delete),
     // plus Shift to Preserve Transparency.
     if [51, 117].contains(event.keyCode),
@@ -1820,6 +1833,10 @@ struct CanvasHost: NSViewRepresentable {
     if temporaryClearKey == event.keyCode {
       temporaryClearKey = nil
       refreshToolCursor()
+      return
+    }
+    if [123, 124, 125, 126].contains(event.keyCode), store.liveLayerNudgeActive {
+      store.flushLiveLayerNudge()
       return
     }
     if event.keyCode == 49 || event.charactersIgnoringModifiers == " " {

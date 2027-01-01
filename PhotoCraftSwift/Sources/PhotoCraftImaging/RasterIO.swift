@@ -248,7 +248,13 @@ public enum RasterIO {
     {
       d.resolution = resolution
     }
-    let l = Layer(name: name, content: .raster(pixels))
+    let isOpaqueFlatImage =
+      d.colorMode == .rgb
+      && [CGImageAlphaInfo.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo)
+    var l = Layer(name: isOpaqueFlatImage ? "Background" : name, content: .raster(pixels))
+    if isOpaqueFlatImage {
+      l.background = true
+    }
     d.layers = [l]
     d.activeLayerID = l.id
     return try TIFFLayers.read(data, composite: d) ?? d

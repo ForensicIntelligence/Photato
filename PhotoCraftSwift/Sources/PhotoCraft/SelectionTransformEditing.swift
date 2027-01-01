@@ -275,6 +275,9 @@ private enum SelectionContourCopy {
         self.updatePathChoices(edit.1)
         if let preview = session.directLayerPreview {
           self.pendingLayerMoveDisplay = (preview, draft.moveOffsetX, draft.moveOffsetY)
+          self.pendingPixelPreviewDisplay = nil
+        } else if let pixelPreview = session.pixelPreview {
+          self.pendingPixelPreviewDisplay = pixelPreview
         }
         self.transformDraft=nil;self.selectionTransform=nil;session.close();self.status=draft.pathTarget != nil ? draft.pathTransformTitle:draft.movingPixels || draft.movingLayers ? "Move":draft.selectedPixels ? "Free Transform":"Transform Selection";self.render()
       }catch{if !Task.isCancelled {session?.error=error.localizedDescription;if draft.movingPixels || draft.movingLayers{self?.cancelTransform();self?.error=error.localizedDescription}}}

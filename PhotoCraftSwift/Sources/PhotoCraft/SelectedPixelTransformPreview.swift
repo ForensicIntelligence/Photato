@@ -85,30 +85,101 @@ struct LayerCollectionTransformViewport: Sendable {
   }
 }
 
-/// Reuses two prepared display images during a drag of a plain top raster.
+/// Reuses prepared 3-plane display images (`below`, `moving`, optional `above`) during a
+/// live Move drag or arrow-key nudge of ANY single layer (bottom, middle, or top) or
+/// contiguous multi-layer selection, eliminating lower-layer flicker and post-drop springback.
 /// The committed edit still runs through the native layer move transaction.
 struct DirectLayerMovePreview: @unchecked Sendable {
-  let backdrop: CGImage
-  let artwork: CGImage
+  let below: CGImage
+  let moving: CGImage
+  let above: CGImage?
   let origin: CGPoint
 
   static func prepare(_ document: CraftDocument, layerIDs: [UUID]) throws -> Self? {
-    guard layerIDs.count == 1, let layer = document.layers.last, layerIDs.first == layer.id,
-      document.colorMode == .rgb, document.width <= 4_194_304 / document.height,
-      document.animation == nil, document.videoTimeline == nil, document.variables == nil,
-      layer.visible, !layer.isBackground, !layer.isClipped, layer.parentID == nil,
-      layer.opacity == 1, layer.blendMode == .normal, layer.style == nil,
-      layer.affine == nil, layer.warp == nil, layer.sourceProjection == nil,
-      layer.smartObject == nil, layer.smartFilters == nil, layer.mask == nil, layer.vectorMask == nil,
-      case .raster(let pixels) = layer.content,
-      pixels.width <= 4_194_304 / pixels.height
+    guard !layerIDs.isEmpty,
+      document.colorMode == .rgb, document.width <= 16_777_216 / document.height,
+      document.animation == nil, document.videoTimeline == nil, document.variables == nil
     else { return nil }
-    var backing = document
-    backing.layers[backing.layers.count - 1].visible = false
-    let backdrop = try ColorManagement.displayImage(Renderer.composite(backing), in: document)
+
+    let movingSet = Set(layerIDs)
+    // Expand to include descendants of any selected group.
+    var expanded = Set<UUID>()
+    for id in movingSet {
+      for sub in document.subtreeIDs(id) { expanded.insert(sub) }
+    }
+    let indices = document.layers.enumerated().compactMap { expanded.contains($0.element.id) ? $0.offset : nil }
+    guard let minIdx = indices.min(), let maxIdx = indices.max() else { return nil }
+    // Ensure all layers in [minIdx...maxIdx] belong to the moving set (contiguous sandwich)
+    // and none is a locked Background or clipped to a stationary base.
+    guard indices.count == (maxIdx - minIdx + 1) else { return nil }
+    for i in minIdx...maxIdx {
+      let layer = document.layers[i]
+      if layer.isBackground || layer.isClipped { return nil }
+    }
+    // If any layer strictly above maxIdx is clipped to maxIdx, fall back to full composite.
+    if maxIdx + 1 < document.layers.count && document.layers[maxIdx + 1].isClipped { return nil }
+
+    // Fast path: single plain normal raster layer (any position in stack!) — zero compositing for `moving`.
+    if minIdx == maxIdx {
+      let layer = document.layers[minIdx]
+      if layer.visible, layer.parentID == nil, layer.opacity == 1, layer.blendMode == .normal,
+        layer.style == nil, layer.affine == nil, layer.warp == nil, layer.sourceProjection == nil,
+        layer.smartObject == nil, layer.smartFilters == nil, layer.mask == nil, layer.vectorMask == nil,
+        case .raster(let pixels) = layer.content,
+        pixels.width <= 16_777_216 / pixels.height
+      {
+        var belowDoc = document
+        for i in minIdx..<belowDoc.layers.count { belowDoc.layers[i].visible = false }
+        let below = try ColorManagement.displayImage(Renderer.composite(belowDoc), in: document)
+        try Task.checkCancellation()
+
+        let above: CGImage?
+        if minIdx + 1 < document.layers.count {
+          var aboveDoc = document
+          for i in 0...minIdx { aboveDoc.layers[i].visible = false }
+          above = try ColorManagement.displayImage(Renderer.composite(aboveDoc), in: document)
+        } else {
+          above = nil
+        }
+        try Task.checkCancellation()
+
+        return Self(
+          below: below,
+          moving: try ColorManagement.displayImage(pixels, in: document),
+          above: above,
+          origin: CGPoint(x: layer.x, y: layer.y))
+      }
+    }
+
+    // General contiguous 3-plane sandwich (supports styled/transformed layers and multi-layer groups
+    // at any stack depth, as long as all moving layers use normal blending over the below plane).
+    for i in minIdx...maxIdx {
+      let layer = document.layers[i]
+      if layer.visible && layer.blendMode != .normal && !layer.isGroup { return nil }
+    }
+    var belowDoc = document
+    for i in minIdx..<belowDoc.layers.count { belowDoc.layers[i].visible = false }
+    let below = try ColorManagement.displayImage(Renderer.composite(belowDoc), in: document)
     try Task.checkCancellation()
-    return Self(backdrop: backdrop, artwork: try ColorManagement.displayImage(pixels, in: document),
-      origin: CGPoint(x: layer.x, y: layer.y))
+
+    var movingDoc = document
+    for i in 0..<movingDoc.layers.count where i < minIdx || i > maxIdx {
+      movingDoc.layers[i].visible = false
+    }
+    let moving = try ColorManagement.displayImage(Renderer.composite(movingDoc), in: document)
+    try Task.checkCancellation()
+
+    let above: CGImage?
+    if maxIdx + 1 < document.layers.count {
+      var aboveDoc = document
+      for i in 0...maxIdx { aboveDoc.layers[i].visible = false }
+      above = try ColorManagement.displayImage(Renderer.composite(aboveDoc), in: document)
+    } else {
+      above = nil
+    }
+    try Task.checkCancellation()
+
+    return Self(below: below, moving: moving, above: above, origin: .zero)
   }
 
   func draw(in context: CGContext, imageRect: CGRect, scale: CGFloat, dx: Int, dy: Int) {
@@ -119,11 +190,16 @@ struct DirectLayerMovePreview: @unchecked Sendable {
       context.draw(image, in: CGRect(origin: .zero, size: rect.size))
       context.restoreGState()
     }
-    draw(backdrop, in: imageRect)
-    let frame = CGRect(x: imageRect.minX + (origin.x + CGFloat(dx)) * scale,
+    draw(below, in: imageRect)
+    let frame = CGRect(
+      x: imageRect.minX + (origin.x + CGFloat(dx)) * scale,
       y: imageRect.minY + (origin.y + CGFloat(dy)) * scale,
-      width: CGFloat(artwork.width) * scale, height: CGFloat(artwork.height) * scale)
-    draw(artwork, in: frame)
+      width: CGFloat(moving.width) * scale,
+      height: CGFloat(moving.height) * scale)
+    draw(moving, in: frame)
+    if let above {
+      draw(above, in: imageRect)
+    }
   }
 }
 

@@ -129,13 +129,15 @@ extension WorkspaceView {
   }
   func layerRow(_ layer: Layer) -> some View {
     let size = store.workspaceLibrary.layerPanelOptions.thumbnailSize
+    let rowHeight = size.controlHeight + 6
     return GeometryReader { geometry in
       layerRowContent(
         layer,
         metrics: LayerRowMetrics(
           size: size, layer: layer,
           depth: store.layerPanelDocument.ancestors(of: layer.id).count, availableWidth: geometry.size.width))
-    }.frame(height: size.controlHeight + 6)
+    }.frame(height: rowHeight)
+      .modifier(LayerRowDropModifier(store: store, layer: layer, rowHeight: rowHeight))
       .modifier(SmartFilterDropTarget(store: store, layerID: layer.id))
   }
   func layerRowContent(_ layer: Layer, metrics: LayerRowMetrics) -> some View {
@@ -234,24 +236,6 @@ extension WorkspaceView {
       .contentShape(Rectangle())
       .onTapGesture { store.select(layer.id, modifiers: NSEvent.modifierFlags) }
       .draggable(layer.id.uuidString)
-      .onDrop(of: [.utf8PlainText, .text], delegate: LayerMoveDropDelegate { source in
-        guard source != layer.id,
-          store.document.layers.contains(where: { $0.id == source }),
-          let target = store.document.layers.firstIndex(where: { $0.id == layer.id })
-        else { return false }
-        if layer.isGroup {
-          store.perform(.relocate(source, layer.id, store.document.children(of: layer.id).count))
-        } else if let moving = store.document.layers.first(where: { $0.id == source }),
-          moving.parentID == layer.parentID
-        {
-          store.perform(.reorder(source, target))
-        } else {
-          let position =
-            store.document.children(of: layer.parentID).firstIndex { $0.id == layer.id } ?? 0
-          store.perform(.relocate(source, layer.parentID, position + 1))
-        }
-        return true
-      })
     }.padding(.vertical, 2).background(
       store.selectedLayerIDs.contains(layer.id)
         || (store.selectedLayerIDs.isEmpty && layer.id == store.document.activeLayerID)
@@ -475,8 +459,170 @@ struct DisabledMaskMark: View {
   }
 }
 
-/// Move-only drop delegate so dragging a layer onto Trash or another layer shows a plain move
-/// cursor instead of macOS's confusing green '+' copy badge (matching Photoshop's hand cursor).
+/// Drop target position relative to a layer row in the top-to-bottom Layers panel.
+enum LayerDropPosition: Equatable {
+  case above
+  case below
+  case intoGroup
+}
+
+/// Pure relocation resolver for dragging a layer above, below, or into a target layer row.
+enum LayerReorderDropTarget {
+  static func position(forY y: CGFloat, rowHeight: CGFloat, target: Layer) -> LayerDropPosition {
+    let clampedHeight = max(1, rowHeight)
+    let fraction = y / clampedHeight
+    if target.isGroup {
+      if fraction < 0.28 { return .above }
+      if fraction > 0.72 { return .below }
+      return .intoGroup
+    }
+    if target.isBackground { return .above }
+    return fraction < 0.5 ? .above : .below
+  }
+
+  /// Resolves `(parentID, siblingPosition)` for `Command.relocate(source, parent, position)`.
+  /// `document.layers` is stored bottom-to-top, while the Layers panel renders top-to-bottom.
+  static func resolve(
+    source: UUID,
+    target: Layer,
+    position: LayerDropPosition,
+    in document: CraftDocument
+  ) -> (parent: UUID?, index: Int)? {
+    guard source != target.id,
+      document.layers.contains(where: { $0.id == source }),
+      !document.isLocked(source),
+      !document.subtreeIDs(source).contains(target.id)
+    else { return nil }
+
+    switch position {
+    case .intoGroup:
+      guard target.isGroup, !document.isLocked(target.id) else { return nil }
+      let remaining = document.children(of: target.id).filter { $0.id != source }
+      return (target.id, remaining.count)
+    case .above:
+      if let parent = target.parentID, document.isLocked(parent) { return nil }
+      let remaining = document.children(of: target.parentID).filter { $0.id != source }
+      guard let targetIdx = remaining.firstIndex(where: { $0.id == target.id }) else { return nil }
+      return (target.parentID, targetIdx + 1)
+    case .below:
+      guard !target.isBackground else { return nil }
+      if let parent = target.parentID, document.isLocked(parent) { return nil }
+      let remaining = document.children(of: target.parentID).filter { $0.id != source }
+      guard let targetIdx = remaining.firstIndex(where: { $0.id == target.id }) else { return nil }
+      return (target.parentID, targetIdx)
+    }
+  }
+}
+
+/// Photoshop-style thin double horizontal line insertion indicator for layer reordering.
+private struct LayerDoubleLineDropIndicator: View {
+  var body: some View {
+    HStack(spacing: 0) {
+      Circle().fill(Color.accentColor).frame(width: 5, height: 5)
+      VStack(spacing: 1.5) {
+        Rectangle().fill(Color.accentColor).frame(height: 1.25)
+        Rectangle().fill(Color.accentColor).frame(height: 1.25)
+      }
+      Circle().fill(Color.accentColor).frame(width: 5, height: 5)
+    }
+    .padding(.horizontal, 4)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+}
+
+/// Tracks hover position over a layer row and renders Photoshop's double horizontal insertion line
+/// above/below rows (or a highlight border when nesting inside a group).
+private struct LayerRowDropModifier: ViewModifier {
+  let store: EditorStore
+  let layer: Layer
+  let rowHeight: CGFloat
+  @State private var dropPosition: LayerDropPosition?
+
+  func body(content: Content) -> some View {
+    content
+      .overlay(alignment: .top) {
+        if dropPosition == .above {
+          LayerDoubleLineDropIndicator().offset(y: -2)
+        }
+      }
+      .overlay(alignment: .bottom) {
+        if dropPosition == .below {
+          LayerDoubleLineDropIndicator().offset(y: 2)
+        }
+      }
+      .overlay {
+        if dropPosition == .intoGroup {
+          RoundedRectangle(cornerRadius: 2)
+            .stroke(Color.accentColor, lineWidth: 1.5)
+            .background(Color.accentColor.opacity(0.12))
+            .allowsHitTesting(false)
+        }
+      }
+      .onDrop(
+        of: [.utf8PlainText, .text],
+        delegate: LayerRowReorderDropDelegate(
+          layer: layer,
+          rowHeight: rowHeight,
+          dropPosition: $dropPosition
+        ) { source, pos in
+          guard let resolved = LayerReorderDropTarget.resolve(
+            source: source, target: layer, position: pos, in: store.document
+          ) else { return false }
+          store.perform(.relocate(source, resolved.parent, resolved.index))
+          return true
+        }
+      )
+  }
+}
+
+@MainActor private struct LayerRowReorderDropDelegate: DropDelegate {
+  let layer: Layer
+  let rowHeight: CGFloat
+  @Binding var dropPosition: LayerDropPosition?
+  let onDropLayer: @MainActor (UUID, LayerDropPosition) -> Bool
+
+  func dropEntered(info: DropInfo) {
+    dropPosition = LayerReorderDropTarget.position(forY: info.location.y, rowHeight: rowHeight, target: layer)
+  }
+
+  func dropUpdated(info: DropInfo) -> DropProposal? {
+    dropPosition = LayerReorderDropTarget.position(forY: info.location.y, rowHeight: rowHeight, target: layer)
+    return DropProposal(operation: .move)
+  }
+
+  func dropExited(info: DropInfo) {
+    dropPosition = nil
+  }
+
+  func performDrop(info: DropInfo) -> Bool {
+    let pos = dropPosition
+      ?? LayerReorderDropTarget.position(forY: info.location.y, rowHeight: rowHeight, target: layer)
+    dropPosition = nil
+    guard let provider = info.itemProviders(for: [.utf8PlainText, .text]).first else { return false }
+    let onDropLayer = onDropLayer
+    provider.loadItem(forTypeIdentifier: UTType.utf8PlainText.identifier, options: nil) { item, _ in
+      let raw: String?
+      if let data = item as? Data {
+        raw = String(data: data, encoding: .utf8)
+      } else if let str = item as? String {
+        raw = str
+      } else {
+        raw = nil
+      }
+      guard let raw, let uuid = UUID(uuidString: raw.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+        return
+      }
+      Task { @MainActor in
+        _ = onDropLayer(uuid, pos)
+      }
+    }
+    return true
+  }
+}
+
+/// Move-only drop delegate so dragging a layer onto Trash shows a plain move cursor instead of
+/// macOS's confusing green '+' copy badge (matching Photoshop's hand cursor).
 @MainActor private struct LayerMoveDropDelegate: DropDelegate {
   let onDropLayer: @MainActor (UUID) -> Bool
 

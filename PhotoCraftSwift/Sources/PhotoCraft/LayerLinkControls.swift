@@ -40,6 +40,62 @@ import PhotoCraftCore
     }catch{self.error=error.localizedDescription;return false}
   }
   @discardableResult func nudgeWholeLayers(keyCode:UInt16,modifiers:NSEvent.ModifierFlags)->Bool{guard tool == .move,[123,124,125,126].contains(keyCode),!modifiers.contains(.command),!modifiers.contains(.control),canBeginWholeLayerMove(copy:modifiers.contains(.option)) else{return false};let step=modifiers.contains(.shift) ? 10:1;performGeometry(.moveLayers(.init(layerIDs:wholeLayerMoveIDs,dx:keyCode==123 ? -step:keyCode==124 ? step:0,dy:keyCode==125 ? step:keyCode==126 ? -step:0,copy:modifiers.contains(.option))));return true}
+
+  /// Smooth 60fps coalesced keyboard nudge used by interactive canvas keyDown events:
+  /// updates the 3-plane `DirectLayerMovePreview` immediately on every repeat tick with zero
+  /// `geometryBusy` flicker or render cancellation, then commits a single undoable `.moveLayers`
+  /// transaction on key-up (or 220 ms idle).
+  @discardableResult func nudgeWholeLayersLive(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> Bool {
+    guard tool == .move, [123, 124, 125, 126].contains(keyCode),
+      !modifiers.contains(.command), !modifiers.contains(.control)
+    else { return false }
+    if modifiers.contains(.option) {
+      flushLiveLayerNudge()
+      return nudgeWholeLayers(keyCode: keyCode, modifiers: modifiers)
+    }
+    let step = modifiers.contains(.shift) ? 10 : 1
+    let dx = keyCode == 123 ? -step : keyCode == 124 ? step : 0
+    let dy = keyCode == 125 ? step : keyCode == 126 ? -step : 0
+
+    if !liveLayerNudgeActive {
+      guard transformDraft == nil, !geometryBusy, canBeginWholeLayerMove(copy: false) else {
+        return false
+      }
+      guard beginWholeLayerMove(modifiers: []) else { return false }
+      liveLayerNudgeActive = true
+    }
+    guard var draft = transformDraft, draft.movingLayers, !geometryBusy else { return false }
+    let nextDX = draft.moveOffsetX + dx
+    let nextDY = draft.moveOffsetY + dy
+    draft = draft.selectionApplying(.translation(Double(dx), Double(dy)))
+    draft.moveOffsetX = nextDX
+    draft.moveOffsetY = nextDY
+    updateTransform(draft)
+    scheduleLiveLayerNudgeCommit()
+    return true
+  }
+
+  private func scheduleLiveLayerNudgeCommit() {
+    layerNudgeCommitTask?.cancel()
+    layerNudgeCommitTask = Task { @MainActor [weak self] in
+      try? await Task.sleep(nanoseconds: 220_000_000)
+      guard !Task.isCancelled else { return }
+      self?.flushLiveLayerNudge()
+    }
+  }
+
+  func flushLiveLayerNudge() {
+    layerNudgeCommitTask?.cancel()
+    layerNudgeCommitTask = nil
+    guard liveLayerNudgeActive else { return }
+    liveLayerNudgeActive = false
+    guard let draft = transformDraft, draft.movingLayers else { return }
+    if draft.moveOffsetX == 0 && draft.moveOffsetY == 0 {
+      cancelTransform()
+    } else {
+      commitSelectionTransform(draft)
+    }
+  }
   func updateWholeLayerMove(_ original:TransformDraft,from start:CGPoint,to end:CGPoint,modifiers:NSEvent.ModifierFlags,zoom:Double){
     guard original.movingLayers,!geometryBusy else{return};var dx=Double(end.x-start.x),dy=Double(end.y-start.y)
     if modifiers.contains(.shift){let length=hypot(dx,dy),angle=(atan2(dy,dx)/(.pi/4)).rounded()*(.pi/4);dx=cos(angle)*length;dy=sin(angle)*length}

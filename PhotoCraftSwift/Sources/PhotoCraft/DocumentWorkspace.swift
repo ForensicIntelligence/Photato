@@ -96,17 +96,25 @@ enum DocumentScreenMode: Int, CaseIterable {
       active.sendEvent(event)
       if event.type != .flagsChanged { return }
     }
-    // Detach a floating document window from the application frame right BEFORE AppKit begins a
-    // titlebar drag so WindowServer uses its native 60/120fps GPU window-move path instead of the
-    // ~12fps child-window move loop. Re-attaches automatically on mouse-up.
-    if event.type == .leftMouseDown,
+    // Clicking ANYWHERE on a floating document window (canvas OR titlebar) immediately promotes
+    // it above sibling floating child windows and makes it key so users never have to hunt for
+    // the titlebar to bring a background floating image to the front.
+    if (event.type == .leftMouseDown || event.type == .rightMouseDown),
       let host = windowController as? DocumentWorkspaceController,
       host.workspace.floating, host.workspace.screenMode == .standard
     {
       let contentHeight = contentView?.frame.height ?? 0
-      if event.locationInWindow.y >= contentHeight && event.locationInWindow.x >= 72 {
+      if event.type == .leftMouseDown && event.locationInWindow.y >= contentHeight && event.locationInWindow.x >= 72 {
         parent?.removeChildWindow(self)
         host.beginTitlebarDrag()
+      } else {
+        if let parent = self.parent, parent.childWindows?.last !== self {
+          parent.removeChildWindow(self)
+          parent.addChildWindow(self, ordered: .above)
+        }
+        if !self.isKeyWindow {
+          self.makeKeyAndOrderFront(nil)
+        }
       }
     }
     super.sendEvent(event)
@@ -709,8 +717,11 @@ private struct PhotatoHomeScreenView: View {
       !current.isDraggingTitlebar,
       let activeFloat = current.window, activeFloat.isVisible, !activeFloat.isMiniaturized
     else { return }
-    // Order the active floating window to the very front (never `order(.above, relativeTo: frame)`
-    // which inserts it *behind* other floating child windows and causes z-order flicker).
+    // Order the active floating window to the very front of sibling child windows.
+    if activeFloat.parent === frame && frame.childWindows?.last !== activeFloat {
+      frame.removeChildWindow(activeFloat)
+      frame.addChildWindow(activeFloat, ordered: .above)
+    }
     if !activeFloat.isKeyWindow {
       activeFloat.orderFront(nil)
     }

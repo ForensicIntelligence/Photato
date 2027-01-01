@@ -76,6 +76,29 @@ struct LayerLayoutControls: View {
     HStack(spacing: 4) {
       alignmentButtons
       Button {
+        store.layoutTarget = store.layoutTarget == .canvas ? .selection : .canvas
+      } label: {
+        HStack(spacing: 3) {
+          Image(systemName: store.layoutTarget == .canvas ? "rectangle.dashed" : "selection.pin.in.out")
+            .font(.system(size: 10))
+          Text(store.layoutTarget == .canvas ? "Canvas" : "Selection")
+            .font(.system(size: 10, weight: .medium))
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(
+          RoundedRectangle(cornerRadius: 4)
+            .fill(store.layoutTarget == .canvas ? Color.accentColor.opacity(0.22) : Color.primary.opacity(0.08))
+        )
+        .overlay(
+          RoundedRectangle(cornerRadius: 4)
+            .strokeBorder(store.layoutTarget == .canvas ? Color.accentColor.opacity(0.6) : Color.primary.opacity(0.15), lineWidth: 1)
+        )
+      }
+      .buttonStyle(.plain)
+      .help("Align To: \(store.layoutTarget.rawValue) (Click to switch between Selection and Canvas)")
+      .accessibilityLabel("Align To \(store.layoutTarget.rawValue)")
+      Button {
         expanded.toggle()
       } label: {
         Image(systemName: "ellipsis").frame(width: 22, height: 24)
@@ -109,7 +132,8 @@ struct LayerLayoutControls: View {
       } label: {
         Image(systemName: edge.symbol).frame(width: 22, height: 24)
       }.buttonStyle(.plain).disabled(!store.canLayout(.align(edge)))
-        .help("Align \(edge.rawValue)").accessibilityLabel("Align \(edge.rawValue)")
+        .help("Align \(edge.rawValue) (to \(store.layoutTarget.rawValue))")
+        .accessibilityLabel("Align \(edge.rawValue)")
     }
   }
 }
