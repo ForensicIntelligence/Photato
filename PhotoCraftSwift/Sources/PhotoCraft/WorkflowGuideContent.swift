@@ -242,6 +242,11 @@ enum WorkflowGuideContent {
     .init("Open Russet (on macOS, Windows, or Linux) or another Mac running Photato and choose File > Export > Import Cross-App Kit (.photato-kit)…", target: .menu("File > Export > Import Cross-App Kit (.photato-kit)…")),
     .init("Confirm your dock width, rulers, and active brush settings match immediately with zero cloud sign-in.", target: .control(.canvas)),
   ])
+  static let workflowFlowchart = WorkflowGuideLesson("build-workflow-flowchart", "Build a visual Workflow Flowchart with live Variables", .document, diaryStep: "1109", steps: [
+    .init("Choose Window > Workflow Flowchart… to open the node-based Workflow Flowchart Builder.", target: .menu("Window > Workflow Flowchart…")),
+    .init("Click Play Animated Walkthrough on your first visit (or click any node's Output/Input port) to inspect Top-3 Smart Path Suggestions, wire a live Variable node, and toggle Smart Suggestions on or off anytime.", target: .control(.canvas)),
+    .init("Click Run Flow to execute the flowchart live on your active image as a single undoable edit, or click Copy .jsx to export runnable ExtendScript.", target: .menu("Edit > Undo")),
+  ])
   static let diagnosticsAndRecovery = WorkflowGuideLesson("diagnostics-and-recovery", "Copy diagnostics bundle & restore unsaved work", .document, diaryStep: "1108", steps: [
     .init("Choose Help > Copy Diagnostics Bundle to copy version, build, Metal GPU working set, and document metadata (zero pixel data) to your clipboard.", target: .menu("Help > Copy Diagnostics Bundle")),
     .init("Choose Help > What's New… anytime to review Latest Build and Previous Build changes or toggle auto-display.", target: .menu("Help > What's New…")),
@@ -249,7 +254,7 @@ enum WorkflowGuideContent {
   ])
 
   private static let choices: [WorkflowGuideContext: [WorkflowGuideLesson]] = [
-    .document: [select, crop, save, export, exportWorkflowMacro, syncPhotatoKit, dragDropFormats, removeBackgroundAI],
+    .document: [workflowFlowchart, select, crop, save, export, exportWorkflowMacro, syncPhotatoKit, dragDropFormats, removeBackgroundAI],
     .layer: [opacity, duplicate, paintMask, addMask, transform, appearance, brush, save],
     .selection: [saveSelection, inverse, clearSelection, select, addMask, removeBackgroundAI],
     .mask: [paintMask, addMask, rawAndAiSmartLayers, brush, appearance, removeBackgroundAI],

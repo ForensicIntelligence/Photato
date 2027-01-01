@@ -2,7 +2,15 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1108** · The 10 most recent entries, newest first.
+Source build **1109** · The 10 most recent entries, newest first.
+
+## 2027-01-01: Step 1109: Photato v1.0.2 (Unified with Russet v1.0.2), Interactive Workflow Flowchart Builder, Top-3 Smart Path Suggestions, Live Variables & Animated Walkthrough
+
+Shipped **Photato `v1.0.2` (Universal Build `1109`)**, version-unified with **Russet `v1.0.2`**, introducing a visual node-based Workflow Flowchart Builder that pushes Photato and Russet even further ahead of Photoshop:
+- **Interactive Workflow Flowchart Engine & SwiftUI Studio (`WorkflowFlowchart.swift`, `WorkflowFlowchartWindow.swift`, `Window > Workflow Flowchart…`):** Manually build repeatable workflows/actions out of draggable visual nodes (`Active Image`, `Variable`, `Duplicate Layer`, `Gaussian Blur`, `Brightness / Contrast`, `Hue / Saturation`, `Levels`, `Unsharp Mask`, `Reduce Noise`, `Invert`, `Desaturate`, `Remove Background (AI)`, `Commit to Canvas`, `Export Script (.jsx)`), connect Output -> Input ports with smooth Bezier wires, bind live editable **Variable** nodes (golden dashed wires) directly into downstream filter/adjustment parameters, export straight to `.jsx` / Python / `curl`, and execute live on the active raster layer as a single undoable edit (`Cmd+Z`).
+- **Toggle-able Top-3 Smart Path Suggestions (`FlowchartSuggester.topThree`):** Selecting any Output or Input flow port immediately suggests the 3 most likely downstream or upstream paths with confidence percentages and explanations; one click spawns and auto-wires the node, and a persisted toolbar switch (`Smart Suggestions (Top 3)`) lets users toggle suggestions off anytime.
+- **First-Time Animated Walkthrough (`PhotatoFlowchartPrefs`):** Mentioned in Onboarding (`PhotatoHelpWindow.swift`), Help Center (`PhotatoHelpContent.swift`), and Workflow Guide (`WorkflowGuideContent.swift`). On a user's first visit to Workflow Flowchart, Photato suggests a quick animated walkthrough; accepting plays a 6-stage real-time workflow on the flowchart canvas with a live `Variable: contrast_boost = +42` wired into `Brightness / Contrast`, then runs the completed pipeline directly on the open canvas (auto-opening the demo canvas if none is open) for a dramatic, tangible pixel transformation.
+- **Hardened GitHub Auto-Updater & Aligned Release Docs:** Verified end-to-end live GitHub Releases `(SemVer, Build)` updates with Apple Developer ID signature verification, updated `What's New` (`Latest: v1.0.2 Build 1109` / `Previous: v1.0.1 Build 1108`), and updated both GitHub Pages microsites (`docs/index.html`).
 
 ## 2027-01-01: Step 1108: Photato v1.0.1 (Unified with Russet v1.0.1), Developer ID Signing, What's New Auto-Dialog, Cross-Doc Drag Ghost, 32MP GPU Move Preview, Stylus Tilt/Rotation, -Onone Debug Fix, Diagnostics & Strategic Suite
 

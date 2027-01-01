@@ -100,4 +100,71 @@ struct StrategicFeaturesTests {
     let again = try PhotatoKitPackage.decodeJSON(reencoded)
     #expect(again == decoded)
   }
+
+  @Test("Workflow Flowchart suggests Top-3 forward and backward paths and honors toggle-off")
+  @MainActor func workflowFlowchartSuggestionsAndPrefs() {
+    let suiteName = "photato.test.flowchart.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+
+    #expect(PhotatoFlowchartPrefs.suggestionsEnabled(defaults: defaults) == true)
+    #expect(PhotatoFlowchartPrefs.shouldOfferWalkthrough(defaults: defaults) == true)
+
+    PhotatoFlowchartPrefs.setSuggestionsEnabled(false, defaults: defaults)
+    PhotatoFlowchartPrefs.markWalkthroughSeen(defaults: defaults)
+    #expect(PhotatoFlowchartPrefs.suggestionsEnabled(defaults: defaults) == false)
+    #expect(PhotatoFlowchartPrefs.shouldOfferWalkthrough(defaults: defaults) == false)
+
+    let src = FlowNode(kind: .activeImage, x: 40, y: 120)
+    let bc = FlowNode(kind: .brightnessContrast, x: 260, y: 120)
+    var graph = WorkflowFlowchartGraph(name: "Test Flow", nodes: [src, bc], edges: [])
+
+    let forward = FlowchartSuggester.topThree(
+      for: FlowPortSelection(nodeID: src.id, isOutput: true), in: graph)
+    #expect(forward.count == 3)
+    #expect(forward[0].confidencePct >= forward[1].confidencePct)
+
+    let backward = FlowchartSuggester.topThree(
+      for: FlowPortSelection(nodeID: bc.id, isOutput: false), in: graph)
+    #expect(backward.count == 3)
+    #expect(backward.contains { $0.kind == .variable })
+
+    let added = graph.applySuggestion(forward[0], to: FlowPortSelection(nodeID: src.id, isOutput: true))
+    #expect(added != nil)
+    #expect(graph.edges.count == 1)
+  }
+
+  @Test("Workflow Flowchart walkthrough binds live Variable, transforms pixels, and exports JSX")
+  func workflowFlowchartWalkthroughExecutionAndExport() throws {
+    let graph = WorkflowFlowchartGraph.walkthroughCompleteGraph()
+    let variableNode = graph.nodes.first { $0.kind == .variable }
+    let bcNode = graph.nodes.first { $0.kind == .brightnessContrast }
+    #expect(variableNode?.variableName == "contrast_boost")
+    #expect(variableNode?.variableValue == 42.0)
+
+    let resolved = graph.resolvedParameters(for: bcNode!.id)
+    #expect(resolved["contrast"] == 42.0)
+
+    // Create a colorful mid-tone gradient surface to verify real, tangible pixel change
+    var src = try Surface(width: 24, height: 24, depth: .u8, fill: Pixel(0.35, 0.55, 0.72, 1.0))
+    for y in 0..<24 {
+      for x in 0..<24 {
+        src.setPixel(
+          x: x, y: y,
+          Pixel(Float(x) / 24.0, Float(y) / 24.0, 0.5, 1.0)
+        )
+      }
+    }
+
+    let (result, report) = try FlowchartExecutor.execute(graph: graph, on: src)
+    #expect(report.executedNodeIDs.count >= 4)
+    #expect(report.resolvedVariables["contrast_boost"] == 42.0)
+    #expect(report.changedPixels > 100)
+    #expect(report.meanAbsDelta > 0.02)
+    #expect(result.width == src.width && result.height == src.height)
+
+    let jsx = graph.toMacroRecorder().exportExtendScript(appName: "Photato")
+    #expect(jsx.contains("Photato"))
+    #expect(jsx.contains("adjustBrightnessContrast"))
+  }
 }

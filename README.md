@@ -19,7 +19,7 @@
 
 # Photato
 
-> ## Photato `v1.0.1` (Build `1108`) · Unified with Russet `v1.0.1` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity · 8.80x Faster on 12.2 MP Benchmark
+> ## Photato `v1.0.2` (Build `1109`) · Unified with Russet `v1.0.2` · Visual Workflow Flowchart Builder + Top-3 Smart Suggestions · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity · 8.80x Faster on 12.2 MP Benchmark
 >
 > **3-Way 12.2 MP (`4032 x 3024`, 155 Passes / ~5,115 Ops) Live ExtendScript Benchmark (Apple M3 Ultra):**
 > - **Adobe Photoshop 2026 (`27.2.0`):** `218.713 s` (`1.00x` reference `output_photoshop.png`)

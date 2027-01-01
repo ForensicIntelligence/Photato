@@ -223,19 +223,20 @@ enum PhotatoTourRoute: String, CaseIterable {
         topic: "drag-drop-formats"
       ),
       .init(
-        eyebrow: "BEYOND PHOTOSHOP · MACROS, SMART LAYERS & .PHOTATO-KIT",
+        eyebrow: "BEYOND PHOTOSHOP · FLOWCHART BUILDER, SMART LAYERS & .PHOTATO-KIT",
         icon: "sparkles.rectangle.stack",
-        title: "Automate, sync with Russet & stay protected",
+        title: "Visual Workflow Flowcharts, Sync & Protection",
         instructions: [
-          "Export live sessions with one click via File › Export › Export Workflow Script (.jsx / Python / curl)…, edit Non-Destructive RAW & Local AI Smart Layers without mutating source pixels, and sync workspaces, brushes, shortcuts, actions, and LUTs with Russet via portable .photato-kit packages.",
-          "Signed with Apple Developer ID hardened runtime, paired with a toggle-able (SemVer, Build) GitHub updater, automatic What's New release notes, one-click Help › Copy Diagnostics Bundle (zero pixel data), and a non-blocking Restore Unsaved Documents crash-recovery banner."
+          "Open Window › Workflow Flowchart… to visually build repeatable actions out of connected nodes and live Variables, complete with toggle-able Top-3 Smart Path Suggestions when you select any Output or Input port. The first time you try it, Photato offers a quick Animated Walkthrough that builds and runs a real workflow with a live variable right on your image.",
+          "Export live workflows in one click to .jsx, Python, or curl, edit Non-Destructive RAW & Local AI Smart Layers, sync workspaces and brushes with Russet via portable .photato-kit packages, and stay protected with Apple Developer ID signing, automatic What's New notes, zero-pixel Diagnostics, and Crash Recovery."
         ],
         shortcuts: [
+          .init(key: "Window›Flow", label: "Flowchart"),
           .init(key: "File›Export", label: ".jsx / Py / curl"),
           .init(key: ".photato-kit", label: "Cross-App Sync"),
           .init(key: "Help", label: "What's New / Diag"),
         ],
-        topic: "workflow-macro-export"
+        topic: "workflow-flowchart"
       ),
     ]
     case .beginner: [

@@ -15,8 +15,8 @@ enum PhotatoWhatsNew {
   static let suppressKey = "Photato.WhatsNew.DontShowAgain"
 
   static func currentBuildKey(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.1"
-    let build = (info["CFBundleVersion"] as? String) ?? "1108"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.2"
+    let build = (info["CFBundleVersion"] as? String) ?? "1109"
     return "\(short)-\(build)"
   }
 
@@ -46,30 +46,27 @@ enum PhotatoWhatsNew {
       WhatsNewSection(
         id: "current",
         badge: "LATEST BUILD",
-        versionTitle: "Photato v1.0.1 (Build 1108)",
-        subtitle: "UI/UX Polish, Signing, Smart Layers & Cross-App Sync",
+        versionTitle: "Photato v1.0.2 (Build 1109)",
+        subtitle: "Interactive Workflow Flowchart Builder, Top-3 Smart Path Suggestions & Live Walkthrough",
         isCurrent: true,
         bullets: [
-          "What's New Dialog: Automatically appears after a fresh install or update with Latest + Previous Build sections and an optional 'Don't show this again' toggle.",
-          "Updater & Developer ID Signing: GitHub Releases updater now compares both SemVer and Build number (e.g. Build 1100 -> 1108), with Apple Developer ID hardened-runtime signing.",
-          "Cross-Document Drag Feedback: Translucent layer preview ghost and destination canvas highlight when dragging layers between floating documents.",
-          "Stylus Pressure, Tilt & Barrel Rotation: Native tablet pressure/tilt/rotation curves wired into Brush, Eraser, Healing, Clone, Smudge, and Dodge/Burn.",
-          "Diagnostics & Crash Recovery: One-click Help > Copy Diagnostics Bundle plus automatic 'Restore Unsaved Documents' recovery banner after unexpected exits.",
-          "Workflow Macro Exporter, Non-Destructive RAW/AI Smart Layers, and Portable .photato-kit preset/workspace packages shared seamlessly with Russet."
+          "Visual Workflow Flowchart Builder (Window > Workflow Flowchart…): Manually compose repeatable image actions with draggable nodes, smooth Bezier wires, and live editable Variable nodes bound directly into downstream filter/adjustment parameters.",
+          "Toggle-able Top-3 Smart Path Suggestions: Selecting any Output or Input flow port immediately suggests the 3 most likely next or upstream nodes with confidence scores and reasons; one click spawns and wires the path, or toggle it off anytime.",
+          "First-Time Animated Walkthrough: First launch of Workflow Flowchart offers an animated start-to-end walkthrough featuring a live Variable (contrast_boost = +42) that wires the full pipeline and runs it live on your canvas for a real, undoable pixel edit.",
+          "One-Click Script Export & Hardened Auto-Updater: Export any flowchart directly to .jsx / Python / curl, and stay effortlessly current via verified GitHub Releases auto-update with strict Developer ID signature verification."
         ]
       ),
       WhatsNewSection(
         id: "previous",
         badge: "PREVIOUS BUILD",
-        versionTitle: "Photato v1.0.0 (Build 1107)",
-        subtitle: "GA Release & Beta Feedback Polish Sweep",
+        versionTitle: "Photato v1.0.1 (Build 1108)",
+        subtitle: "UI/UX Polish, Developer ID Signing, Smart Layers & Cross-App Sync",
         isCurrent: false,
         bullets: [
-          "Floating Window Focus: Clicking anywhere on a background floating image brings its window immediately to the front without hunting for the title bar.",
-          "Real Background Layer & Smooth Lower-Layer Moves: Flat opaque RGB images open with a locked Background layer; 3-plane DirectLayerMovePreview eliminates lower-layer flicker and springback.",
-          "60 fps Live Arrow-Key Nudging, Multi-Layer Shift-Select Preservation, and 1-Click Align To: Canvas toggle right in the Move options bar.",
-          "Photoshop Double-Line Layer Reorder Indicator: Hover above/below rows or over groups to drop cleanly with a thin double horizontal insertion line.",
-          "GPU-Resident Metal Batching & 100% Photoshop 27.2.0 Parity across filters, blend modes, RAW develop, ExtendScript .jsx, UXP, and .8bf plugins."
+          "What's New Dialog: Automatically appears after a fresh install or update with Latest + Previous Build sections and an optional 'Don't show this again' toggle.",
+          "Updater & Developer ID Signing: GitHub Releases updater compares both SemVer and Build number with Apple Developer ID hardened-runtime signing.",
+          "Cross-Document Drag Ghost, 32 MP GPU Move Cache & Stylus Dynamics: Translucent live thumbnail drag ghost + blue drop border, 3-plane GPU Move previews, and native pressure/tilt/barrel rotation.",
+          "Diagnostics, Crash Recovery & Strategic Suite: Help > Copy Diagnostics Bundle (zero pixel data), Restore Unsaved Documents banner, Live Macro .jsx/Python/curl export, RAW/AI Smart Layers, and .photato-kit sync with Russet."
         ]
       ),
     ]

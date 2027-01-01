@@ -560,6 +560,10 @@ import PhotoCraftCore
     guide.target = self
     guide.identifier = NSUserInterfaceItemIdentifier("Window > Workflow Guide")
     documentWindowMenu?.addItem(guide)
+    let flowchart = NSMenuItem(title: "Workflow Flowchart…", action: #selector(showWorkflowFlowchart), keyEquivalent: "")
+    flowchart.target = self
+    flowchart.identifier = NSUserInterfaceItemIdentifier("Window > Workflow Flowchart…")
+    documentWindowMenu?.addItem(flowchart)
     let guideSettings = NSMenuItem(title: "Workflow Guide…", action: #selector(showWorkflowGuidePreferences),
       keyEquivalent: "")
     guideSettings.target = self

@@ -53,6 +53,8 @@ import SwiftUI
   let welcomeTourDefaults: UserDefaults?
   var welcomeTourWindow: NSWindowController?
   var whatsNewWindow: NSWindow?
+  var workflowFlowchartWindow: NSWindow?
+  var workflowFlowchartController: WorkflowFlowchartController?
   var helpWindow: NSWindowController?
   var generalPlacementPreferencesWindow: NSWindowController?
   var cameraRawPreferencesWindow: NSWindowController?
@@ -388,7 +390,7 @@ import SwiftUI
     if item.action == #selector(showTimeline) { item.state = store?.timelineVisible == true ? .on : .off; return store != nil }
     if item.action == #selector(showLayerComps) { return true }
     if item.action == #selector(exportLayerCompFiles) || item.action == #selector(exportLayerCompPDF) { return store?.canEditLayerComps == true && !(store?.document.layerComps?.comps.isEmpty ?? true) }
-    if item.action == #selector(showActions) || item.action == #selector(showBrushSettings) || item.action == #selector(showBrushes) { return true }
+    if item.action == #selector(showActions) || item.action == #selector(showBrushSettings) || item.action == #selector(showBrushes) || item.action == #selector(showWorkflowFlowchart) { return true }
     if item.action == #selector(warpType){return store?.canEditType==true && store?.editableType != nil}
     if item.action == #selector(showGlyphs){return true}
     if item.action == #selector(horizontalType) || item.action == #selector(verticalType){item.state = store?.editableType?.typography?.writingOrientation == (item.action == #selector(verticalType) ? .vertical:.horizontal) ? .on:.off;return store?.canEditType==true && store?.editableType != nil}
