@@ -227,8 +227,8 @@ enum PhotatoTourRoute: String, CaseIterable {
         icon: "sparkles.rectangle.stack",
         title: "Visual Workflow Flowcharts, Sync & Protection",
         instructions: [
-          "Open Window › Workflow Flowchart… to visually build repeatable actions out of connected nodes and live Variables, complete with toggle-able Top-3 Smart Path Suggestions when you select any Output or Input port. The first time you try it, Photato offers a quick Animated Walkthrough that builds and runs a real workflow with a live variable right on your image.",
-          "Export live workflows in one click to .jsx, Python, or curl, edit Non-Destructive RAW & Local AI Smart Layers, sync workspaces and brushes with Russet via portable .photato-kit packages, and stay protected with Apple Developer ID signing, automatic What's New notes, zero-pixel Diagnostics, and Crash Recovery."
+          "Open Window › Workflow Flowchart… to visually build repeatable actions with connected nodes, live Variables, toggle-able Top-3 Smart Path Suggestions, and the optional AI Workflow Builder that constructs workflows in real time as you type or dictate via the on-demand Voice Microphone (microphone permissions are requested only when you click Voice) using your app AI Settings.",
+          "Accept the quick First-Time Animated Walkthrough to watch a variable-driven workflow run live on your canvas, export one-click .jsx / Python / curl macros, edit Non-Destructive RAW & Local AI Smart Layers, and sync presets with Russet via portable .photato-kit packages."
         ],
         shortcuts: [
           .init(key: "Window›Flow", label: "Flowchart"),

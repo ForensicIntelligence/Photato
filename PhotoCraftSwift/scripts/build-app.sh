@@ -43,10 +43,10 @@ if [[ -z "$SIGN_ID" ]]; then
 fi
 if [[ -n "$SIGN_ID" ]]; then
   echo "Signing Photato.app with Developer ID: $SIGN_ID"
-  codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$app"
+  codesign --force --deep --options runtime --entitlements scripts/Photato-Direct.entitlements --timestamp --sign "$SIGN_ID" "$app"
 else
   echo "Signing Photato.app ad-hoc (no Developer ID identity configured)"
-  codesign --force --deep --sign - "$app"
+  codesign --force --deep --entitlements scripts/Photato-Direct.entitlements --sign - "$app"
 fi
 codesign --verify --deep --strict "$app"
 ditto -c -k --noextattr --norsrc --keepParent "$app" "$PWD/build/Photato.zip"

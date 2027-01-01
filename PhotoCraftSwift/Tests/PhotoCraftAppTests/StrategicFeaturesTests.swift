@@ -167,4 +167,49 @@ struct StrategicFeaturesTests {
     #expect(jsx.contains("Photato"))
     #expect(jsx.contains("adjustBrightnessContrast"))
   }
+
+  @Test("AI Workflow Builder builds live DAGs from text, binds variables, parses cloud JSON, and honors toggle-off + lazy mic")
+  @MainActor func aiWorkflowBuilderLivePlanningAndLazyMic() {
+    let suiteName = "photato.test.aibuilder.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+
+    #expect(PhotatoFlowchartPrefs.aiBuilderEnabled(defaults: defaults) == true)
+    PhotatoFlowchartPrefs.setAIBuilderEnabled(false, defaults: defaults)
+    #expect(PhotatoFlowchartPrefs.aiBuilderEnabled(defaults: defaults) == false)
+
+    // Lazy mic invariant: initializing dictator never starts listening or prompts mic permissions
+    let dictator = WorkflowVoiceDictator()
+    #expect(dictator.isListening == false)
+    #expect(dictator.statusMessage == nil)
+
+    // Real-time text description builds nodes + golden variable wire + export script
+    let plan = AIWorkflowPlanner.planLocal(
+      from: "remove background, soft glow blur 2.5, variable contrast 48, vivid saturation, sharpen and export jsx"
+    )
+    #expect(plan.graph.nodes.contains { $0.kind == .removeBackground })
+    #expect(plan.graph.nodes.contains { $0.kind == .gaussianBlur })
+    #expect(plan.graph.nodes.contains { $0.kind == .variable })
+    #expect(plan.graph.nodes.contains { $0.kind == .brightnessContrast })
+    #expect(plan.graph.nodes.contains { $0.kind == .unsharpMask })
+    #expect(plan.graph.nodes.contains { $0.kind == .exportScript })
+    #expect(plan.graph.topologicalOrder() != nil)
+
+    // Voice commands
+    #expect(AIWorkflowPlanner.voiceCommand(from: "soft glow blur run workflow") == .runFlow)
+    #expect(AIWorkflowPlanner.cleanVoicePrompt("soft glow blur run workflow") == "soft glow blur")
+    #expect(AIWorkflowPlanner.voiceCommand(from: "clear workflow") == .clearFlow)
+    #expect(AIWorkflowPlanner.voiceCommand(from: "stop listening") == .stopListening)
+
+    // Cloud LLM structured JSON parser
+    let json = """
+    ```json
+    {"name":"Portrait Glow","variables":[{"name":"glow_boost","value":36,"bindNodeIndex":1,"bindParam":"contrast"}],"steps":[{"kind":"gaussianBlur","title":"Soft Blur","params":{"radius":2.0}},{"kind":"brightnessContrast","title":"Punch","params":{"brightness":12,"contrast":36}}]}
+    ```
+    """
+    let cloud = AIWorkflowPlanner.parseCloudJSON(json, fallbackPrompt: "portrait glow")
+    #expect(cloud != nil)
+    #expect(cloud?.usedCloudAI == true)
+    #expect(cloud?.graph.nodes.contains { $0.kind == .variable && $0.variableName == "glow_boost" } == true)
+  }
 }

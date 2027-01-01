@@ -190,6 +190,18 @@ import SwiftUI
     let key = try readKey(for: provider)
     return Connection(key: key, model: modelID, acceptsReference: acceptsReference, provider: provider, baseURL: base)
   }
+
+  /// Returns active AI provider credentials for text/workflow planning without requiring an image-edit model.
+  func textWorkflowConnection() -> (baseURL: URL, key: String, model: String, providerName: String)? {
+    guard hasKey,
+          let base = try? OpenRouterClient.validatedBaseURL(provider: provider, customURL: customBaseURL),
+          let key = try? readKey(for: provider) else {
+      return nil
+    }
+    let fallbackModel = provider == .openRouter ? "openai/gpt-4o-mini" : (modelID.isEmpty ? "default" : modelID)
+    let chosenModel = modelID.isEmpty ? fallbackModel : modelID
+    return (base, key, chosenModel, provider.displayName)
+  }
 }
 
 struct OpenRouterPreferencesView: View {

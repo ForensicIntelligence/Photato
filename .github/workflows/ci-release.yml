@@ -64,7 +64,7 @@ jobs:
           set -euo pipefail
           cd release-assets
           if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "Photato $TAG (Build 1109 - Swift + Metal)" --latest --generate-notes
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Photato $TAG (Build 1110 - Swift + Metal)" --latest --generate-notes
           fi
           gh release upload "$TAG" --repo "${{ github.repository }}" --clobber *.dmg *.zip SHA256SUMS.txt
           gh release edit "$TAG" --repo "${{ github.repository }}" --latest

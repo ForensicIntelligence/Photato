@@ -15,8 +15,8 @@ enum PhotatoWhatsNew {
   static let suppressKey = "Photato.WhatsNew.DontShowAgain"
 
   static func currentBuildKey(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.0.2"
-    let build = (info["CFBundleVersion"] as? String) ?? "1109"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.1.0"
+    let build = (info["CFBundleVersion"] as? String) ?? "1110"
     return "\(short)-\(build)"
   }
 
@@ -46,27 +46,27 @@ enum PhotatoWhatsNew {
       WhatsNewSection(
         id: "current",
         badge: "LATEST BUILD",
-        versionTitle: "Photato v1.0.2 (Build 1109)",
-        subtitle: "Interactive Workflow Flowchart Builder, Top-3 Smart Path Suggestions & Live Walkthrough",
+        versionTitle: "Photato v1.1.0 (Build 1110)",
+        subtitle: "AI Workflow Builder (Real-Time Text + On-Demand Voice Mic), Visual Flowchart & Strategic Suite",
         isCurrent: true,
         bullets: [
-          "Visual Workflow Flowchart Builder (Window > Workflow Flowchart…): Manually compose repeatable image actions with draggable nodes, smooth Bezier wires, and live editable Variable nodes bound directly into downstream filter/adjustment parameters.",
-          "Toggle-able Top-3 Smart Path Suggestions: Selecting any Output or Input flow port immediately suggests the 3 most likely next or upstream nodes with confidence scores and reasons; one click spawns and wires the path, or toggle it off anytime.",
-          "First-Time Animated Walkthrough: First launch of Workflow Flowchart offers an animated start-to-end walkthrough featuring a live Variable (contrast_boost = +42) that wires the full pipeline and runs it live on your canvas for a real, undoable pixel edit.",
-          "One-Click Script Export & Hardened Auto-Updater: Export any flowchart directly to .jsx / Python / curl, and stay effortlessly current via verified GitHub Releases auto-update with strict Developer ID signature verification."
+          "Optional AI Workflow Builder (Real-Time Typing + App AI Settings): Type a workflow in plain English inside Window > Workflow Flowchart… to construct connected nodes and live Variables in real time, optionally refine with your configured AI provider (OpenRouter / OpenUncensored / Custom), or toggle AI Builder off completely.",
+          "Hands-Free Voice Microphone (Strict Lazy Permissions): Click the Voice button to dictate workflows and trigger live voice commands ('run workflow', 'clear workflow', 'export script', 'stop listening'). Microphone and Speech permissions are never requested until you click Voice.",
+          "Visual Workflow Flowchart Builder + Top-3 Smart Path Suggestions: Manually build node graphs with draggable cards, Bezier wires, live Variable bindings, toggle-able Top-3 Smart Suggestions, and a First-Time Animated Walkthrough that runs a real variable-driven edit on your canvas.",
+          "100% Per-Commit Parity with Russet v1.1.0: Shared .photato-kit cross-app sync, Live Macro .jsx/Python/curl export, Non-Destructive RAW/AI Smart Layers, 32 MP GPU Move Cache, Stylus Tilt/Rotation, Developer ID Signing & Verified Auto-Updater."
         ]
       ),
       WhatsNewSection(
         id: "previous",
         badge: "PREVIOUS BUILD",
-        versionTitle: "Photato v1.0.1 (Build 1108)",
-        subtitle: "UI/UX Polish, Developer ID Signing, Smart Layers & Cross-App Sync",
+        versionTitle: "Photato v1.0.2 (Build 1109)",
+        subtitle: "Interactive Workflow Flowchart Builder, Top-3 Smart Path Suggestions & Live Walkthrough",
         isCurrent: false,
         bullets: [
-          "What's New Dialog: Automatically appears after a fresh install or update with Latest + Previous Build sections and an optional 'Don't show this again' toggle.",
-          "Updater & Developer ID Signing: GitHub Releases updater compares both SemVer and Build number with Apple Developer ID hardened-runtime signing.",
-          "Cross-Document Drag Ghost, 32 MP GPU Move Cache & Stylus Dynamics: Translucent live thumbnail drag ghost + blue drop border, 3-plane GPU Move previews, and native pressure/tilt/barrel rotation.",
-          "Diagnostics, Crash Recovery & Strategic Suite: Help > Copy Diagnostics Bundle (zero pixel data), Restore Unsaved Documents banner, Live Macro .jsx/Python/curl export, RAW/AI Smart Layers, and .photato-kit sync with Russet."
+          "Visual Workflow Flowchart Builder (Window > Workflow Flowchart…): Draggable nodes, smooth Bezier wires, live editable Variable nodes, and single-undo canvas execution.",
+          "Toggle-able Top-3 Smart Path Suggestions: Selecting any Output or Input port surfaces the 3 most likely next/upstream paths with confidence scores.",
+          "First-Time Animated Walkthrough: Prompts on first open to animate a full workflow with Variable contrast_boost = +42 and run it live on your canvas.",
+          "Hardened GitHub Releases Auto-Updater: Verified live (SemVer, Build) upgrade path with strict Apple Developer ID signature checks."
         ]
       ),
     ]

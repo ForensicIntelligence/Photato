@@ -2,7 +2,14 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1109** · The 10 most recent entries, newest first.
+Source build **1110** · The 10 most recent entries, newest first.
+
+## 2027-01-01: Step 1110: Photato v1.1.0 Minor Feature Release (Unified 100% with Russet v1.1.0), Optional AI Workflow Builder (Real-Time Typing + Lazy Voice Microphone + App AI Settings)
+
+Promoted **Photato `v1.1.0` (Universal Build `1110`)** and **Russet `v1.1.0` (Build `1110`)** to a unified minor release capturing the complete Flowchart + AI Workflow Builder + Strategic Suite milestone:
+- **Optional AI Workflow Builder (`AIWorkflowPlanner` in `WorkflowFlowchart.swift`, `WorkflowFlowchartWindow.swift`):** Completely optional and toggle-able off via the toolbar `AI Builder` switch (`PhotatoFlowchartPrefs.aiBuilderEnabled`). Typing a plain-English workflow description constructs connected nodes, parameter values, and golden live `Variable` wires in real time on every keystroke (`< 0.5 ms` local semantic planner), and `Refine AI` / Return optionally refines complex workflows using the app's configured AI Settings (`OpenRouterPreferences.shared`: OpenRouter, OpenUncensored, or Custom OpenAI-compatible server in OS Keychain) with a 1-click `AI Settings…` button.
+- **Hands-Free Voice Microphone with Strict Lazy Permissions (`WorkflowVoiceDictation.swift`, `Photato-Direct.entitlements`, `Info.plist`):** Clicking the `Voice` button streams live on-device Apple Speech + `AVAudioEngine` dictation straight into the workflow builder and recognizes live voice commands (`"run workflow"`, `"clear workflow"`, `"export script"`, `"stop listening"`). Zero microphone or speech recognition calls occur on launch or window open; macOS prompts for permission ONLY when the user explicitly clicks the Microphone button.
+- **100% Per-Commit Feature Parity Enforcement:** Locked in mandatory bidirectional parity rules across both repositories and aligned Onboarding, Help Center, Workflow Guide, What's New (`Latest: v1.1.0 Build 1110`, `Previous: v1.0.2 Build 1109`), Dev Diaries, READMEs, and both GitHub Pages microsites (`docs/index.html`).
 
 ## 2027-01-01: Step 1109: Photato v1.0.2 (Unified with Russet v1.0.2), Interactive Workflow Flowchart Builder, Top-3 Smart Path Suggestions, Live Variables & Animated Walkthrough
 

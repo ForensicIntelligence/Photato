@@ -5,6 +5,7 @@ import SwiftUI
 
 enum PhotatoFlowchartPrefs {
   static let suggestionsEnabledKey = "Photato.Flowchart.SmartSuggestionsEnabled"
+  static let aiBuilderEnabledKey = "Photato.Flowchart.AIBuilderEnabled"
   static let walkthroughSeenKey = "Photato.Flowchart.WalkthroughSeen"
 
   static func suggestionsEnabled(defaults: UserDefaults = .standard) -> Bool {
@@ -14,6 +15,15 @@ enum PhotatoFlowchartPrefs {
 
   static func setSuggestionsEnabled(_ enabled: Bool, defaults: UserDefaults = .standard) {
     defaults.set(enabled, forKey: suggestionsEnabledKey)
+  }
+
+  static func aiBuilderEnabled(defaults: UserDefaults = .standard) -> Bool {
+    if defaults.object(forKey: aiBuilderEnabledKey) == nil { return true }
+    return defaults.bool(forKey: aiBuilderEnabledKey)
+  }
+
+  static func setAIBuilderEnabled(_ enabled: Bool, defaults: UserDefaults = .standard) {
+    defaults.set(enabled, forKey: aiBuilderEnabledKey)
   }
 
   static func shouldOfferWalkthrough(defaults: UserDefaults = .standard) -> Bool {
@@ -32,23 +42,86 @@ enum PhotatoFlowchartPrefs {
   var suggestionsEnabled: Bool {
     didSet { PhotatoFlowchartPrefs.setSuggestionsEnabled(suggestionsEnabled) }
   }
+  var aiBuilderEnabled: Bool {
+    didSet {
+      PhotatoFlowchartPrefs.setAIBuilderEnabled(aiBuilderEnabled)
+      if !aiBuilderEnabled {
+        voiceDictator.stopListening()
+      }
+    }
+  }
+  var aiPromptText: String = ""
+  var isRefiningWithCloudAI = false
+  let voiceDictator = WorkflowVoiceDictator()
   var showFirstTimePrompt: Bool
   var walkthroughCaption: String?
   var isPlayingWalkthrough = false
   var isRunning = false
   var activeRunningNodeID: UUID?
   var completedNodeIDs: Set<UUID> = []
-  var statusText: String = "Select any Output or Input port to see the 3 most likely next paths, or click Run Flow."
+  var statusText: String = "Type or speak a workflow, or click any Output/Input port for Top-3 Smart Suggestions."
 
   private var walkthroughTask: Task<Void, Never>?
 
   init() {
     self.suggestionsEnabled = PhotatoFlowchartPrefs.suggestionsEnabled()
+    self.aiBuilderEnabled = PhotatoFlowchartPrefs.aiBuilderEnabled()
     self.showFirstTimePrompt = PhotatoFlowchartPrefs.shouldOfferWalkthrough()
     let src = FlowNode(kind: .activeImage, x: 44, y: 140)
     self.graph = WorkflowFlowchartGraph(name: "My Action Flowchart", nodes: [src], edges: [])
     self.selectedPort = FlowPortSelection(nodeID: src.id, isOutput: true)
     self.selectedNodeID = src.id
+  }
+
+  /// Rebuilds the live flowchart graph in real time as the user types or speaks a description.
+  func applyAIPromptLive(_ text: String) {
+    aiPromptText = text
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+    let plan = AIWorkflowPlanner.planLocal(from: trimmed)
+    graph = plan.graph
+    completedNodeIDs = []
+    if let lastNonOutput = graph.nodes.last(where: { $0.kind.hasOutputPort }) {
+      selectedNodeID = lastNonOutput.id
+      selectedPort = FlowPortSelection(nodeID: lastNonOutput.id, isOutput: true)
+    }
+    statusText = plan.explanation
+  }
+
+  /// Optionally refines the typed/spoken workflow using the configured app AI Settings (`OpenRouterPreferences`).
+  func refineWithCloudAI() async {
+    let prompt = aiPromptText.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !prompt.isEmpty, !isRefiningWithCloudAI else { return }
+    guard let conn = OpenRouterPreferences.shared.textWorkflowConnection() else {
+      applyAIPromptLive(prompt)
+      statusText = "Built with Local AI Planner (configure AI Settings… for cloud LLM refinement)."
+      return
+    }
+    isRefiningWithCloudAI = true
+    statusText = "Refining workflow via \(conn.providerName) (\(conn.model))…"
+    if let cloudPlan = await WorkflowCloudAIBuilder.refineWithConfiguredAI(prompt: prompt, connection: conn) {
+      graph = cloudPlan.graph
+      completedNodeIDs = []
+      if let lastNonOutput = graph.nodes.last(where: { $0.kind.hasOutputPort }) {
+        selectedNodeID = lastNonOutput.id
+        selectedPort = FlowPortSelection(nodeID: lastNonOutput.id, isOutput: true)
+      }
+      statusText = "\(conn.providerName): \(cloudPlan.explanation)"
+    } else {
+      applyAIPromptLive(prompt)
+      statusText = "Built with Local AI Planner (\(conn.providerName) returned non-JSON or timed out)."
+    }
+    isRefiningWithCloudAI = false
+  }
+
+  func resetToStarterGraph() {
+    aiPromptText = ""
+    let src = FlowNode(kind: .activeImage, x: 44, y: 140)
+    graph = WorkflowFlowchartGraph(name: "My Action Flowchart", nodes: [src], edges: [])
+    selectedPort = FlowPortSelection(nodeID: src.id, isOutput: true)
+    selectedNodeID = src.id
+    completedNodeIDs = []
+    statusText = "Cleared workflow."
   }
 
   var currentSuggestions: [FlowPathSuggestion] {
@@ -235,6 +308,7 @@ struct WorkflowFlowchartStudioView: View {
   @Bindable var controller: WorkflowFlowchartController
   let resolveStore: () -> EditorStore?
   let ensureDemoDocument: () -> Void
+  let openAISettings: () -> Void
   let onClose: () -> Void
 
   private let nodeWidth: CGFloat = 178
@@ -244,6 +318,11 @@ struct WorkflowFlowchartStudioView: View {
     VStack(spacing: 0) {
       toolbar
       Divider().overlay(Color.white.opacity(0.10))
+
+      if controller.aiBuilderEnabled {
+        aiWorkflowBuilderBar
+        Divider().overlay(Color.white.opacity(0.10))
+      }
 
       if controller.showFirstTimePrompt {
         firstTimeWalkthroughBanner
@@ -318,6 +397,11 @@ struct WorkflowFlowchartStudioView: View {
         .controlSize(.mini)
         .font(.system(size: 11.5, weight: .medium))
 
+      Toggle("AI Builder", isOn: $controller.aiBuilderEnabled)
+        .toggleStyle(.switch)
+        .controlSize(.mini)
+        .font(.system(size: 11.5, weight: .medium))
+
       Spacer()
 
       Button {
@@ -357,6 +441,96 @@ struct WorkflowFlowchartStudioView: View {
     .padding(.horizontal, 14)
     .padding(.vertical, 10)
     .background(Color(red: 0.11, green: 0.13, blue: 0.18))
+  }
+
+  private var aiWorkflowBuilderBar: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 10) {
+        Image(systemName: "wand.and.stars")
+          .foregroundStyle(Color(red: 0.56, green: 0.78, blue: 1.0))
+          .font(.system(size: 13.5, weight: .semibold))
+        Text("AI Workflow Builder")
+          .font(.system(size: 12, weight: .bold))
+          .foregroundStyle(.white)
+
+        TextField(
+          "Type a workflow in plain English (builds live): e.g. 'soft glow blur 2, variable contrast 45, vivid colors, sharpen'",
+          text: Binding(
+            get: { controller.aiPromptText },
+            set: { controller.applyAIPromptLive($0) }
+          )
+        )
+        .textFieldStyle(.roundedBorder)
+        .font(.system(size: 12))
+        .onSubmit {
+          Task { await controller.refineWithCloudAI() }
+        }
+
+        // Voice Microphone Button (STRICT lazy permissions: requests mic/speech ONLY when clicked!)
+        Button {
+          controller.voiceDictator.toggleListening(
+            onTranscript: { spoken in
+              controller.applyAIPromptLive(spoken)
+            },
+            onCommand: { cmd in
+              switch cmd {
+              case .runFlow:
+                if resolveStore() == nil { ensureDemoDocument() }
+                Task { await controller.runGraphLive(on: resolveStore) }
+              case .clearFlow:
+                controller.resetToStarterGraph()
+              case .exportScript:
+                let jsx = controller.graph.toMacroRecorder().exportExtendScript(appName: "Photato")
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(jsx, forType: .string)
+                controller.statusText = "Voice exported ExtendScript (.jsx) to clipboard."
+              case .stopListening:
+                break
+              }
+            }
+          )
+        } label: {
+          Label(
+            controller.voiceDictator.isListening ? "Listening…" : "Voice",
+            systemImage: controller.voiceDictator.isListening ? "mic.fill" : "mic"
+          )
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(controller.voiceDictator.isListening ? .red : Color(red: 0.22, green: 0.45, blue: 0.78))
+        .controlSize(.small)
+        .help("Click to dictate or control workflows by voice (microphone permission is requested only when clicked).")
+
+        Button {
+          Task { await controller.refineWithCloudAI() }
+        } label: {
+          Label(controller.isRefiningWithCloudAI ? "Refining…" : "Refine AI", systemImage: "sparkles")
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(controller.aiPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || controller.isRefiningWithCloudAI)
+        .help("Optionally refine this workflow using your configured AI provider from Application Settings.")
+
+        Button("AI Settings…") {
+          openAISettings()
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+      }
+
+      if let voiceStatus = controller.voiceDictator.statusMessage {
+        HStack(spacing: 6) {
+          Circle()
+            .fill(controller.voiceDictator.isListening ? Color.red : Color.orange)
+            .frame(width: 7, height: 7)
+          Text(voiceStatus)
+            .font(.system(size: 10.5))
+            .foregroundStyle(Color(white: 0.82))
+        }
+      }
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 9)
+    .background(Color(red: 0.11, green: 0.145, blue: 0.22))
   }
 
   private var firstTimeWalkthroughBanner: some View {
@@ -706,18 +880,19 @@ struct WorkflowFlowchartStudioView: View {
           flowWin.makeKeyAndOrderFront(nil)
         }
       },
+      openAISettings: { [weak self] in self?.showOpenRouterSettings() },
       onClose: { [weak self] in self?.workflowFlowchartWindow?.close() }
     )
     let host = NSHostingController(rootView: view)
     let win = PhotatoWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 1080, height: 640),
+      contentRect: NSRect(x: 0, y: 0, width: 1120, height: 680),
       styleMask: [.titled, .closable, .resizable, .miniaturizable],
       backing: .buffered,
       defer: false
     )
     win.title = "Workflow Flowchart Builder"
     win.contentViewController = host
-    win.setContentSize(NSSize(width: 1080, height: 640))
+    win.setContentSize(NSSize(width: 1120, height: 680))
     win.center()
     win.isReleasedWhenClosed = false
     workflowFlowchartWindow = win
