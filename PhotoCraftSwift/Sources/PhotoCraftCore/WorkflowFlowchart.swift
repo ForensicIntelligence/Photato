@@ -521,6 +521,167 @@ public struct FlowchartExecutionReport: Equatable, Sendable {
 
 /// Real pixel executor for `WorkflowFlowchartGraph` operating directly on `Surface` pixels.
 public enum FlowchartExecutor {
+  /// Executes a single node in `graph` on `current`, returning the updated `Surface` and
+  /// whether this step modified pixels (so UI runners can immediately flush a visible canvas frame
+  /// before advancing to the next step).
+  public static func executeNode(
+    _ node: FlowNode,
+    in graph: WorkflowFlowchartGraph,
+    on current: Surface,
+    resolvedVars: inout [String: Double]
+  ) throws -> (surface: Surface, didModifyPixels: Bool) {
+    let params = graph.resolvedParameters(for: node.id)
+    switch node.kind {
+    case .activeImage, .duplicateLayer, .commitOutput, .exportScript:
+      return (current, false)
+    case .variable:
+      if let name = node.variableName, let val = node.variableValue {
+        resolvedVars[name] = val
+      }
+      return (current, false)
+    case .gaussianBlur:
+      let r = max(0.5, min(25.0, params["radius"] ?? 2.5))
+      let out = try applyBoxBlur(current, radius: max(1, Int(r.rounded())))
+      return (out, true)
+    case .brightnessContrast:
+      let br = (params["brightness"] ?? 14.0) / 255.0
+      let ct = 1.0 + (params["contrast"] ?? 38.0) / 100.0 * 0.85
+      let out = try mapPixels(current) { p in
+        Pixel(
+          min(1, max(0, (p.r + Float(br) - 0.5) * Float(ct) + 0.5)),
+          min(1, max(0, (p.g + Float(br) - 0.5) * Float(ct) + 0.5)),
+          min(1, max(0, (p.b + Float(br) - 0.5) * Float(ct) + 0.5)),
+          p.a
+        )
+      }
+      return (out, true)
+    case .hueSaturation:
+      let satScale = Float(1.0 + (params["saturation"] ?? 32.0) / 100.0)
+      let lightShift = Float((params["lightness"] ?? 4.0) / 100.0)
+      let hueRad = Float((params["hue"] ?? 0.0) * .pi / 180.0)
+      let cosH = cos(hueRad)
+      let sinH = sin(hueRad)
+      let out = try mapPixels(current) { p in
+        let lum = 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b
+        var r = lum + (p.r - lum) * satScale + lightShift
+        var g = lum + (p.g - lum) * satScale + lightShift
+        var b = lum + (p.b - lum) * satScale + lightShift
+        if abs(hueRad) > 0.001 {
+          let nr = r * (0.213 + cosH * 0.787 - sinH * 0.213) + g * (0.715 - cosH * 0.715 - sinH * 0.715) + b * (0.072 - cosH * 0.072 + sinH * 0.928)
+          let ng = r * (0.213 - cosH * 0.213 + sinH * 0.143) + g * (0.715 + cosH * 0.285 + sinH * 0.140) + b * (0.072 - cosH * 0.072 - sinH * 0.283)
+          let nb = r * (0.213 - cosH * 0.213 - sinH * 0.787) + g * (0.715 - cosH * 0.715 + sinH * 0.715) + b * (0.072 + cosH * 0.928 + sinH * 0.072)
+          r = nr; g = ng; b = nb
+        }
+        return Pixel(min(1, max(0, r)), min(1, max(0, g)), min(1, max(0, b)), p.a)
+      }
+      return (out, true)
+    case .levels:
+      let lo = Float((params["black"] ?? 12.0) / 255.0)
+      let hi = Float(max(Double(lo * 255.0) + 1.0, params["white"] ?? 240.0) / 255.0)
+      let invGamma = Float(1.0 / max(0.1, params["gamma"] ?? 1.12))
+      let span = max(1e-4, hi - lo)
+      let out = try mapPixels(current) { p in
+        let r = pow(min(1, max(0, (p.r - lo) / span)), invGamma)
+        let g = pow(min(1, max(0, (p.g - lo) / span)), invGamma)
+        let b = pow(min(1, max(0, (p.b - lo) / span)), invGamma)
+        return Pixel(r, g, b, p.a)
+      }
+      return (out, true)
+    case .unsharpMask:
+      let amount = Float((params["amount"] ?? 85.0) / 100.0)
+      let r = max(1, Int((params["radius"] ?? 1.6).rounded()))
+      let blurred = try applyBoxBlur(current, radius: r)
+      var out = try Surface(width: current.width, height: current.height, depth: current.depth, fill: .clear)
+      for y in 0..<current.height {
+        for x in 0..<current.width {
+          let p = current.pixel(x: x, y: y)
+          let q = blurred.pixel(x: x, y: y)
+          out.setPixel(
+            x: x, y: y,
+            Pixel(
+              min(1, max(0, p.r + (p.r - q.r) * amount)),
+              min(1, max(0, p.g + (p.g - q.g) * amount)),
+              min(1, max(0, p.b + (p.b - q.b) * amount)),
+              p.a
+            )
+          )
+        }
+      }
+      return (out, true)
+    case .reduceNoise:
+      let strength = Float(min(1.0, max(0.0, (params["strength"] ?? 5.0) / 10.0)))
+      let smooth = try applyBoxBlur(current, radius: 1)
+      var out = try Surface(width: current.width, height: current.height, depth: current.depth, fill: .clear)
+      for y in 0..<current.height {
+        for x in 0..<current.width {
+          let p = current.pixel(x: x, y: y)
+          let q = smooth.pixel(x: x, y: y)
+          out.setPixel(
+            x: x, y: y,
+            Pixel(
+              p.r * (1 - strength) + q.r * strength,
+              p.g * (1 - strength) + q.g * strength,
+              p.b * (1 - strength) + q.b * strength,
+              p.a
+            )
+          )
+        }
+      }
+      return (out, true)
+    case .invert:
+      let out = try mapPixels(current) { p in Pixel(1 - p.r, 1 - p.g, 1 - p.b, p.a) }
+      return (out, true)
+    case .desaturate:
+      let out = try mapPixels(current) { p in
+        let l = 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b
+        return Pixel(l, l, l, p.a)
+      }
+      return (out, true)
+    case .removeBackground:
+      let corner = current.pixel(x: 0, y: 0)
+      let out = try mapPixels(current) { p in
+        let dist = abs(p.r - corner.r) + abs(p.g - corner.g) + abs(p.b - corner.b)
+        return Pixel(p.r, p.g, p.b, dist < 0.12 ? 0.0 : p.a)
+      }
+      return (out, true)
+    case .axon:
+      if let program = node.axonProgram {
+        let s = params["strength"] ?? 1.0
+        let out = try AxonVirtualMachine.execute(program: program, on: current, strengthOverride: s)
+        return (out, true)
+      }
+      return (current, false)
+    }
+  }
+
+  public static func summarizeReport(
+    source: Surface,
+    result: Surface,
+    executed: [UUID],
+    resolvedVars: [String: Double]
+  ) -> FlowchartExecutionReport {
+    var changed = 0
+    var sumDelta = 0.0
+    let total = max(1, source.width * source.height)
+    for y in 0..<source.height {
+      for x in 0..<source.width {
+        let a = source.pixel(x: x, y: y)
+        let b = result.pixel(x: x, y: y)
+        let d = (abs(Double(a.r - b.r)) + abs(Double(a.g - b.g)) + abs(Double(a.b - b.b)) + abs(Double(a.a - b.a))) / 4.0
+        if d > 0.002 { changed += 1 }
+        sumDelta += d
+      }
+    }
+    let meanDelta = sumDelta / Double(total)
+    return FlowchartExecutionReport(
+      executedNodeIDs: executed,
+      changedPixels: changed,
+      meanAbsDelta: meanDelta,
+      resolvedVariables: resolvedVars,
+      summary: "Executed \(executed.count) nodes (\(changed) pixels updated, mean delta \(String(format: "%.1f%%", meanDelta * 100.0)))."
+    )
+  }
+
   public static func execute(
     graph: WorkflowFlowchartGraph,
     on source: Surface
@@ -534,151 +695,12 @@ public enum FlowchartExecutor {
 
     for id in order {
       guard let node = graph.nodes.first(where: { $0.id == id }) else { continue }
-      let params = graph.resolvedParameters(for: id)
-      switch node.kind {
-      case .activeImage, .duplicateLayer, .commitOutput, .exportScript:
-        executed.append(id)
-      case .variable:
-        if let name = node.variableName, let val = node.variableValue {
-          resolvedVars[name] = val
-        }
-        executed.append(id)
-      case .gaussianBlur:
-        let r = max(0.5, min(25.0, params["radius"] ?? 2.5))
-        current = try applyBoxBlur(current, radius: max(1, Int(r.rounded())))
-        executed.append(id)
-      case .brightnessContrast:
-        let br = (params["brightness"] ?? 14.0) / 255.0
-        let ct = 1.0 + (params["contrast"] ?? 38.0) / 100.0 * 0.85
-        current = try mapPixels(current) { p in
-          Pixel(
-            min(1, max(0, (p.r + Float(br) - 0.5) * Float(ct) + 0.5)),
-            min(1, max(0, (p.g + Float(br) - 0.5) * Float(ct) + 0.5)),
-            min(1, max(0, (p.b + Float(br) - 0.5) * Float(ct) + 0.5)),
-            p.a
-          )
-        }
-        executed.append(id)
-      case .hueSaturation:
-        let satScale = Float(1.0 + (params["saturation"] ?? 32.0) / 100.0)
-        let lightShift = Float((params["lightness"] ?? 4.0) / 100.0)
-        let hueRad = Float((params["hue"] ?? 0.0) * .pi / 180.0)
-        let cosH = cos(hueRad)
-        let sinH = sin(hueRad)
-        current = try mapPixels(current) { p in
-          let lum = 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b
-          var r = lum + (p.r - lum) * satScale + lightShift
-          var g = lum + (p.g - lum) * satScale + lightShift
-          var b = lum + (p.b - lum) * satScale + lightShift
-          if abs(hueRad) > 0.001 {
-            let nr = r * (0.213 + cosH * 0.787 - sinH * 0.213) + g * (0.715 - cosH * 0.715 - sinH * 0.715) + b * (0.072 - cosH * 0.072 + sinH * 0.928)
-            let ng = r * (0.213 - cosH * 0.213 + sinH * 0.143) + g * (0.715 + cosH * 0.285 + sinH * 0.140) + b * (0.072 - cosH * 0.072 - sinH * 0.283)
-            let nb = r * (0.213 - cosH * 0.213 - sinH * 0.787) + g * (0.715 - cosH * 0.715 + sinH * 0.715) + b * (0.072 + cosH * 0.928 + sinH * 0.072)
-            r = nr; g = ng; b = nb
-          }
-          return Pixel(min(1, max(0, r)), min(1, max(0, g)), min(1, max(0, b)), p.a)
-        }
-        executed.append(id)
-      case .levels:
-        let lo = Float((params["black"] ?? 12.0) / 255.0)
-        let hi = Float(max(Double(lo * 255.0) + 1.0, params["white"] ?? 240.0) / 255.0)
-        let invGamma = Float(1.0 / max(0.1, params["gamma"] ?? 1.12))
-        let span = max(1e-4, hi - lo)
-        current = try mapPixels(current) { p in
-          let r = pow(min(1, max(0, (p.r - lo) / span)), invGamma)
-          let g = pow(min(1, max(0, (p.g - lo) / span)), invGamma)
-          let b = pow(min(1, max(0, (p.b - lo) / span)), invGamma)
-          return Pixel(r, g, b, p.a)
-        }
-        executed.append(id)
-      case .unsharpMask:
-        let amount = Float((params["amount"] ?? 85.0) / 100.0)
-        let r = max(1, Int((params["radius"] ?? 1.6).rounded()))
-        let blurred = try applyBoxBlur(current, radius: r)
-        var out = try Surface(width: current.width, height: current.height, depth: current.depth, fill: .clear)
-        for y in 0..<current.height {
-          for x in 0..<current.width {
-            let p = current.pixel(x: x, y: y)
-            let q = blurred.pixel(x: x, y: y)
-            out.setPixel(
-              x: x, y: y,
-              Pixel(
-                min(1, max(0, p.r + (p.r - q.r) * amount)),
-                min(1, max(0, p.g + (p.g - q.g) * amount)),
-                min(1, max(0, p.b + (p.b - q.b) * amount)),
-                p.a
-              )
-            )
-          }
-        }
-        current = out
-        executed.append(id)
-      case .reduceNoise:
-        let strength = Float(min(1.0, max(0.0, (params["strength"] ?? 5.0) / 10.0)))
-        let smooth = try applyBoxBlur(current, radius: 1)
-        var out = try Surface(width: current.width, height: current.height, depth: current.depth, fill: .clear)
-        for y in 0..<current.height {
-          for x in 0..<current.width {
-            let p = current.pixel(x: x, y: y)
-            let q = smooth.pixel(x: x, y: y)
-            out.setPixel(
-              x: x, y: y,
-              Pixel(
-                p.r * (1 - strength) + q.r * strength,
-                p.g * (1 - strength) + q.g * strength,
-                p.b * (1 - strength) + q.b * strength,
-                p.a
-              )
-            )
-          }
-        }
-        current = out
-        executed.append(id)
-      case .invert:
-        current = try mapPixels(current) { p in Pixel(1 - p.r, 1 - p.g, 1 - p.b, p.a) }
-        executed.append(id)
-      case .desaturate:
-        current = try mapPixels(current) { p in
-          let l = 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b
-          return Pixel(l, l, l, p.a)
-        }
-        executed.append(id)
-      case .removeBackground:
-        let corner = current.pixel(x: 0, y: 0)
-        current = try mapPixels(current) { p in
-          let dist = abs(p.r - corner.r) + abs(p.g - corner.g) + abs(p.b - corner.b)
-          return Pixel(p.r, p.g, p.b, dist < 0.12 ? 0.0 : p.a)
-        }
-        executed.append(id)
-      case .axon:
-        if let program = node.axonProgram {
-          let s = params["strength"] ?? 1.0
-          current = try AxonVirtualMachine.execute(program: program, on: current, strengthOverride: s)
-        }
-        executed.append(id)
-      }
+      let (next, _) = try executeNode(node, in: graph, on: current, resolvedVars: &resolvedVars)
+      current = next
+      executed.append(id)
     }
 
-    var changed = 0
-    var sumDelta = 0.0
-    let total = max(1, source.width * source.height)
-    for y in 0..<source.height {
-      for x in 0..<source.width {
-        let a = source.pixel(x: x, y: y)
-        let b = current.pixel(x: x, y: y)
-        let d = (abs(Double(a.r - b.r)) + abs(Double(a.g - b.g)) + abs(Double(a.b - b.b)) + abs(Double(a.a - b.a))) / 4.0
-        if d > 0.002 { changed += 1 }
-        sumDelta += d
-      }
-    }
-    let meanDelta = sumDelta / Double(total)
-    let report = FlowchartExecutionReport(
-      executedNodeIDs: executed,
-      changedPixels: changed,
-      meanAbsDelta: meanDelta,
-      resolvedVariables: resolvedVars,
-      summary: "Executed \(executed.count) nodes (\(changed) pixels updated, mean delta \(String(format: "%.1f%%", meanDelta * 100.0)))."
-    )
+    let report = summarizeReport(source: source, result: current, executed: executed, resolvedVars: resolvedVars)
     return (current, report)
   }
 

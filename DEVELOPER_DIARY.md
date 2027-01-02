@@ -2,7 +2,14 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1112** · The 10 most recent entries, newest first.
+Source build **1113** · The 10 most recent entries, newest first.
+
+## 2027-01-01: Step 1113: Photato v1.3.1 (Unified 100% with Russet v1.3.1), Live Step-by-Step Visible Workflow Execution
+
+Promoted **Photato `v1.3.1` (Universal Build `1113`)** and **Russet `v1.3.1` (Build `1113`)** with live step-by-step visible canvas execution across all workflow runners:
+- **Immediate Visible Reflection Per Step (`FlowchartExecutor.executeNode`, `WorkflowFlowchartWindow.swift`, `ScriptActionStudioWindow.swift`):** Factored `FlowchartExecutor` into single-node execution (`executeNode`) + summary reporting (`summarizeReport`). As a workflow steps through its nodes (via `Run Flow`, `Animated Walkthrough`, or `.flow.json` inside Script & Action Runner Studio), every pixel-modifying node immediately renders onto the active document canvas (`localAIFilterPreviewDocument` + `render(startWorkerImmediately: true)` + awaiting `renderTask?.value`) and holds a crisp visible beat (`450 ms`) before advancing to the next step.
+- **Single Clean Undo (`Cmd+Z`) & Verified Determinism:** Intermediate steps update the live viewport without polluting History; completing the final step commits one clean undo entry producing bit-identical pixels to batch execution (verified by `workflowStepByStepVisibleExecution`).
+- **100% Per-Commit Parity with Russet `v1.3.1`:** Shipped identically across both repositories with updated What's New (`Latest: v1.3.1 Build 1113`, `Previous: v1.3.0 Build 1112`), Dev Diaries, READMEs, CI workflows, and both GitHub Pages microsites (`docs/index.html`).
 
 ## 2027-01-01: Step 1112: Photato v1.3.0 Minor Feature Release (Unified 100% with Russet v1.3.0), Interactive Script & Action Runner Studio GUI (.atn, .jsx, .axon & .flow.json)
 

@@ -363,4 +363,44 @@ struct StrategicFeaturesTests {
     let rewrittenFlow = ScriptParameterEngine.applyParameters(flowParams, to: flow.source, kind: .workflowFlow)
     #expect(rewrittenFlow.contains("68"))
   }
+
+  @Test("Flowchart step-by-step execution produces visible intermediate images after each step and matches batch output")
+  func workflowStepByStepVisibleExecution() throws {
+    let graph = WorkflowFlowchartGraph.walkthroughCompleteGraph()
+    let order = try #require(graph.topologicalOrder())
+    var src = try Surface(width: 32, height: 32, depth: .u8, fill: .clear)
+    for y in 0..<32 {
+      for x in 0..<32 {
+        let checker: Float = ((x / 4 + y / 4) % 2 == 0) ? 0.72 : 0.28
+        src.setPixel(x: x, y: y, Pixel(checker, Float(x) / 31.0, Float(y) / 31.0, 1.0))
+      }
+    }
+
+    var current = src
+    var vars: [String: Double] = [:]
+    var executed: [UUID] = []
+    var visibleIntermediateSteps = 0
+
+    for id in order {
+      let node = try #require(graph.nodes.first(where: { $0.id == id }))
+      let prev = current
+      let (next, didModify) = try FlowchartExecutor.executeNode(node, in: graph, on: current, resolvedVars: &vars)
+      if didModify {
+        visibleIntermediateSteps += 1
+        #expect(next != prev)
+      }
+      current = next
+      executed.append(id)
+    }
+
+    // Walkthrough has 3 pixel-modifying steps: Gaussian Blur -> Brightness/Contrast -> Vivid Color Grade
+    #expect(visibleIntermediateSteps == 3)
+    #expect(vars["contrast_boost"] == 42.0)
+
+    let (batchSurface, batchReport) = try FlowchartExecutor.execute(graph: graph, on: src)
+    let steppedReport = FlowchartExecutor.summarizeReport(source: src, result: current, executed: executed, resolvedVars: vars)
+    #expect(current == batchSurface)
+    #expect(steppedReport.changedPixels == batchReport.changedPixels)
+    #expect(steppedReport.executedNodeIDs == batchReport.executedNodeIDs)
+  }
 }

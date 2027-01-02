@@ -235,7 +235,8 @@ import UniformTypeIdentifiers
 
     case .workflowFlow:
       guard let data = finalSource.data(using: .utf8),
-            let graph = try? JSONDecoder().decode(WorkflowFlowchartGraph.self, from: data)
+            let graph = try? JSONDecoder().decode(WorkflowFlowchartGraph.self, from: data),
+            let order = graph.topologicalOrder(), !order.isEmpty
       else {
         consoleLog = "Flowchart JSON parse error."
         isRunning = false
@@ -243,15 +244,64 @@ import UniformTypeIdentifiers
       }
       let (srcSurface, targetLayerID) = Self.extractTargetSurface(from: store)
       if let srcSurface {
-        let result = await Task.detached(priority: .userInitiated) {
-          try? FlowchartExecutor.execute(graph: graph, on: srcSurface)
-        }.value
-        if let (outSurface, report) = result {
-          Self.commitSurface(outSurface, targetLayerID: targetLayerID, title: "Flowchart Script: \(graph.name)", to: store)
+        let baseDoc = store.document
+        var currentSurface = srcSurface
+        var executed: [UUID] = []
+        var resolvedVars: [String: Double] = [:]
+        defer { store.localAIFilterPreviewDocument = nil }
+        do {
+          for (idx, id) in order.enumerated() {
+            guard let node = graph.nodes.first(where: { $0.id == id }) else { continue }
+            let stepInput = currentSurface
+            let varsSnapshot = resolvedVars
+            consoleLog = "Step \(idx + 1)/\(order.count): Running \(node.title)…"
+            let (nextSurface, didModifyPixels, nextVars) = try await Task.detached(priority: .userInitiated) {
+              var v = varsSnapshot
+              let (out, modified) = try FlowchartExecutor.executeNode(node, in: graph, on: stepInput, resolvedVars: &v)
+              return (out, modified, v)
+            }.value
+            currentSurface = nextSurface
+            resolvedVars = nextVars
+            executed.append(id)
+            if didModifyPixels {
+              var previewDoc = baseDoc
+              if let lid = targetLayerID, let layerIdx = previewDoc.layers.firstIndex(where: { $0.id == lid }) {
+                previewDoc.layers[layerIdx].content = .raster(currentSurface)
+              } else {
+                let stamped = Layer(name: "Flowchart Output", content: .raster(currentSurface))
+                previewDoc.layers.append(stamped)
+                previewDoc.activeLayerID = stamped.id
+              }
+              store.localAIFilterPreviewDocument = previewDoc
+              store.render(startWorkerImmediately: true)
+              await store.renderTask?.value
+              if let small = try? Self.downscale(currentSurface, maxSide: 320) {
+                previewImage = WorkflowFlowchartController.surfaceToNSImage(small)
+              }
+              consoleLog = "Step \(idx + 1)/\(order.count): Applied \(node.title) (live on canvas)"
+              try? await Task.sleep(for: .milliseconds(450))
+            } else {
+              consoleLog = "Step \(idx + 1)/\(order.count): \(node.title)"
+              try? await Task.sleep(for: .milliseconds(160))
+            }
+          }
+          let finalSurface = currentSurface
+          let report = await Task.detached(priority: .userInitiated) {
+            FlowchartExecutor.summarizeReport(
+              source: srcSurface,
+              result: finalSurface,
+              executed: executed,
+              resolvedVars: resolvedVars
+            )
+          }.value
+          store.localAIFilterPreviewDocument = nil
+          Self.commitSurface(finalSurface, targetLayerID: targetLayerID, title: "Flowchart Script: \(graph.name)", to: store)
           let ms = Int(Date().timeIntervalSince(start) * 1000)
           consoleLog = "Executed Flowchart '\(graph.name)': \(report.summary) (\(ms) ms)."
-        } else {
-          consoleLog = "Flowchart execution failed."
+        } catch {
+          store.localAIFilterPreviewDocument = nil
+          store.render(startWorkerImmediately: true)
+          consoleLog = "Flowchart error: \(error.localizedDescription)"
         }
       }
     }

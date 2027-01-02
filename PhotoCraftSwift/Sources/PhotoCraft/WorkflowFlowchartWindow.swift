@@ -435,6 +435,8 @@ enum PhotatoFlowchartPrefs {
     }
   }
 
+  /// Executes the flowchart step-by-step, immediately rendering each step's pixel change onto the
+  /// live document canvas and waiting for the rendered frame to display before starting the next step.
   func runGraphLive(on storeProvider: () -> EditorStore?) async {
     guard !isRunning else { return }
     guard let store = storeProvider() else {
@@ -462,26 +464,80 @@ enum PhotatoFlowchartPrefs {
     isRunning = true
     completedNodeIDs = []
     activeRunningNodeID = nil
-
-    for id in order {
-      activeRunningNodeID = id
-      try? await Task.sleep(for: .milliseconds(220))
-      completedNodeIDs.insert(id)
+    defer {
+      store.localAIFilterPreviewDocument = nil
+      activeRunningNodeID = nil
+      isRunning = false
     }
-    activeRunningNodeID = nil
+
+    let currentGraph = graph
+    let baseDoc = store.document
+    var currentSurface = sourceSurface
+    var executed: [UUID] = []
+    var resolvedVars: [String: Double] = [:]
 
     do {
-      let currentGraph = graph
-      let (resultSurface, report) = try await Task.detached(priority: .userInitiated) {
-        try FlowchartExecutor.execute(graph: currentGraph, on: sourceSurface)
+      for (idx, id) in order.enumerated() {
+        guard let node = currentGraph.nodes.first(where: { $0.id == id }) else { continue }
+        activeRunningNodeID = id
+        let stepPrefix = "Step \(idx + 1)/\(order.count)"
+        statusText = "\(stepPrefix): Running \(node.title)…"
+        store.status = statusText
+
+        let stepInput = currentSurface
+        let varsSnapshot = resolvedVars
+        let (nextSurface, didModifyPixels, nextVars) = try await Task.detached(priority: .userInitiated) {
+          var v = varsSnapshot
+          let (out, modified) = try FlowchartExecutor.executeNode(node, in: currentGraph, on: stepInput, resolvedVars: &v)
+          return (out, modified, v)
+        }.value
+
+        currentSurface = nextSurface
+        resolvedVars = nextVars
+        executed.append(id)
+        completedNodeIDs.insert(id)
+
+        if didModifyPixels {
+          var previewDoc = baseDoc
+          if let lid = targetLayerID, let layerIdx = previewDoc.layers.firstIndex(where: { $0.id == lid }) {
+            previewDoc.layers[layerIdx].content = .raster(currentSurface)
+          } else {
+            let stamped = Layer(name: "Flowchart Output", content: .raster(currentSurface))
+            previewDoc.layers.append(stamped)
+            previewDoc.activeLayerID = stamped.id
+          }
+          store.localAIFilterPreviewDocument = previewDoc
+          store.render(startWorkerImmediately: true)
+          await store.renderTask?.value
+          statusText = "\(stepPrefix): Applied \(node.title) (live on canvas)"
+          store.status = statusText
+          // Hold a crisp visual beat after the rendered frame lands on screen before starting the next step.
+          try? await Task.sleep(for: .milliseconds(450))
+        } else {
+          statusText = "\(stepPrefix): \(node.title)"
+          try? await Task.sleep(for: .milliseconds(180))
+        }
+      }
+
+      activeRunningNodeID = nil
+      let finalSurface = currentSurface
+      let report = await Task.detached(priority: .userInitiated) {
+        FlowchartExecutor.summarizeReport(
+          source: sourceSurface,
+          result: finalSurface,
+          executed: executed,
+          resolvedVars: resolvedVars
+        )
       }.value
-      let actionTitle = "Workflow Flowchart: \(graph.name)"
+
+      store.localAIFilterPreviewDocument = nil
+      let actionTitle = "Workflow Flowchart: \(currentGraph.name)"
       store.performGeometry(label: actionTitle) { doc in
         var updated = doc
         if let lid = targetLayerID, let idx = updated.layers.firstIndex(where: { $0.id == lid }) {
-          updated.layers[idx].content = .raster(resultSurface)
+          updated.layers[idx].content = .raster(finalSurface)
         } else {
-          let stamped = Layer(name: "Flowchart Output", content: .raster(resultSurface))
+          let stamped = Layer(name: "Flowchart Output", content: .raster(finalSurface))
           updated.layers.append(stamped)
           updated.activeLayerID = stamped.id
         }
@@ -490,9 +546,10 @@ enum PhotatoFlowchartPrefs {
       statusText = report.summary
       store.status = "Flowchart applied: \(report.summary)"
     } catch {
+      store.localAIFilterPreviewDocument = nil
+      store.render(startWorkerImmediately: true)
       statusText = "Flowchart error: \(error.localizedDescription)"
     }
-    isRunning = false
   }
 }
 

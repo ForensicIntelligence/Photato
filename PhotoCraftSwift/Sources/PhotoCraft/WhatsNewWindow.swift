@@ -15,8 +15,8 @@ enum PhotatoWhatsNew {
   static let suppressKey = "Photato.WhatsNew.DontShowAgain"
 
   static func currentBuildKey(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.3.0"
-    let build = (info["CFBundleVersion"] as? String) ?? "1112"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.3.1"
+    let build = (info["CFBundleVersion"] as? String) ?? "1113"
     return "\(short)-\(build)"
   }
 
@@ -46,26 +46,24 @@ enum PhotatoWhatsNew {
       WhatsNewSection(
         id: "current",
         badge: "LATEST BUILD",
-        versionTitle: "Photato v1.3.0 (Build 1112)",
-        subtitle: "Interactive Script & Action Runner Studio GUI (.atn, .jsx, .axon & .flow.json)",
+        versionTitle: "Photato v1.3.1 (Build 1113)",
+        subtitle: "Live Step-by-Step Visible Workflow Execution Across Flowchart, Walkthrough & Script Studio",
         isCurrent: true,
         bullets: [
-          "Script & Action Runner Studio GUI (File > Scripts > Script & Action Studio… or Script GUI… in Workflow Flowchart): Run Adobe Photoshop Actions (.atn / recorded actions), Adobe ExtendScript (.jsx / .js), Photato/Russet Axon Kernel Scripts (.axon), and Workflow Flowchart Scripts (.flow.json) through one unified visual GUI.",
-          "Auto-Generated Live Parameter GUI: Automatically scans // @param directives, top-level JavaScript variables, Axon Kernel DSL op arguments, and Flowchart Variables to build live native sliders, toggles, and palette dropdowns that sync bidirectionally with the code editor and live Preview thumbnail.",
-          "Open, Tune, Preview, Save & Run: Load any .jsx, .js, .atn, .axon, or .flow.json from disk, tune parameters interactively with live Preview, execute in one undoable step (⌘Z) with timing/output logs, or save tuned scripts back to disk.",
-          "100% Per-Commit Parity with Russet v1.3.0: Identical Script & Action Runner Studio library, auto-parameter engine, live preview, Axon VM, and Developer ID signed releases."
+          "Live Step-by-Step Canvas Reflection: As any workflow steps through its nodes (Workflow Flowchart Builder, Animated Walkthrough, and Script Studio .flow.json workflows), each step immediately renders its pixel change onto the live canvas and completes display before the next step begins.",
+          "Active Step Highlighting & Single Clean Undo: Watch each node highlight live with step-by-step progress ('Step X/Y: Applied ...') while keeping History clean so one ⌘Z cleanly undoes the entire workflow.",
+          "100% Per-Commit Parity with Russet v1.3.1: Identical per-node live execution engine, Metal/canvas step flushing, single-undo commit semantics, and Developer ID signed releases."
         ]
       ),
       WhatsNewSection(
         id: "previous",
         badge: "PREVIOUS BUILD",
-        versionTitle: "Photato v1.2.0 (Build 1111)",
-        subtitle: "Axon Compiled Algorithmic Workflow Steps, Multi-Axon Pipelines & Live Algorithm Previews",
+        versionTitle: "Photato v1.3.0 (Build 1112)",
+        subtitle: "Interactive Script & Action Runner Studio GUI (.atn, .jsx, .axon & .flow.json)",
         isCurrent: false,
         bullets: [
-          "Axon Compiled Algorithmic Workflow Steps: Click Create Axon for out-of-band artistic/procedural styles ('Make this look like Van Gogh', 'Van Gogh on LSD', 'Van Gogh and Giger'), inspect live Preview & compiled Axon Kernel DSL, and chain multiple Axons per workflow.",
-          "Compiled Algorithm Only (Zero Prompts Stored · 0 AI Calls on Run): AI derives compiled Axon code once per creation/change; every preview and execution runs natively across all CPU cores.",
-          "100% Per-Commit Parity with Russet v1.2.0 across Axon VM, live previews, and Developer ID signed releases."
+          "Script & Action Runner Studio GUI (File > Scripts > Script & Action Studio…): Run Photoshop Actions (.atn), ExtendScript (.jsx), compiled Axon Kernel scripts (.axon), and Flowchart scripts (.flow.json) with auto-generated live sliders, toggles, palette pickers, and Preview.",
+          "Open, Tune, Preview, Save & Run: Bidirectional code/GUI sync, disk open/save, single-step undo (⌘Z), and 100% parity with Russet v1.3.0."
         ]
       ),
     ]
