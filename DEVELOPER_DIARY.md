@@ -2,7 +2,14 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1113** · The 10 most recent entries, newest first.
+Source build **1114** · The 10 most recent entries, newest first.
+
+## 2027-01-02: Step 1114: Photato v1.4.0 Minor Feature Release (Unified 100% with Russet v1.4.0), Look DNA Studio (Reference Reverse-Engineering, 5-Zone Swatches, Editable Flowchart & 17x17x17 .cube LUT)
+
+Promoted **Photato `v1.4.0` (Universal Build `1114`)** and **Russet `v1.4.0` (Build `1114`)** to a unified minor release introducing **Look DNA Studio**:
+- **Mathematical Look DNA Reverse-Engineering (`LookDNAEngine.swift`, `LookDNAStudioWindow.swift`, `Image > Adjustments > Look DNA Studio…`):** Load any reference photo/film still from disk (or choose from 4 built-in studio looks: *Teal & Amber Cinema*, *Kodak Portra Warmth*, *Cyberpunk Neon Noir*, *Crisp Editorial B&W*) to mathematically extract a transparent `LookDNARecipe`: 256-bin luminance CDF tonal curve (`exposure`, `contrast`, `blackLift`, `whiteRoll`), 3-zone shadow/midtone/highlight split-toning tints, saturation/vibrance, white-balance temperature/tint, O(N) prefix-sum highlight halation bloom, deterministic film grain, and a 5-zone color harmony swatch palette (`Deep Shadow`, `Shadow Tint`, `Midtone`, `Highlight Tint`, `Specular`).
+- **Live Split-Swipe Preview, Open in Flowchart & Standard `.cube` 3D LUT Export:** Scrub the live Before/After split-swipe preview while tuning all 8 DNA sliders in real time, click `Open in Flowchart` to compile the look straight into a transparent editable `WorkflowFlowchartGraph` (complete with a live golden `Variable: dna_contrast`), export a standards-compliant 17x17x17 `.cube` 3D LUT (`4,913` RGB triplets) usable in DaVinci Resolve/Premiere/Photoshop/Photato/Russet, or apply to the active canvas in a single undoable step (`Cmd+Z`).
+- **100% Per-Commit Feature Parity with Russet `v1.4.0`:** Shipped identically across both repositories with updated Onboarding, Help Center, Workflow Guide, What's New (`Latest: v1.4.0 Build 1114`, `Previous: v1.3.1 Build 1113`), Dev Diaries, READMEs, CI workflows, and both GitHub Pages microsites (`docs/index.html`).
 
 ## 2027-01-01: Step 1113: Photato v1.3.1 (Unified 100% with Russet v1.3.1), Live Step-by-Step Visible Workflow Execution
 

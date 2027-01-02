@@ -403,4 +403,42 @@ struct StrategicFeaturesTests {
     #expect(steppedReport.changedPixels == batchReport.changedPixels)
     #expect(steppedReport.executedNodeIDs == batchReport.executedNodeIDs)
   }
+
+  @Test("Look DNA reverse-engineers reference images into swatches, editable Flowchart, applied pixels, and 17x17x17 .cube LUT")
+  func lookDNAReverseEngineExtractsSwatchesFlowchartAndCubeLUT() throws {
+    let ref = try LookDNAEngine.makePresetReferenceSurface(id: "cinema_2049")
+    var target = try Surface(width: 48, height: 48, depth: .u8, fill: .clear)
+    for y in 0..<48 {
+      for x in 0..<48 {
+        let v = Float(x + y) / 94.0
+        target.setPixel(x: x, y: y, Pixel(v, v * 0.9, v * 0.8, 1.0))
+      }
+    }
+
+    let recipe = LookDNAEngine.analyze(reference: ref, referenceName: "Cinema 2049", target: target)
+    #expect(recipe.swatches.count == 5)
+    #expect(recipe.shadowTint.count == 3)
+    #expect(recipe.highlightTint.count == 3)
+
+    // Real pixel grade visibly transforms target
+    let graded = try LookDNAEngine.apply(recipe: recipe, to: target)
+    #expect(graded != target)
+
+    // Split preview works cleanly
+    let split = try LookDNAEngine.renderSplitPreview(recipe: recipe, on: target, splitFraction: 0.5, maxSide: 48)
+    #expect(split.width == 48 && split.height == 48)
+
+    // Synthesizes valid DAG Flowchart with golden live Variable
+    let graph = LookDNAEngine.toFlowchartGraph(recipe: recipe)
+    #expect(graph.topologicalOrder() != nil)
+    #expect(graph.nodes.contains { $0.kind == .variable && $0.variableName == "dna_contrast" })
+    #expect(graph.nodes.contains { $0.kind == .levels })
+    #expect(graph.nodes.contains { $0.kind == .hueSaturation })
+
+    // Exports industry-standard 17x17x17 .cube 3D LUT (4,913 triplet entries)
+    let cube = LookDNAEngine.exportCubeLUT(recipe: recipe, size: 17)
+    #expect(cube.contains("LUT_3D_SIZE 17"))
+    let dataLines = cube.split(separator: "\n").filter { !$0.hasPrefix("#") && !$0.hasPrefix("TITLE") && !$0.hasPrefix("LUT_") && !$0.hasPrefix("DOMAIN_") }
+    #expect(dataLines.count == 17 * 17 * 17)
+  }
 }

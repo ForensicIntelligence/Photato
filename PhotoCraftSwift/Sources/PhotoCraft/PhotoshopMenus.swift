@@ -571,6 +571,13 @@ import PhotoCraftCore
       scriptsSub.insertItem(scriptStudio, at: 0)
       scriptsSub.insertItem(.separator(), at: 1)
     }
+    let lookDNA = NSMenuItem(title: "Look DNA Studio…", action: #selector(showLookDNAStudio), keyEquivalent: "")
+    lookDNA.target = self
+    lookDNA.identifier = NSUserInterfaceItemIdentifier("Image > Adjustments > Look DNA Studio…")
+    if let adjSub = main.item(withTitle: "Image")?.submenu?.item(withTitle: "Adjustments")?.submenu {
+      adjSub.insertItem(lookDNA, at: 0)
+      adjSub.insertItem(.separator(), at: 1)
+    }
     let guideSettings = NSMenuItem(title: "Workflow Guide…", action: #selector(showWorkflowGuidePreferences),
       keyEquivalent: "")
     guideSettings.target = self

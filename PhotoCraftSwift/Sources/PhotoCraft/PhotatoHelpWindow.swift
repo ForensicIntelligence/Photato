@@ -223,20 +223,20 @@ enum PhotatoTourRoute: String, CaseIterable {
         topic: "drag-drop-formats"
       ),
       .init(
-        eyebrow: "BEYOND PHOTOSHOP · SCRIPT & ACTION GUI, AXON STEPS & FLOWCHART BUILDER",
+        eyebrow: "BEYOND PHOTOSHOP · LOOK DNA STUDIO, SCRIPT GUI, AXON & FLOWCHARTS",
         icon: "sparkles.rectangle.stack",
-        title: "Script & Action Studio GUI, Axon & Flowcharts",
+        title: "Look DNA Studio, Script GUI, Axon & Flowcharts",
         instructions: [
-          "Open File › Scripts › Script & Action Studio… to run Photoshop Actions (.atn), ExtendScript (.jsx), Axon Kernel Scripts (.axon), and Flowchart Scripts (.flow.json) with an automatic live Parameter GUI (sliders, toggles, palette pickers, and live Preview) synced with editable code.",
-          "Open Window › Workflow Flowchart… to build node workflows with live Variables, Top-3 Smart Suggestions, optional AI Workflow Builder (typing + lazy Voice Mic), and Create Axon compiled steps (0 prompts stored, 0 AI calls on run) alongside .photato-kit sync."
+          "Open Image › Adjustments › Look DNA Studio… to reverse-engineer any reference image into 5 harmony swatches, a live Before/After split preview, an editable Workflow Flowchart, and a standard 17x17x17 .cube 3D LUT.",
+          "Open File › Scripts › Script & Action Studio… to run Actions (.atn), ExtendScript (.jsx), Axon (.axon), and Flowcharts (.flow.json) with auto-generated live sliders, or open Window › Workflow Flowchart… for live step-by-step execution, Create Axon compiled steps, AI + Voice building, and .photato-kit sync."
         ],
         shortcuts: [
+          .init(key: "Image›Adj", label: "Look DNA Studio"),
           .init(key: "Window›Flow", label: "Flowchart"),
-          .init(key: "File›Export", label: ".jsx / Py / curl"),
+          .init(key: "File›Scripts", label: "Script Studio"),
           .init(key: ".photato-kit", label: "Cross-App Sync"),
-          .init(key: "Help", label: "What's New / Diag"),
         ],
-        topic: "workflow-flowchart"
+        topic: "look-dna-studio"
       ),
     ]
     case .beginner: [

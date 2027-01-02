@@ -559,6 +559,7 @@ struct WorkflowFlowchartStudioView: View {
   let ensureDemoDocument: () -> Void
   let openAISettings: () -> Void
   let openScriptStudio: () -> Void
+  let openLookDNA: () -> Void
   let onClose: () -> Void
 
   private let nodeWidth: CGFloat = 178
@@ -670,6 +671,14 @@ struct WorkflowFlowchartStudioView: View {
         openScriptStudio()
       } label: {
         Label("Script GUI…", systemImage: "play.square.stack")
+      }
+      .buttonStyle(.bordered)
+      .controlSize(.small)
+
+      Button {
+        openLookDNA()
+      } label: {
+        Label("Look DNA…", systemImage: "sparkles.rectangle.stack")
       }
       .buttonStyle(.bordered)
       .controlSize(.small)
@@ -1322,6 +1331,7 @@ struct WorkflowFlowchartStudioView: View {
       },
       openAISettings: { [weak self] in self?.showOpenRouterSettings() },
       openScriptStudio: { [weak self] in self?.showScriptActionStudio() },
+      openLookDNA: { [weak self] in self?.showLookDNAStudio() },
       onClose: { [weak self] in self?.workflowFlowchartWindow?.close() }
     )
     let host = NSHostingController(rootView: view)

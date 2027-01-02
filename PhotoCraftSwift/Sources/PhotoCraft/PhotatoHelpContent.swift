@@ -430,7 +430,15 @@ enum PhotatoHelpContent {
         "Choose Window › Workflow Flowchart… to build visual node graphs with Bezier wires, live Variables, toggle-able Top-3 Smart Path Suggestions, and the optional AI Workflow Builder (live typing + lazy Voice Microphone whose permissions are requested only when clicked).",
         "Need an effect beyond standard Action steps (for example 'Make this look like Van Gogh', 'Make this look like Van Gogh on LSD', or 'Van Gogh and Giger')? Click Create Axon to derive compiled kernel code ONCE via your app AI Settings (or Local AI Compiler), inspect the live Preview and compiled Axon code (no prompt stored), and stack multiple Axons per workflow with 0 AI calls on run.",
         "Click Run with GUI Settings or Run Flow to apply as a single undoable edit (⌘Z), save custom scripts to disk, or export runnable ExtendScript (.jsx)."
-      ], related: ["workflow-macro-export", "automation", "scripting-and-plugins"], lesson: "build-workflow-flowchart", target: "Window > Workflow Flowchart…"),
+      ], related: ["workflow-macro-export", "automation", "scripting-and-plugins", "look-dna-studio"], lesson: "build-workflow-flowchart", target: "Window > Workflow Flowchart…"),
+    .init(id: "look-dna-studio", category: "Photato", title: "Look DNA Studio: Reverse-Engineer Any Reference Look",
+      keywords: "look dna color match grade lut cube 3d lut split tone halation film grain swatches harmony reference flowchart reverse engineer",
+      steps: [
+        "Choose Image › Adjustments › Look DNA Studio… (or click Look DNA… inside Workflow Flowchart) to open the reverse-engineering grading studio.",
+        "Pick one of the 4 built-in studio looks (Teal & Amber Cinema, Kodak Portra Warmth, Cyberpunk Neon Noir, Crisp Editorial B&W) or click Load Reference… to analyze any photo or film still from disk.",
+        "Inspect the extracted 5-zone color harmony swatches, scrub the live Before/After split-swipe preview, and tweak Strength, Exposure, Contrast, Saturation, Temperature, Tint, Halation Bloom, and Film Grain in real time.",
+        "Click Open in Flowchart to turn the look into a transparent editable node graph (complete with a live golden Variable), click Export .cube LUT to save a standard 17x17x17 3D LUT, or click Apply Look DNA to commit cleanly in one undo step (⌘Z)."
+      ], related: ["workflow-flowchart", "camera-raw-studio", "save"], lesson: "look-dna-studio", target: "Image > Adjustments > Look DNA Studio…"),
   ]
 
   @MainActor static func reference(in menu: NSMenu?) -> [PhotatoHelpTopic] {

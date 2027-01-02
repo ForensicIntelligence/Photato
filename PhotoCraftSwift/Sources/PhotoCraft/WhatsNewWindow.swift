@@ -15,8 +15,8 @@ enum PhotatoWhatsNew {
   static let suppressKey = "Photato.WhatsNew.DontShowAgain"
 
   static func currentBuildKey(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.3.1"
-    let build = (info["CFBundleVersion"] as? String) ?? "1113"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.4.0"
+    let build = (info["CFBundleVersion"] as? String) ?? "1114"
     return "\(short)-\(build)"
   }
 
@@ -46,24 +46,24 @@ enum PhotatoWhatsNew {
       WhatsNewSection(
         id: "current",
         badge: "LATEST BUILD",
-        versionTitle: "Photato v1.3.1 (Build 1113)",
-        subtitle: "Live Step-by-Step Visible Workflow Execution Across Flowchart, Walkthrough & Script Studio",
+        versionTitle: "Photato v1.4.0 (Build 1114)",
+        subtitle: "Look DNA Studio: Reverse-Engineer Any Reference Into Editable Flowcharts & 3D .cube LUTs",
         isCurrent: true,
         bullets: [
-          "Live Step-by-Step Canvas Reflection: As any workflow steps through its nodes (Workflow Flowchart Builder, Animated Walkthrough, and Script Studio .flow.json workflows), each step immediately renders its pixel change onto the live canvas and completes display before the next step begins.",
-          "Active Step Highlighting & Single Clean Undo: Watch each node highlight live with step-by-step progress ('Step X/Y: Applied ...') while keeping History clean so one ⌘Z cleanly undoes the entire workflow.",
-          "100% Per-Commit Parity with Russet v1.3.1: Identical per-node live execution engine, Metal/canvas step flushing, single-undo commit semantics, and Developer ID signed releases."
+          "Look DNA Studio (Image > Adjustments > Look DNA Studio…): Drop or load any reference image (or choose from 4 built-in studio cinema looks) to reverse-engineer its tonal curve, shadow/midtone/highlight 3-zone split-toning, saturation, temperature/tint, highlight halation bloom, and film grain mathematically.",
+          "Transparent Swatches, Live Split Preview & Open in Flowchart: Inspect the extracted 5-zone color harmony swatches, scrub the live Before/After split-swipe preview, tweak every Look DNA slider in real time, convert the look directly into an editable Workflow Flowchart (complete with golden Variable node), or export a standard 17x17x17 .cube 3D LUT.",
+          "100% Per-Commit Parity with Russet v1.4.0: Identical Look DNA extraction math, 5-zone harmony palette, live split preview, Flowchart compilation, .cube LUT export, and Developer ID signed releases."
         ]
       ),
       WhatsNewSection(
         id: "previous",
         badge: "PREVIOUS BUILD",
-        versionTitle: "Photato v1.3.0 (Build 1112)",
-        subtitle: "Interactive Script & Action Runner Studio GUI (.atn, .jsx, .axon & .flow.json)",
+        versionTitle: "Photato v1.3.1 (Build 1113)",
+        subtitle: "Live Step-by-Step Visible Workflow Execution Across Flowchart, Walkthrough & Script Studio",
         isCurrent: false,
         bullets: [
-          "Script & Action Runner Studio GUI (File > Scripts > Script & Action Studio…): Run Photoshop Actions (.atn), ExtendScript (.jsx), compiled Axon Kernel scripts (.axon), and Flowchart scripts (.flow.json) with auto-generated live sliders, toggles, palette pickers, and Preview.",
-          "Open, Tune, Preview, Save & Run: Bidirectional code/GUI sync, disk open/save, single-step undo (⌘Z), and 100% parity with Russet v1.3.0."
+          "Live Step-by-Step Canvas Reflection: As any workflow steps through its nodes (Workflow Flowchart Builder, Animated Walkthrough, and Script Studio .flow.json workflows), each step immediately renders its pixel change onto the live canvas before advancing to the next step.",
+          "Active Step Highlighting & Single Clean Undo: Watch each node highlight live with step-by-step progress while keeping History clean so one ⌘Z cleanly undoes the entire workflow."
         ]
       ),
     ]

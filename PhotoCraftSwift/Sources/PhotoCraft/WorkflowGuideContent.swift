@@ -247,6 +247,11 @@ enum WorkflowGuideContent {
     .init("Or open Window > Workflow Flowchart… to build visual node graphs, type or speak a workflow, or click Create Axon to derive compiled algorithm steps once with live Preview.", target: .menu("Window > Workflow Flowchart…")),
     .init("Click Run with GUI Settings (or Run Flow) to execute natively in one undoable step (⌘Z).", target: .menu("Edit > Undo")),
   ])
+  static let lookDnaStudio = WorkflowGuideLesson("look-dna-studio", "Reverse-engineer a Look DNA recipe, Flowchart & .cube LUT", .document, diaryStep: "1114", steps: [
+    .init("Choose Image > Adjustments > Look DNA Studio… to open the reverse-engineering color grade studio.", target: .menu("Image > Adjustments > Look DNA Studio…")),
+    .init("Pick a built-in cinema preset or click Load Reference… to extract tonal curves, 3-zone split-toning, halation, grain, and 5 color harmony swatches.", target: .control(.canvas)),
+    .init("Scrub the live Before/After split-swipe preview, click Open in Flowchart to edit every step as live nodes, export a 17x17x17 .cube 3D LUT, or Apply Look DNA in one undoable step (⌘Z).", target: .menu("Edit > Undo")),
+  ])
   static let diagnosticsAndRecovery = WorkflowGuideLesson("diagnostics-and-recovery", "Copy diagnostics bundle & restore unsaved work", .document, diaryStep: "1108", steps: [
     .init("Choose Help > Copy Diagnostics Bundle to copy version, build, Metal GPU working set, and document metadata (zero pixel data) to your clipboard.", target: .menu("Help > Copy Diagnostics Bundle")),
     .init("Choose Help > What's New… anytime to review Latest Build and Previous Build changes or toggle auto-display.", target: .menu("Help > What's New…")),
@@ -254,7 +259,7 @@ enum WorkflowGuideContent {
   ])
 
   private static let choices: [WorkflowGuideContext: [WorkflowGuideLesson]] = [
-    .document: [workflowFlowchart, select, crop, save, export, exportWorkflowMacro, syncPhotatoKit, dragDropFormats, removeBackgroundAI],
+    .document: [lookDnaStudio, workflowFlowchart, select, crop, save, export, exportWorkflowMacro, syncPhotatoKit, dragDropFormats, removeBackgroundAI],
     .layer: [opacity, duplicate, paintMask, addMask, transform, appearance, brush, save],
     .selection: [saveSelection, inverse, clearSelection, select, addMask, removeBackgroundAI],
     .mask: [paintMask, addMask, rawAndAiSmartLayers, brush, appearance, removeBackgroundAI],
@@ -263,7 +268,7 @@ enum WorkflowGuideContent {
     .crop: [crop, save, export, fit],
     .transform: [transform, fit, duplicate, history],
     .navigation: [fit, floatAndCompare, crop, select, history],
-    .color: [sample, applyColorLUT, rawAndAiSmartLayers, opacity, brush, export],
+    .color: [lookDnaStudio, sample, applyColorLUT, rawAndAiSmartLayers, opacity, brush, export],
     .type: [type, transform, opacity, export],
     .shape: [shape, transform, opacity, export],
     .export: [export, save, exportWorkflowMacro, syncPhotatoKit, dragDropFormats, fit, duplicate],
