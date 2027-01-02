@@ -223,12 +223,12 @@ enum PhotatoTourRoute: String, CaseIterable {
         topic: "drag-drop-formats"
       ),
       .init(
-        eyebrow: "BEYOND PHOTOSHOP · FLOWCHART BUILDER, SMART LAYERS & .PHOTATO-KIT",
+        eyebrow: "BEYOND PHOTOSHOP · AXON COMPILED STEPS, FLOWCHART BUILDER & .PHOTATO-KIT",
         icon: "sparkles.rectangle.stack",
-        title: "Visual Workflow Flowcharts, Sync & Protection",
+        title: "Axon Steps, AI Flowcharts, Sync & Protection",
         instructions: [
-          "Open Window › Workflow Flowchart… to visually build repeatable actions with connected nodes, live Variables, toggle-able Top-3 Smart Path Suggestions, and the optional AI Workflow Builder that constructs workflows in real time as you type or dictate via the on-demand Voice Microphone (microphone permissions are requested only when you click Voice) using your app AI Settings.",
-          "Accept the quick First-Time Animated Walkthrough to watch a variable-driven workflow run live on your canvas, export one-click .jsx / Python / curl macros, edit Non-Destructive RAW & Local AI Smart Layers, and sync presets with Russet via portable .photato-kit packages."
+          "Open Window › Workflow Flowchart… to build repeatable actions with connected nodes, live Variables, toggle-able Top-3 Smart Path Suggestions, and the optional AI Workflow Builder (real-time typing + on-demand Voice Microphone whose permissions are requested only on click).",
+          "For styles beyond standard Action steps (like 'Make this look like Van Gogh' or 'Van Gogh and Giger'), click Create Axon to derive compiled pixel-processing algorithm code ONCE with a live Preview (storing ONLY the compiled algorithm, never the prompt, with 0 AI calls on run) and chain multiple Axons per workflow alongside .photato-kit sync."
         ],
         shortcuts: [
           .init(key: "Window›Flow", label: "Flowchart"),

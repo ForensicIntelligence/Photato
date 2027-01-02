@@ -15,8 +15,8 @@ enum PhotatoWhatsNew {
   static let suppressKey = "Photato.WhatsNew.DontShowAgain"
 
   static func currentBuildKey(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.1.0"
-    let build = (info["CFBundleVersion"] as? String) ?? "1110"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.2.0"
+    let build = (info["CFBundleVersion"] as? String) ?? "1111"
     return "\(short)-\(build)"
   }
 
@@ -46,27 +46,26 @@ enum PhotatoWhatsNew {
       WhatsNewSection(
         id: "current",
         badge: "LATEST BUILD",
-        versionTitle: "Photato v1.1.0 (Build 1110)",
-        subtitle: "AI Workflow Builder (Real-Time Text + On-Demand Voice Mic), Visual Flowchart & Strategic Suite",
+        versionTitle: "Photato v1.2.0 (Build 1111)",
+        subtitle: "Axon Compiled Algorithmic Workflow Steps, Multi-Axon Pipelines & Live Algorithm Previews",
         isCurrent: true,
         bullets: [
-          "Optional AI Workflow Builder (Real-Time Typing + App AI Settings): Type a workflow in plain English inside Window > Workflow Flowchart… to construct connected nodes and live Variables in real time, optionally refine with your configured AI provider (OpenRouter / OpenUncensored / Custom), or toggle AI Builder off completely.",
-          "Hands-Free Voice Microphone (Strict Lazy Permissions): Click the Voice button to dictate workflows and trigger live voice commands ('run workflow', 'clear workflow', 'export script', 'stop listening'). Microphone and Speech permissions are never requested until you click Voice.",
-          "Visual Workflow Flowchart Builder + Top-3 Smart Path Suggestions: Manually build node graphs with draggable cards, Bezier wires, live Variable bindings, toggle-able Top-3 Smart Suggestions, and a First-Time Animated Walkthrough that runs a real variable-driven edit on your canvas.",
-          "100% Per-Commit Parity with Russet v1.1.0: Shared .photato-kit cross-app sync, Live Macro .jsx/Python/curl export, Non-Destructive RAW/AI Smart Layers, 32 MP GPU Move Cache, Stylus Tilt/Rotation, Developer ID Signing & Verified Auto-Updater."
+          "Axon Compiled Algorithmic Workflow Steps (Window > Workflow Flowchart…): Request visual transformations beyond standard Action steps (e.g. 'Make this look like Van Gogh', 'Make this look like Van Gogh on LSD', or 'Van Gogh and Giger'). Click Create Axon to derive compiled pixel-processing kernel code ONCE using your app AI Settings (or Local AI Compiler), inspect the live Preview and compiled Axon Kernel DSL, and insert it as a standalone workflow element.",
+          "Compiled Algorithm Only (Zero Prompts Stored · 0 AI Calls on Run): An Axon object stores ONLY the derived algorithmic kernel code and deterministic bytecode, never your original prompt. Every preview tweak, strength adjustment, and workflow execution runs natively across all CPU cores with zero AI API calls.",
+          "Multiple Axon Steps per Workflow: Chain two or more independent compiled Axon nodes inside a single flowchart alongside standard Filters, Adjustments, and live Variables, with full single-undo (⌘Z) execution and live preview on selection.",
+          "100% Per-Commit Parity with Russet v1.2.0: Identical Axon Kernel DSL compiler, doubled-angle structure-tensor flow-field impasto & spectral interference VM, live preview studio, and Developer ID signed releases."
         ]
       ),
       WhatsNewSection(
         id: "previous",
         badge: "PREVIOUS BUILD",
-        versionTitle: "Photato v1.0.2 (Build 1109)",
-        subtitle: "Interactive Workflow Flowchart Builder, Top-3 Smart Path Suggestions & Live Walkthrough",
+        versionTitle: "Photato v1.1.0 (Build 1110)",
+        subtitle: "Optional AI Workflow Builder (Real-Time Text + Lazy Voice Mic) & Visual Flowchart",
         isCurrent: false,
         bullets: [
-          "Visual Workflow Flowchart Builder (Window > Workflow Flowchart…): Draggable nodes, smooth Bezier wires, live editable Variable nodes, and single-undo canvas execution.",
-          "Toggle-able Top-3 Smart Path Suggestions: Selecting any Output or Input port surfaces the 3 most likely next/upstream paths with confidence scores.",
-          "First-Time Animated Walkthrough: Prompts on first open to animate a full workflow with Variable contrast_boost = +42 and run it live on your canvas.",
-          "Hardened GitHub Releases Auto-Updater: Verified live (SemVer, Build) upgrade path with strict Apple Developer ID signature checks."
+          "Optional AI Workflow Builder (Real-Time Typing + App AI Settings): Type a plain-English workflow description to build connected nodes and live Variables in real time, optionally refine with your configured AI provider, or toggle AI Builder off.",
+          "Hands-Free Voice Microphone (Strict Lazy Permissions): Click Voice for live dictation and commands ('run workflow', 'clear workflow', 'export script'). Permissions are never requested until you click Voice.",
+          "Visual Workflow Flowchart Builder + Top-3 Smart Path Suggestions + First-Time Animated Walkthrough + 100% parity with Russet v1.1.0."
         ]
       ),
     ]

@@ -2,7 +2,14 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1110** · The 10 most recent entries, newest first.
+Source build **1111** · The 10 most recent entries, newest first.
+
+## 2027-01-01: Step 1111: Photato v1.2.0 Minor Feature Release (Unified 100% with Russet v1.2.0), Axon Compiled Algorithmic Workflow Steps, Multi-Axon Pipelines & Live Algorithm Previews
+
+Promoted **Photato `v1.2.0` (Universal Build `1111`)** and **Russet `v1.2.0` (Build `1111`)** to a unified minor release introducing **Axon Compiled Algorithmic Workflow Steps**:
+- **Axon Algorithm Compiler & Native Parallel Pixel VM (`AxonEngine.swift`, `WorkflowFlowchart.swift`, `WorkflowVoiceDictation.swift`):** Whenever a user requests a transformation outside the abilities of standard Action steps (such as *"Make this look like Van Gogh"*, *"Make this look like Van Gogh on LSD"*, or *"Change this to look like a combination of Van Gogh and Giger"*), `Create Axon` derives a standalone deterministic algorithm in Axon Kernel DSL (`ink_to_canvas`, `domain_warp`, `flow_field_impasto`, `painterly_palette`, `spectral_interference`, `biomech_relief`, `impasto_sharpen`, `blend_output`) using the app's configured AI Settings (or the built-in Local AI Compiler).
+- **Compiled Algorithm Only (Zero Prompts Stored · 0 AI Calls on Run):** `AxonProgram` stores ONLY the compiled algorithm source (`algorithmSource`), deterministic bytecode (`ops`), and FNV-1a `algorithmHash`, NEVER the original prompt. AI executes once per creation/change; every live preview, strength adjustment, and workflow run executes natively across all CPU cores via doubled-angle structure-tensor tangent fields (zero branch-cut seams), circular isotropy star/halo detection, bidirectional LIC oil impasto brushstrokes, and iridescent spectral interference.
+- **Live Preview, Code Inspector & Multiple Axons per Workflow (`WorkflowFlowchartWindow.swift`):** Shows a real rendered Preview thumbnail + scrollable compiled Axon Kernel code card before and after inserting into the graph (`insertAxonNode`), supports chaining multiple independent Axons in one workflow, and is verified live on `starrynight-original pen.png` (Van Gogh + Van Gogh on LSD) in both Photato and Russet with 100% per-commit parity.
 
 ## 2027-01-01: Step 1110: Photato v1.1.0 Minor Feature Release (Unified 100% with Russet v1.1.0), Optional AI Workflow Builder (Real-Time Typing + Lazy Voice Microphone + App AI Settings)
 

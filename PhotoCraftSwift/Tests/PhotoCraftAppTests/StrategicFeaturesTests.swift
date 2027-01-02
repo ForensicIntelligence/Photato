@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import PhotoCraftCore
 import Testing
@@ -211,5 +212,109 @@ struct StrategicFeaturesTests {
     #expect(cloud != nil)
     #expect(cloud?.usedCloudAI == true)
     #expect(cloud?.graph.nodes.contains { $0.kind == .variable && $0.variableName == "glow_boost" } == true)
+  }
+
+  @Test("Axon derives compiled algorithm once without storing prompt, supports multiple Axons, and transforms Starry Night")
+  @MainActor func axonCompiledAlgorithmMultiNodeAndPreview() throws {
+    // 1. Out-of-band detection
+    #expect(AxonSynthesizer.requiresAxon(for: "Make this look like Van Gogh") == true)
+    #expect(AxonSynthesizer.requiresAxon(for: "Make this look like Van Gogh on LSD") == true)
+    #expect(AxonSynthesizer.requiresAxon(for: "Change this to look like a combination of Van Gogh and Giger") == true)
+    #expect(AxonSynthesizer.requiresAxon(for: "gaussian blur 2.0") == false)
+
+    // 2. Compiled algorithm invariant: ONLY algorithmSource + ops + hash exist, NEVER the raw prompt!
+    let vanGoghPrompt = "Make this look like Van Gogh"
+    let lsdPrompt = "Make this look like Van Gogh on LSD"
+    let gigerHybridPrompt = "Change this to look like a combination of Van Gogh and Giger"
+
+    let progVG = AxonSynthesizer.deriveLocal(from: vanGoghPrompt)
+    let progLSD = AxonSynthesizer.deriveLocal(from: lsdPrompt)
+    let progHybrid = AxonSynthesizer.deriveLocal(from: gigerHybridPrompt)
+
+    #expect(progVG.aiCompilationCount == 1)
+    #expect(progVG.ops.count >= 4)
+    #expect(!progVG.algorithmSource.contains(vanGoghPrompt))
+    #expect(!progLSD.algorithmSource.contains(lsdPrompt))
+    #expect(progVG.algorithmHash != progLSD.algorithmHash)
+    #expect(progHybrid.ops.contains { if case .biomechRelief = $0 { return true }; return false })
+
+    // Verify JSON serialization of AxonProgram never contains the prompt string
+    let encoded = try JSONEncoder().encode(progVG)
+    let encodedStr = String(data: encoded, encoding: .utf8)!
+    #expect(!encodedStr.contains(vanGoghPrompt))
+    #expect(encodedStr.contains("flow_field_impasto"))
+
+    // 3. Multiple Axon steps in one workflow graph
+    var graph = WorkflowFlowchartGraph(name: "Multi-Axon Flow", nodes: [FlowNode(kind: .activeImage, x: 40, y: 120)], edges: [])
+    let node1 = graph.insertAxonNode(program: progVG)
+    let node2 = graph.insertAxonNode(program: progLSD)
+    #expect(node1.kind == .axon && node2.kind == .axon)
+    #expect(graph.nodes.filter { $0.kind == .axon }.count == 2)
+    #expect(graph.topologicalOrder() != nil)
+
+    // 4. Native deterministic pixel preview + full execution (0 AI calls)
+    var sketch = try Surface(width: 48, height: 48, depth: .u8, fill: Pixel(0.92, 0.90, 0.84, 1.0))
+    for y in 6..<42 {
+      for x in 6..<42 {
+        let dx = Double(x - 24), dy = Double(y - 24)
+        let r = sqrt(dx * dx + dy * dy)
+        if abs(r - 12.0) < 1.5 || abs(r - 6.0) < 1.2 {
+          sketch.setPixel(x: x, y: y, Pixel(0.12, 0.14, 0.24, 1.0))
+        }
+      }
+    }
+    let vgPrev = try AxonVirtualMachine.renderPreview(program: progVG, on: sketch, maxSide: 48)
+    let lsdPrev = try AxonVirtualMachine.renderPreview(program: progLSD, on: sketch, maxSide: 48)
+    #expect(vgPrev.width == 48 && lsdPrev.width == 48)
+
+    // Full multi-Axon workflow execution transforms pixels cleanly
+    let (multiOut, report) = try FlowchartExecutor.execute(graph: graph, on: sketch)
+    #expect(report.changedPixels > 1000)
+    #expect(report.meanAbsDelta > 0.15)
+    #expect(multiOut.width == 48)
+
+    // Optional visual inspection dump when AXON_DUMP_DIR is set (never runs in CI)
+    if let dumpDir = ProcessInfo.processInfo.environment["AXON_DUMP_DIR"],
+       let nsImg = NSImage(contentsOfFile: "/Users/johnczlonka/Developer/notadobe/starrynight-original pen.png"),
+       let cg = nsImg.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+      try FileManager.default.createDirectory(atPath: dumpDir, withIntermediateDirectories: true)
+      let w = cg.width, h = cg.height
+      var rgba = [UInt8](repeating: 255, count: w * h * 4)
+      let ctx = CGContext(
+        data: &rgba, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+      )!
+      ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+      var rawSurf = try Surface(width: w, height: h, depth: .u8, fill: .clear)
+      for y in 0..<h {
+        let row = y * w * 4
+        for x in 0..<w {
+          let o = row + x * 4
+          rawSurf.setPixel(x: x, y: y, Pixel(Float(rgba[o]) / 255, Float(rgba[o + 1]) / 255, Float(rgba[o + 2]) / 255, 1.0))
+        }
+      }
+      func writePNG(_ surf: Surface, _ name: String) throws {
+        guard let outImg = WorkflowFlowchartController.surfaceToNSImage(surf),
+              let tiff = outImg.tiffRepresentation,
+              let rep = NSBitmapImageRep(data: tiff),
+              let png = rep.representation(using: .png, properties: [:])
+        else { return }
+        try png.write(to: URL(fileURLWithPath: dumpDir).appendingPathComponent(name))
+      }
+      let t0 = Date()
+      let vg = try AxonVirtualMachine.renderPreview(program: progVG, on: rawSurf, maxSide: 900)
+      let t1 = Date()
+      let lsdDirect = try AxonVirtualMachine.renderPreview(program: progLSD, on: rawSurf, maxSide: 900)
+      let lsdAfterVG = try AxonVirtualMachine.renderPreview(program: progLSD, on: vg, maxSide: 900)
+      let lsdMultiOnVG = try FlowchartExecutor.execute(graph: graph, on: vg).0
+      let hybrid = try AxonVirtualMachine.renderPreview(program: progHybrid, on: rawSurf, maxSide: 900)
+      try writePNG(vg, "01_van_gogh.png")
+      try writePNG(lsdDirect, "02_van_gogh_lsd_direct.png")
+      try writePNG(lsdAfterVG, "03_van_gogh_lsd_after_vg.png")
+      try writePNG(lsdMultiOnVG, "04_multi_axon_after_vg.png")
+      try writePNG(hybrid, "05_van_gogh_giger.png")
+      print("AXON_RENDER_MS: \(Int(t1.timeIntervalSince(t0) * 1000))ms")
+    }
   }
 }

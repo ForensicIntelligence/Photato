@@ -52,6 +52,10 @@ enum PhotatoFlowchartPrefs {
   }
   var aiPromptText: String = ""
   var isRefiningWithCloudAI = false
+  var isCreatingAxon = false
+  var pendingAxon: AxonProgram?
+  var pendingAxonPreview: NSImage?
+  var selectedAxonPreview: NSImage?
   let voiceDictator = WorkflowVoiceDictator()
   var showFirstTimePrompt: Bool
   var walkthroughCaption: String?
@@ -74,10 +78,21 @@ enum PhotatoFlowchartPrefs {
   }
 
   /// Rebuilds the live flowchart graph in real time as the user types or speaks a description.
+  /// When an out-of-band artistic/procedural request is detected (`AxonSynthesizer.requiresAxon`),
+  /// preserves existing workflow nodes (including prior Axons) so the user can compile & add a new Axon step.
   func applyAIPromptLive(_ text: String) {
     aiPromptText = text
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return }
+    let lower = trimmed.lowercased()
+    let hasExistingAxon = graph.nodes.contains { $0.kind == .axon }
+    let artisticPrefix = lower.hasPrefix("make ") || lower.hasPrefix("turn ")
+      || lower.hasPrefix("change ") || lower.hasPrefix("paint ")
+      || lower.hasPrefix("style ") || lower.hasPrefix("render ")
+    if AxonSynthesizer.requiresAxon(for: trimmed) || hasExistingAxon || artisticPrefix {
+      statusText = "Click 'Create Axon' to derive compiled algorithm and live Preview (0 AI calls on run)."
+      return
+    }
     let plan = AIWorkflowPlanner.planLocal(from: trimmed)
     graph = plan.graph
     completedNodeIDs = []
@@ -86,6 +101,180 @@ enum PhotatoFlowchartPrefs {
       selectedPort = FlowPortSelection(nodeID: lastNonOutput.id, isOutput: true)
     }
     statusText = plan.explanation
+  }
+
+  /// Derives a self-contained compiled `AxonProgram` ONCE using configured AI Settings (or local AI compiler),
+  /// stores ONLY the compiled algorithm (NEVER the prompt), and renders a real live Preview on the active image.
+  func createAxonFromPrompt(storeProvider: () -> EditorStore?) async {
+    let request = aiPromptText.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !request.isEmpty, !isCreatingAxon else { return }
+    isCreatingAxon = true
+    defer { isCreatingAxon = false }
+
+    let program: AxonProgram
+    if let conn = OpenRouterPreferences.shared.textWorkflowConnection() {
+      statusText = "Axon deriving compiled algorithm once via \(conn.providerName) (\(conn.model))…"
+      if let cloudProg = await WorkflowCloudAIBuilder.deriveAxonWithConfiguredAI(request: request, connection: conn) {
+        program = cloudProg
+      } else {
+        program = AxonSynthesizer.deriveLocal(from: request)
+      }
+    } else {
+      statusText = "Axon deriving compiled algorithm once via Axon Local AI Compiler…"
+      program = AxonSynthesizer.deriveLocal(from: request)
+    }
+
+    pendingAxon = program
+    pendingAxonPreview = renderAxonPreviewImage(program: program, strength: 1.0, storeProvider: storeProvider)
+    let shortHash = String(program.algorithmHash.prefix(8))
+    statusText = "Axon compiled once: \(program.algorithmName) (\(program.ops.count) ops, #\(shortHash)) · Preview ready. Click '+ Add to Workflow'."
+  }
+
+  /// Inserts the compiled pending Axon object into the flowchart (multiple Axons supported per workflow!).
+  func addPendingAxonToWorkflow() {
+    guard let prog = pendingAxon else { return }
+    let node = graph.insertAxonNode(program: prog)
+    selectedNodeID = node.id
+    selectedPort = FlowPortSelection(nodeID: node.id, isOutput: true)
+    selectedAxonPreview = pendingAxonPreview
+    pendingAxon = nil
+    pendingAxonPreview = nil
+    completedNodeIDs = []
+    let axonCount = graph.nodes.filter { $0.kind == .axon }.count
+    statusText = "Added Axon '\(prog.algorithmName)' to workflow (\(axonCount) Axon step\(axonCount == 1 ? "" : "s") · 0 AI calls on run)."
+  }
+
+  func dismissPendingAxon() {
+    pendingAxon = nil
+    pendingAxonPreview = nil
+  }
+
+  func refreshSelectedAxonPreview(storeProvider: () -> EditorStore?) {
+    guard let selID = selectedNodeID,
+          let node = graph.nodes.first(where: { $0.id == selID }),
+          node.kind == .axon,
+          let prog = node.axonProgram
+    else {
+      selectedAxonPreview = nil
+      return
+    }
+    let resolved = graph.resolvedParameters(for: node.id)
+    let strength = resolved["strength"] ?? node.params["strength"] ?? 1.0
+    selectedAxonPreview = renderAxonPreviewImage(program: prog, strength: strength, storeProvider: storeProvider)
+  }
+
+  /// Runs ONLY the currently selected compiled Axon node natively on the active document (0 AI calls).
+  func runSelectedAxonLive(on storeProvider: () -> EditorStore?) async {
+    guard !isRunning else { return }
+    guard let selID = selectedNodeID,
+          let node = graph.nodes.first(where: { $0.id == selID }),
+          node.kind == .axon,
+          let prog = node.axonProgram
+    else { return }
+    guard let store = storeProvider() else {
+      statusText = "Open a document to run the Axon step."
+      return
+    }
+    let sourceSurface: Surface
+    let targetLayerID: UUID?
+    if let layer = store.activeLayer, case .raster(let s) = layer.content {
+      sourceSurface = s
+      targetLayerID = layer.id
+    } else if let rendered = try? Renderer.composite(store.document) {
+      sourceSurface = rendered
+      targetLayerID = nil
+    } else {
+      return
+    }
+
+    isRunning = true
+    activeRunningNodeID = node.id
+    let resolved = graph.resolvedParameters(for: node.id)
+    let strength = resolved["strength"] ?? node.params["strength"] ?? 1.0
+    let resultSurface = await Task.detached(priority: .userInitiated) {
+      try? AxonVirtualMachine.execute(program: prog, on: sourceSurface, strengthOverride: strength)
+    }.value
+    activeRunningNodeID = nil
+    if let resultSurface {
+      completedNodeIDs.insert(node.id)
+      let actionTitle = "Axon: \(prog.algorithmName)"
+      store.performGeometry(label: actionTitle) { doc in
+        var updated = doc
+        if let lid = targetLayerID, let idx = updated.layers.firstIndex(where: { $0.id == lid }) {
+          updated.layers[idx].content = .raster(resultSurface)
+        } else {
+          let stamped = Layer(name: actionTitle, content: .raster(resultSurface))
+          updated.layers.append(stamped)
+          updated.activeLayerID = stamped.id
+        }
+        return .preparedAction(.init(source: doc, result: updated, title: actionTitle))
+      }
+      statusText = "Executed compiled Axon '\(prog.algorithmName)' natively (0 AI calls)."
+      store.status = "Axon applied: \(prog.algorithmName)"
+    } else {
+      statusText = "Axon execution failed."
+    }
+    isRunning = false
+  }
+
+  private func renderAxonPreviewImage(
+    program: AxonProgram,
+    strength: Double,
+    storeProvider: () -> EditorStore?
+  ) -> NSImage? {
+    let sourceSurface: Surface
+    if let store = storeProvider() {
+      if let layer = store.activeLayer, case .raster(let s) = layer.content {
+        sourceSurface = s
+      } else if let rendered = try? Renderer.composite(store.document) {
+        sourceSurface = rendered
+      } else {
+        return nil
+      }
+    } else {
+      return nil
+    }
+    guard let previewSurface = try? AxonVirtualMachine.renderPreview(
+      program: program,
+      on: sourceSurface,
+      strengthOverride: strength,
+      maxSide: 360
+    ) else { return nil }
+    return Self.surfaceToNSImage(previewSurface)
+  }
+
+  static func surfaceToNSImage(_ surface: Surface) -> NSImage? {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return nil }
+    var rgba = [UInt8](repeating: 255, count: w * h * 4)
+    for y in 0..<h {
+      let row = y * w * 4
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let o = row + x * 4
+        rgba[o] = UInt8(min(255, max(0, Int((p.r * 255.0).rounded()))))
+        rgba[o + 1] = UInt8(min(255, max(0, Int((p.g * 255.0).rounded()))))
+        rgba[o + 2] = UInt8(min(255, max(0, Int((p.b * 255.0).rounded()))))
+        rgba[o + 3] = UInt8(min(255, max(0, Int((p.a * 255.0).rounded()))))
+      }
+    }
+    let data = Data(rgba)
+    guard let provider = CGDataProvider(data: data as CFData),
+          let cg = CGImage(
+            width: w,
+            height: h,
+            bitsPerComponent: 8,
+            bitsPerPixel: 32,
+            bytesPerRow: w * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
+            provider: provider,
+            decode: nil,
+            shouldInterpolate: true,
+            intent: .defaultIntent
+          )
+    else { return nil }
+    return NSImage(cgImage: cg, size: NSSize(width: w, height: h))
   }
 
   /// Optionally refines the typed/spoken workflow using the configured app AI Settings (`OpenRouterPreferences`).
@@ -282,7 +471,10 @@ enum PhotatoFlowchartPrefs {
     activeRunningNodeID = nil
 
     do {
-      let (resultSurface, report) = try FlowchartExecutor.execute(graph: graph, on: sourceSurface)
+      let currentGraph = graph
+      let (resultSurface, report) = try await Task.detached(priority: .userInitiated) {
+        try FlowchartExecutor.execute(graph: currentGraph, on: sourceSurface)
+      }.value
       let actionTitle = "Workflow Flowchart: \(graph.name)"
       store.performGeometry(label: actionTitle) { doc in
         var updated = doc
@@ -454,7 +646,7 @@ struct WorkflowFlowchartStudioView: View {
           .foregroundStyle(.white)
 
         TextField(
-          "Type a workflow in plain English (builds live): e.g. 'soft glow blur 2, variable contrast 45, vivid colors, sharpen'",
+          "Describe a workflow or custom Axon style: e.g. 'Make this look like Van Gogh' or 'soft glow blur 2, vivid colors'",
           text: Binding(
             get: { controller.aiPromptText },
             set: { controller.applyAIPromptLive($0) }
@@ -463,8 +655,33 @@ struct WorkflowFlowchartStudioView: View {
         .textFieldStyle(.roundedBorder)
         .font(.system(size: 12))
         .onSubmit {
-          Task { await controller.refineWithCloudAI() }
+          if AxonSynthesizer.requiresAxon(for: controller.aiPromptText) {
+            if resolveStore() == nil { ensureDemoDocument() }
+            Task { await controller.createAxonFromPrompt(storeProvider: resolveStore) }
+          } else {
+            Task { await controller.refineWithCloudAI() }
+          }
         }
+
+        // Axon Compiled Algorithm Creator (derives code once, shows live Preview, never stores prompt!)
+        Button {
+          if resolveStore() == nil { ensureDemoDocument() }
+          Task { await controller.createAxonFromPrompt(storeProvider: resolveStore) }
+        } label: {
+          Label(
+            controller.isCreatingAxon ? "Compiling Axon…" : "Create Axon",
+            systemImage: "cpu.fill"
+          )
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(
+          AxonSynthesizer.requiresAxon(for: controller.aiPromptText)
+            ? Color(red: 0.78, green: 0.24, blue: 0.90)
+            : Color(red: 0.44, green: 0.26, blue: 0.62)
+        )
+        .controlSize(.small)
+        .disabled(controller.aiPromptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || controller.isCreatingAxon)
+        .help("Derive a compiled algorithmic Axon step once via AI, inspect its live Preview & kernel code, and add it to the workflow.")
 
         // Voice Microphone Button (STRICT lazy permissions: requests mic/speech ONLY when clicked!)
         Button {
@@ -661,6 +878,9 @@ struct WorkflowFlowchartStudioView: View {
         } else if node.kind.hasInputPort {
           controller.selectedPort = FlowPortSelection(nodeID: node.id, isOutput: false)
         }
+        if node.kind == .axon {
+          controller.refreshSelectedAxonPreview(storeProvider: resolveStore)
+        }
       }
       .gesture(
         DragGesture()
@@ -703,6 +923,17 @@ struct WorkflowFlowchartStudioView: View {
   private var inspectorSidebar: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 14) {
+        if let pending = controller.pendingAxon {
+          axonPreviewCard(
+            title: "AXON COMPILED STEP (PREVIEW)",
+            program: pending,
+            previewImage: controller.pendingAxonPreview,
+            isPending: true,
+            strengthBinding: nil
+          )
+          Divider().overlay(Color.white.opacity(0.10))
+        }
+
         if controller.suggestionsEnabled {
           VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -766,20 +997,47 @@ struct WorkflowFlowchartStudioView: View {
               .font(.system(size: 13, weight: .bold))
               .foregroundStyle(.white)
 
-            if node.kind == .variable {
+            if node.kind == .axon, let prog = node.axonProgram {
+              axonPreviewCard(
+                title: "COMPILED AXON NODE",
+                program: prog,
+                previewImage: controller.selectedAxonPreview,
+                isPending: false,
+                strengthBinding: Binding(
+                  get: {
+                    controller.graph.nodes.first(where: { $0.id == selID })?.params["strength"] ?? 1.0
+                  },
+                  set: { newVal in
+                    if let i = controller.graph.nodes.firstIndex(where: { $0.id == selID }) {
+                      controller.graph.nodes[i].params["strength"] = newVal
+                      controller.refreshSelectedAxonPreview(storeProvider: resolveStore)
+                    }
+                  }
+                )
+              )
+            } else if node.kind == .variable {
               TextField("Variable Name", text: Binding(
-                get: { controller.graph.nodes[idx].variableName ?? "var_1" },
-                set: { controller.graph.nodes[idx].variableName = $0; controller.graph.nodes[idx].title = "Variable: \($0)" }
+                get: { controller.graph.nodes.first(where: { $0.id == selID })?.variableName ?? "var_1" },
+                set: { newName in
+                  if let i = controller.graph.nodes.firstIndex(where: { $0.id == selID }) {
+                    controller.graph.nodes[i].variableName = newName
+                    controller.graph.nodes[i].title = "Variable: \(newName)"
+                  }
+                }
               ))
               .textFieldStyle(.roundedBorder)
               HStack {
                 Text("Value:")
                   .font(.system(size: 11))
                 Slider(value: Binding(
-                  get: { controller.graph.nodes[idx].variableValue ?? 38.0 },
-                  set: { controller.graph.nodes[idx].variableValue = $0 }
+                  get: { controller.graph.nodes.first(where: { $0.id == selID })?.variableValue ?? 38.0 },
+                  set: { newVal in
+                    if let i = controller.graph.nodes.firstIndex(where: { $0.id == selID }) {
+                      controller.graph.nodes[i].variableValue = newVal
+                    }
+                  }
                 ), in: -100...100)
-                Text(String(format: "%.0f", controller.graph.nodes[idx].variableValue ?? 38.0))
+                Text(String(format: "%.0f", controller.graph.nodes.first(where: { $0.id == selID })?.variableValue ?? 38.0))
                   .font(.system(size: 11, design: .monospaced))
                   .frame(width: 34, alignment: .trailing)
               }
@@ -791,11 +1049,15 @@ struct WorkflowFlowchartStudioView: View {
                     .foregroundStyle(Color(white: 0.78))
                   Spacer()
                   Slider(value: Binding(
-                    get: { controller.graph.nodes[idx].params[key] ?? 0 },
-                    set: { controller.graph.nodes[idx].params[key] = $0 }
+                    get: { controller.graph.nodes.first(where: { $0.id == selID })?.params[key] ?? 0 },
+                    set: { newVal in
+                      if let i = controller.graph.nodes.firstIndex(where: { $0.id == selID }) {
+                        controller.graph.nodes[i].params[key] = newVal
+                      }
+                    }
                   ), in: key == "radius" ? 0.5...20 : (key == "gamma" ? 0.2...3.0 : -100...255))
                   .frame(width: 110)
-                  Text(String(format: "%.1f", controller.graph.nodes[idx].params[key] ?? 0))
+                  Text(String(format: "%.1f", controller.graph.nodes.first(where: { $0.id == selID })?.params[key] ?? 0))
                     .font(.system(size: 10.5, design: .monospaced))
                     .frame(width: 40, alignment: .trailing)
                 }
@@ -816,8 +1078,116 @@ struct WorkflowFlowchartStudioView: View {
       }
       .padding(14)
     }
-    .frame(width: 285)
+    .frame(width: 325)
     .background(Color(red: 0.10, green: 0.12, blue: 0.165))
+  }
+
+  private func axonPreviewCard(
+    title: String,
+    program: AxonProgram,
+    previewImage: NSImage?,
+    isPending: Bool,
+    strengthBinding: Binding<Double>?
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 6) {
+        Image(systemName: "cpu.fill")
+          .foregroundStyle(Color(red: 0.88, green: 0.36, blue: 0.98))
+        Text(title)
+          .font(.system(size: 10.5, weight: .bold))
+          .tracking(0.6)
+          .foregroundStyle(Color(red: 0.94, green: 0.72, blue: 1.0))
+      }
+
+      Text(program.algorithmName)
+        .font(.system(size: 12.5, weight: .bold))
+        .foregroundStyle(.white)
+        .lineLimit(1)
+
+      Text("Compiled once by \(program.compiledBy) · #\(program.algorithmHash.prefix(8)) · 0 AI calls on run")
+        .font(.system(size: 9.5, design: .monospaced))
+        .foregroundStyle(Color(white: 0.68))
+
+      if let img = previewImage {
+        Image(nsImage: img)
+          .resizable()
+          .aspectRatio(contentMode: .fit)
+          .frame(maxWidth: .infinity, maxHeight: 205)
+          .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
+          .clipShape(RoundedRectangle(cornerRadius: 8))
+          .overlay(
+            RoundedRectangle(cornerRadius: 8)
+              .stroke(Color(red: 0.84, green: 0.34, blue: 0.96).opacity(0.65), lineWidth: 1.5)
+          )
+      } else {
+        Text("Open an image to see the live Axon Preview.")
+          .font(.system(size: 10.5))
+          .foregroundStyle(Color(white: 0.58))
+      }
+
+      if let strengthBinding {
+        HStack {
+          Text("Strength")
+            .font(.system(size: 11))
+            .foregroundStyle(Color(white: 0.78))
+          Slider(value: strengthBinding, in: 0.0...1.0)
+          Text(String(format: "%.0f%%", strengthBinding.wrappedValue * 100))
+            .font(.system(size: 10.5, design: .monospaced))
+            .frame(width: 38, alignment: .trailing)
+        }
+      }
+
+      VStack(alignment: .leading, spacing: 3) {
+        Text("COMPILED ALGORITHM (NO PROMPT STORED)")
+          .font(.system(size: 9, weight: .bold))
+          .foregroundStyle(Color(white: 0.60))
+        ScrollView {
+          Text(program.algorithmSource)
+            .font(.system(size: 9.5, design: .monospaced))
+            .foregroundStyle(Color(red: 0.76, green: 0.92, blue: 1.0))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .textSelection(.enabled)
+        }
+        .frame(height: 92)
+        .padding(7)
+        .background(Color(red: 0.06, green: 0.075, blue: 0.11), in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.10), lineWidth: 1))
+      }
+
+      if isPending {
+        HStack(spacing: 8) {
+          Button {
+            controller.addPendingAxonToWorkflow()
+          } label: {
+            Label("Add to Workflow", systemImage: "plus.circle.fill")
+              .frame(maxWidth: .infinity)
+          }
+          .buttonStyle(.borderedProminent)
+          .tint(Color(red: 0.78, green: 0.24, blue: 0.90))
+          .controlSize(.small)
+
+          Button("Dismiss") {
+            controller.dismissPendingAxon()
+          }
+          .buttonStyle(.bordered)
+          .controlSize(.small)
+        }
+      } else {
+        Button {
+          if resolveStore() == nil { ensureDemoDocument() }
+          Task { await controller.runSelectedAxonLive(on: resolveStore) }
+        } label: {
+          Label("Run This Axon Only", systemImage: "play.circle.fill")
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(controller.isRunning)
+      }
+    }
+    .padding(10)
+    .background(Color(red: 0.145, green: 0.125, blue: 0.21), in: RoundedRectangle(cornerRadius: 10))
+    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(red: 0.84, green: 0.34, blue: 0.96).opacity(0.42), lineWidth: 1))
   }
 
   private func categoryColor(_ cat: FlowNodeCategory) -> Color {
@@ -827,11 +1197,15 @@ struct WorkflowFlowchartStudioView: View {
     case .adjust: return Color(red: 0.62, green: 0.48, blue: 0.98)
     case .filter: return Color(red: 0.22, green: 0.80, blue: 0.68)
     case .layerAI: return Color(red: 0.96, green: 0.44, blue: 0.58)
+    case .axon: return Color(red: 0.88, green: 0.34, blue: 0.98)
     case .output: return Color(red: 0.28, green: 0.84, blue: 0.46)
     }
   }
 
   private func nodeSummary(_ node: FlowNode) -> String {
+    if node.kind == .axon, let prog = node.axonProgram {
+      return "\(prog.ops.count) ops · #\(prog.algorithmHash.prefix(6))"
+    }
     if node.kind == .variable {
       return "\(node.variableName ?? "var") = \(String(format: "%.1f", node.variableValue ?? 0))"
     }
@@ -885,14 +1259,14 @@ struct WorkflowFlowchartStudioView: View {
     )
     let host = NSHostingController(rootView: view)
     let win = PhotatoWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 1120, height: 680),
+      contentRect: NSRect(x: 0, y: 0, width: 1180, height: 700),
       styleMask: [.titled, .closable, .resizable, .miniaturizable],
       backing: .buffered,
       defer: false
     )
     win.title = "Workflow Flowchart Builder"
     win.contentViewController = host
-    win.setContentSize(NSSize(width: 1120, height: 680))
+    win.setContentSize(NSSize(width: 1180, height: 700))
     win.center()
     win.isReleasedWhenClosed = false
     workflowFlowchartWindow = win

@@ -199,4 +199,49 @@ enum WorkflowCloudAIBuilder {
       return nil
     }
   }
+
+  /// Derives compiled Axon Kernel DSL code ONCE using the app's configured AI Settings.
+  /// Returns `nil` if unconfigured or unreachable so callers fall back cleanly to `AxonSynthesizer.deriveLocal`.
+  static func deriveAxonWithConfiguredAI(
+    request: String,
+    connection: (baseURL: URL, key: String, model: String, providerName: String)
+  ) async -> AxonProgram? {
+    let endpoint = connection.baseURL.appendingPathComponent("chat/completions")
+    var req = URLRequest(url: endpoint)
+    req.httpMethod = "POST"
+    req.timeoutInterval = 20
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.setValue("Bearer \(connection.key)", forHTTPHeaderField: "Authorization")
+    req.setValue("https://forensicintelligence.github.io/Photato/", forHTTPHeaderField: "HTTP-Referer")
+    req.setValue("Photato Axon Compiler", forHTTPHeaderField: "X-Title")
+
+    let body: [String: Any] = [
+      "model": connection.model,
+      "temperature": 0.25,
+      "messages": [
+        ["role": "system", "content": AxonSynthesizer.cloudDSLSystemPrompt],
+        ["role": "user", "content": request],
+      ],
+    ]
+    guard let encoded = try? JSONSerialization.data(withJSONObject: body) else { return nil }
+    req.httpBody = encoded
+
+    do {
+      let (data, resp) = try await URLSession.shared.data(for: req)
+      guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
+            let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let choices = root["choices"] as? [[String: Any]],
+            let message = choices.first?["message"] as? [String: Any],
+            let content = message["content"] as? String else {
+        return nil
+      }
+      return AxonCompiler.compile(
+        source: content,
+        fallbackName: "Axon_CloudAI_Kernel",
+        compiledBy: "\(connection.providerName) (\(connection.model))"
+      )
+    } catch {
+      return nil
+    }
+  }
 }

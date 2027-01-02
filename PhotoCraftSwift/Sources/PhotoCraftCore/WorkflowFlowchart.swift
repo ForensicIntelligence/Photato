@@ -8,6 +8,7 @@ public enum FlowNodeCategory: String, Codable, Equatable, Sendable {
   case adjust = "Adjust"
   case filter = "Filter"
   case layerAI = "Layer / AI"
+  case axon = "Axon"
   case output = "Output"
 }
 
@@ -24,6 +25,7 @@ public enum FlowNodeKind: String, Codable, CaseIterable, Equatable, Sendable {
   case invert
   case desaturate
   case removeBackground
+  case axon
   case commitOutput
   case exportScript
 
@@ -34,6 +36,7 @@ public enum FlowNodeKind: String, Codable, CaseIterable, Equatable, Sendable {
     case .brightnessContrast, .hueSaturation, .levels, .invert, .desaturate: return .adjust
     case .gaussianBlur, .unsharpMask, .reduceNoise: return .filter
     case .duplicateLayer, .removeBackground: return .layerAI
+    case .axon: return .axon
     case .commitOutput, .exportScript: return .output
     }
   }
@@ -52,6 +55,7 @@ public enum FlowNodeKind: String, Codable, CaseIterable, Equatable, Sendable {
     case .invert: return "Invert"
     case .desaturate: return "Desaturate"
     case .removeBackground: return "Remove Background (AI)"
+    case .axon: return "Axon Algorithm"
     case .commitOutput: return "Commit to Canvas"
     case .exportScript: return "Export Script (.jsx)"
     }
@@ -73,6 +77,7 @@ public enum FlowNodeKind: String, Codable, CaseIterable, Equatable, Sendable {
     case .levels: return ["black": 12.0, "gamma": 1.12, "white": 240.0]
     case .unsharpMask: return ["amount": 85.0, "radius": 1.6]
     case .reduceNoise: return ["strength": 5.0]
+    case .axon: return ["strength": 1.0]
     default: return [:]
     }
   }
@@ -85,6 +90,7 @@ public enum FlowNodeKind: String, Codable, CaseIterable, Equatable, Sendable {
     case .levels: return "gamma"
     case .unsharpMask: return "amount"
     case .reduceNoise: return "strength"
+    case .axon: return "strength"
     default: return nil
     }
   }
@@ -99,6 +105,8 @@ public struct FlowNode: Identifiable, Codable, Equatable, Sendable {
   public var params: [String: Double]
   public var variableName: String?
   public var variableValue: Double?
+  /// Self-contained compiled Axon algorithm (DSL source + bytecode + hash). Never stores the user prompt.
+  public var axonProgram: AxonProgram?
 
   public init(
     id: UUID = UUID(),
@@ -108,16 +116,18 @@ public struct FlowNode: Identifiable, Codable, Equatable, Sendable {
     y: Double,
     params: [String: Double]? = nil,
     variableName: String? = nil,
-    variableValue: Double? = nil
+    variableValue: Double? = nil,
+    axonProgram: AxonProgram? = nil
   ) {
     self.id = id
     self.kind = kind
-    self.title = title ?? kind.defaultTitle
+    self.title = title ?? axonProgram?.algorithmName ?? kind.defaultTitle
     self.x = x
     self.y = y
     self.params = params ?? kind.defaultParams
     self.variableName = variableName ?? (kind == .variable ? "contrast_boost" : nil)
     self.variableValue = variableValue ?? (kind == .variable ? 38.0 : nil)
+    self.axonProgram = axonProgram ?? (kind == .axon ? AxonSynthesizer.deriveLocal(from: "oil impasto") : nil)
   }
 }
 
@@ -305,9 +315,64 @@ public struct WorkflowFlowchartGraph: Codable, Equatable, Sendable {
         rec.record(command: "adj.desaturate", label: node.title)
       case .removeBackground:
         rec.record(command: "ai.remove_background", label: node.title)
+      case .axon:
+        var axonParams = strParams
+        if let prog = node.axonProgram {
+          axonParams["algorithm"] = prog.algorithmName
+          axonParams["hash"] = prog.algorithmHash
+        }
+        rec.record(command: "axon.execute", label: node.title, params: axonParams)
       }
     }
     return rec
+  }
+
+  /// Inserts a compiled `AxonProgram` as a separate `.axon` step into the current workflow.
+  /// Supports multiple independent Axon nodes in the same workflow!
+  @discardableResult
+  public mutating func insertAxonNode(program: AxonProgram) -> FlowNode {
+    if nodes.isEmpty {
+      let src = FlowNode(kind: .activeImage, title: "Active Image", x: 36, y: 120)
+      nodes.append(src)
+    }
+    let commitIdx = nodes.firstIndex { $0.kind == .commitOutput }
+    let existingTailID: UUID = {
+      if let cIdx = commitIdx {
+        let cid = nodes[cIdx].id
+        if let incoming = edges.last(where: { $0.toNodeID == cid }) {
+          return incoming.fromNodeID
+        }
+      }
+      return nodes.last(where: { $0.kind.hasOutputPort && $0.kind != .variable })?.id ?? nodes[0].id
+    }()
+
+    let prevNode = nodes.first(where: { $0.id == existingTailID }) ?? nodes[0]
+    let axonCount = nodes.filter { $0.kind == .axon }.count
+    let nx = prevNode.x + 216.0
+    let ny = (axonCount % 2 == 0) ? 120.0 : 168.0
+    let axonNode = FlowNode(
+      kind: .axon,
+      title: "Axon: \(program.algorithmName)",
+      x: nx,
+      y: ny,
+      params: ["strength": 1.0],
+      axonProgram: program
+    )
+    nodes.append(axonNode)
+
+    if let cIdx = commitIdx {
+      let cid = nodes[cIdx].id
+      edges.removeAll { $0.fromNodeID == existingTailID && $0.toNodeID == cid }
+      _ = connect(from: existingTailID, to: axonNode.id)
+      nodes[cIdx].x = max(nodes[cIdx].x, nx + 216.0)
+      _ = connect(from: axonNode.id, to: cid)
+    } else {
+      _ = connect(from: existingTailID, to: axonNode.id)
+      let commit = FlowNode(kind: .commitOutput, title: "Commit to Canvas", x: nx + 216.0, y: 120.0)
+      nodes.append(commit)
+      _ = connect(from: axonNode.id, to: commit.id)
+    }
+    return axonNode
   }
 
   /// Builds the complete showcase walkthrough graph featuring a live Variable (`contrast_boost`)
@@ -411,10 +476,10 @@ public enum FlowchartSuggester {
         FlowPathSuggestion(kind: .unsharpMask, reason: "Add final edge crispness before output", confidencePct: 90, isDownstream: true),
         FlowPathSuggestion(kind: .exportScript, reason: "Export this complete pipeline to .jsx / Python / curl", confidencePct: 85, isDownstream: true),
       ]
-    case .unsharpMask, .reduceNoise, .invert, .desaturate, .removeBackground:
+    case .unsharpMask, .reduceNoise, .invert, .desaturate, .removeBackground, .axon:
       return [
         FlowPathSuggestion(kind: .commitOutput, reason: "Commit processed pixels onto the active document", confidencePct: 96, isDownstream: true),
-        FlowPathSuggestion(kind: .brightnessContrast, reason: "Add final contrast/exposure polish", confidencePct: 89, isDownstream: true),
+        FlowPathSuggestion(kind: .axon, reason: "Chain a second compiled Axon algorithm after this step", confidencePct: 91, isDownstream: true),
         FlowPathSuggestion(kind: .exportScript, reason: "Export repeatable workflow script (.jsx / Python / curl)", confidencePct: 84, isDownstream: true),
       ]
     case .commitOutput, .exportScript:
@@ -583,6 +648,12 @@ public enum FlowchartExecutor {
         current = try mapPixels(current) { p in
           let dist = abs(p.r - corner.r) + abs(p.g - corner.g) + abs(p.b - corner.b)
           return Pixel(p.r, p.g, p.b, dist < 0.12 ? 0.0 : p.a)
+        }
+        executed.append(id)
+      case .axon:
+        if let program = node.axonProgram {
+          let s = params["strength"] ?? 1.0
+          current = try AxonVirtualMachine.execute(program: program, on: current, strengthOverride: s)
         }
         executed.append(id)
       }

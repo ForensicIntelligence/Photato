@@ -423,12 +423,12 @@ enum PhotatoHelpContent {
         "Choose Help › Copy Diagnostics Bundle to copy app version, build, macOS version, Metal GPU working set, memory footprint, and active document metadata to the clipboard with zero pixel data.",
         "If Photato ever exits unexpectedly with unsaved work, a non-blocking 'Restore Unsaved Documents' banner appears automatically across the top of the workspace on next launch. GitHub Releases updates compare both SemVer and Build number and can be toggled in Settings › Updates."
       ], related: ["history", "apple-silicon-performance", "help-reference"], lesson: "diagnostics-and-recovery", target: "Help > Copy Diagnostics Bundle"),
-    .init(id: "workflow-flowchart", category: "Photato", title: "Build visual actions with Workflow Flowchart & AI Workflow Builder",
-      keywords: "flowchart workflow node graph builder ai workflow builder voice microphone dictation smart suggestions top 3 variable animated walkthrough action jsx automation",
+    .init(id: "workflow-flowchart", category: "Photato", title: "Build visual actions with Workflow Flowchart, AI Builder & Axon Steps",
+      keywords: "axon compiled algorithm preview flowchart workflow node graph builder ai workflow builder voice microphone dictation smart suggestions top 3 variable animated walkthrough action jsx automation",
       steps: [
         "Choose Window › Workflow Flowchart… to open the interactive visual action builder. Drag nodes anywhere on the dot-grid canvas, or click an Output port and then an Input port to draw a smooth Bezier flow wire.",
-        "Use the optional AI Workflow Builder bar (toggleable off via the AI Builder switch) to type a plain-English workflow description that constructs connected nodes and live Variables in real time as you type, or click Refine AI to use your configured AI provider from Settings › AI (OpenRouter / OpenUncensored / Custom).",
-        "Click the Voice Microphone button for full hands-free voice dictation and live voice commands ('run workflow', 'clear workflow', 'export script', 'stop listening'). Microphone and Speech Recognition permissions are never requested until you explicitly click Voice.",
+        "Use the optional AI Workflow Builder bar (toggleable off via AI Builder) to type a plain-English workflow description that constructs connected nodes and live Variables in real time, or click Voice for hands-free dictation and commands (permissions are never requested until you click Voice).",
+        "Need an effect beyond standard Action steps (for example 'Make this look like Van Gogh', 'Make this look like Van Gogh on LSD', or 'Van Gogh and Giger')? Click Create Axon to derive compiled pixel-processing kernel code ONCE via your app AI Settings (or Local AI Compiler), inspect the live Preview and compiled Axon code (no prompt is ever stored), click + Add to Workflow, and stack multiple independent Axon steps per workflow with 0 AI calls on run.",
         "Select any Output or Input port for toggle-able Top-3 Smart Path Suggestions, replay the First-Time Animated Walkthrough anytime, click Run Flow to apply as a single undoable edit (⌘Z), or click Copy .jsx to export runnable ExtendScript."
       ], related: ["workflow-macro-export", "automation", "scripting-and-plugins"], lesson: "build-workflow-flowchart", target: "Window > Workflow Flowchart…"),
   ]
