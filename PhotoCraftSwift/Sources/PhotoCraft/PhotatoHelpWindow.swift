@@ -223,12 +223,12 @@ enum PhotatoTourRoute: String, CaseIterable {
         topic: "drag-drop-formats"
       ),
       .init(
-        eyebrow: "BEYOND PHOTOSHOP · AXON COMPILED STEPS, FLOWCHART BUILDER & .PHOTATO-KIT",
+        eyebrow: "BEYOND PHOTOSHOP · SCRIPT & ACTION GUI, AXON STEPS & FLOWCHART BUILDER",
         icon: "sparkles.rectangle.stack",
-        title: "Axon Steps, AI Flowcharts, Sync & Protection",
+        title: "Script & Action Studio GUI, Axon & Flowcharts",
         instructions: [
-          "Open Window › Workflow Flowchart… to build repeatable actions with connected nodes, live Variables, toggle-able Top-3 Smart Path Suggestions, and the optional AI Workflow Builder (real-time typing + on-demand Voice Microphone whose permissions are requested only on click).",
-          "For styles beyond standard Action steps (like 'Make this look like Van Gogh' or 'Van Gogh and Giger'), click Create Axon to derive compiled pixel-processing algorithm code ONCE with a live Preview (storing ONLY the compiled algorithm, never the prompt, with 0 AI calls on run) and chain multiple Axons per workflow alongside .photato-kit sync."
+          "Open File › Scripts › Script & Action Studio… to run Photoshop Actions (.atn), ExtendScript (.jsx), Axon Kernel Scripts (.axon), and Flowchart Scripts (.flow.json) with an automatic live Parameter GUI (sliders, toggles, palette pickers, and live Preview) synced with editable code.",
+          "Open Window › Workflow Flowchart… to build node workflows with live Variables, Top-3 Smart Suggestions, optional AI Workflow Builder (typing + lazy Voice Mic), and Create Axon compiled steps (0 prompts stored, 0 AI calls on run) alongside .photato-kit sync."
         ],
         shortcuts: [
           .init(key: "Window›Flow", label: "Flowchart"),

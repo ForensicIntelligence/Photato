@@ -2,7 +2,14 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1111** · The 10 most recent entries, newest first.
+Source build **1112** · The 10 most recent entries, newest first.
+
+## 2027-01-01: Step 1112: Photato v1.3.0 Minor Feature Release (Unified 100% with Russet v1.3.0), Interactive Script & Action Runner Studio GUI (.atn, .jsx, .axon & .flow.json)
+
+Promoted **Photato `v1.3.0` (Universal Build `1112`)** and **Russet `v1.3.0` (Build `1112`)** to a unified minor release introducing the **Interactive Script & Action Runner Studio GUI**:
+- **Unified Script & Action Runner Studio (`ScriptActionStudio.swift`, `ScriptActionStudioWindow.swift`, `File > Scripts > Script & Action Studio…`):** Run Adobe Photoshop Actions (`.atn` and recorded library actions), Adobe ExtendScript (`.jsx` / `.js`), Photato/Russet compiled Axon Kernel scripts (`.axon`), and Workflow Flowchart scripts (`.flow.json`) from one visual studio window with category filter tabs (`All`, `Actions (.atn)`, `ExtendScript (.jsx)`, `Our Scripts (.axon / .flow)`), disk open/save, live code editor, live Preview thumbnail, and execution output console.
+- **Auto-Generated Parameter GUI (`ScriptParameterEngine`):** Automatically parses `// @param` directives, top-level ExtendScript `var`/`let`/`const` declarations, Axon Kernel DSL op arguments (including `Palette Mode` dropdowns), and Flowchart JSON `Variable` / node parameters into live native sliders, toggles, and dropdowns. Adjusting any control updates the script source and live Preview immediately before running on the active canvas as a single undoable step (`Cmd+Z`).
+- **100% Per-Commit Feature Parity with Russet `v1.3.0`:** Shipped identically across both repositories with updated Onboarding, Help Center, Workflow Guide, What's New (`Latest: v1.3.0 Build 1112`, `Previous: v1.2.0 Build 1111`), Dev Diaries, READMEs, and both GitHub Pages microsites (`docs/index.html`).
 
 ## 2027-01-01: Step 1111: Photato v1.2.0 Minor Feature Release (Unified 100% with Russet v1.2.0), Axon Compiled Algorithmic Workflow Steps, Multi-Axon Pipelines & Live Algorithm Previews
 

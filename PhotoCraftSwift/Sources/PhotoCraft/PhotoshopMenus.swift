@@ -564,6 +564,13 @@ import PhotoCraftCore
     flowchart.target = self
     flowchart.identifier = NSUserInterfaceItemIdentifier("Window > Workflow Flowchart…")
     documentWindowMenu?.addItem(flowchart)
+    let scriptStudio = NSMenuItem(title: "Script & Action Studio…", action: #selector(showScriptActionStudio), keyEquivalent: "")
+    scriptStudio.target = self
+    scriptStudio.identifier = NSUserInterfaceItemIdentifier("File > Scripts > Script & Action Studio…")
+    if let scriptsSub = main.item(withTitle: "File")?.submenu?.item(withTitle: "Scripts")?.submenu {
+      scriptsSub.insertItem(scriptStudio, at: 0)
+      scriptsSub.insertItem(.separator(), at: 1)
+    }
     let guideSettings = NSMenuItem(title: "Workflow Guide…", action: #selector(showWorkflowGuidePreferences),
       keyEquivalent: "")
     guideSettings.target = self

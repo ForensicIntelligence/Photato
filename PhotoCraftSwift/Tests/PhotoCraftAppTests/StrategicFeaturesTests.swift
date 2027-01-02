@@ -317,4 +317,50 @@ struct StrategicFeaturesTests {
       print("AXON_RENDER_MS: \(Int(t1.timeIntervalSince(t0) * 1000))ms")
     }
   }
+
+  @Test("Script & Action Runner Studio extracts & rewrites GUI parameters for .jsx, .atn, .axon, and .flow.json")
+  func scriptActionStudioAutoParamGUI() {
+    let items = ScriptStudioLibrary.builtInItems()
+    #expect(items.contains { $0.kind == .photoshopAction })
+    #expect(items.contains { $0.kind == .extendScript })
+    #expect(items.contains { $0.kind == .axonKernel })
+    #expect(items.contains { $0.kind == .workflowFlow })
+
+    // 1. ExtendScript @param + bool toggle extraction and rewriting
+    let mono = items.first { $0.id == "builtin.jsx.monochrome" }!
+    var params = ScriptParameterEngine.extractParameters(from: mono.source, kind: .extendScript)
+    #expect(params.contains { $0.key == "contrast" })
+    #expect(params.contains { $0.key == "invertOutput" })
+    if let i = params.firstIndex(where: { $0.key == "contrast" }) {
+      params[i].control = .slider(min: -50, max: 100, value: 77, step: 1)
+    }
+    if let j = params.firstIndex(where: { $0.key == "invertOutput" }) {
+      params[j].control = .toggle(value: true)
+    }
+    let rewrittenJSX = ScriptParameterEngine.applyParameters(params, to: mono.source, kind: .extendScript)
+    #expect(rewrittenJSX.contains("var contrast = 77;"))
+    #expect(rewrittenJSX.contains("var invertOutput = true;"))
+
+    // 2. Axon Kernel DSL parameter extraction, palette choice, and rewriting
+    let vg = items.first { $0.id == "builtin.axon.vangogh" }!
+    var axonParams = ScriptParameterEngine.extractParameters(from: vg.source, kind: .axonKernel)
+    #expect(axonParams.contains { $0.key == "mode" })
+    #expect(axonParams.contains { $0.key == "stroke_len" })
+    if let sIdx = axonParams.firstIndex(where: { $0.key == "stroke_len" }) {
+      axonParams[sIdx].control = .slider(min: 4, max: 28, value: 21.5, step: 0.5)
+    }
+    let rewrittenAxon = ScriptParameterEngine.applyParameters(axonParams, to: vg.source, kind: .axonKernel)
+    #expect(rewrittenAxon.contains("stroke_len=21.50"))
+    #expect(AxonCompiler.compile(source: rewrittenAxon) != nil)
+
+    // 3. Flowchart JSON Variable extraction and rewriting
+    let flow = items.first { $0.id == "builtin.flow.studio_glow" }!
+    var flowParams = ScriptParameterEngine.extractParameters(from: flow.source, kind: .workflowFlow)
+    #expect(flowParams.contains { $0.key == "var:contrast_boost" })
+    if let vIdx = flowParams.firstIndex(where: { $0.key == "var:contrast_boost" }) {
+      flowParams[vIdx].control = .slider(min: -100, max: 100, value: 68, step: 1)
+    }
+    let rewrittenFlow = ScriptParameterEngine.applyParameters(flowParams, to: flow.source, kind: .workflowFlow)
+    #expect(rewrittenFlow.contains("68"))
+  }
 }

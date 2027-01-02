@@ -15,8 +15,8 @@ enum PhotatoWhatsNew {
   static let suppressKey = "Photato.WhatsNew.DontShowAgain"
 
   static func currentBuildKey(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
-    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.2.0"
-    let build = (info["CFBundleVersion"] as? String) ?? "1111"
+    let short = (info["CFBundleShortVersionString"] as? String) ?? "1.3.0"
+    let build = (info["CFBundleVersion"] as? String) ?? "1112"
     return "\(short)-\(build)"
   }
 
@@ -46,26 +46,26 @@ enum PhotatoWhatsNew {
       WhatsNewSection(
         id: "current",
         badge: "LATEST BUILD",
-        versionTitle: "Photato v1.2.0 (Build 1111)",
-        subtitle: "Axon Compiled Algorithmic Workflow Steps, Multi-Axon Pipelines & Live Algorithm Previews",
+        versionTitle: "Photato v1.3.0 (Build 1112)",
+        subtitle: "Interactive Script & Action Runner Studio GUI (.atn, .jsx, .axon & .flow.json)",
         isCurrent: true,
         bullets: [
-          "Axon Compiled Algorithmic Workflow Steps (Window > Workflow Flowchart…): Request visual transformations beyond standard Action steps (e.g. 'Make this look like Van Gogh', 'Make this look like Van Gogh on LSD', or 'Van Gogh and Giger'). Click Create Axon to derive compiled pixel-processing kernel code ONCE using your app AI Settings (or Local AI Compiler), inspect the live Preview and compiled Axon Kernel DSL, and insert it as a standalone workflow element.",
-          "Compiled Algorithm Only (Zero Prompts Stored · 0 AI Calls on Run): An Axon object stores ONLY the derived algorithmic kernel code and deterministic bytecode, never your original prompt. Every preview tweak, strength adjustment, and workflow execution runs natively across all CPU cores with zero AI API calls.",
-          "Multiple Axon Steps per Workflow: Chain two or more independent compiled Axon nodes inside a single flowchart alongside standard Filters, Adjustments, and live Variables, with full single-undo (⌘Z) execution and live preview on selection.",
-          "100% Per-Commit Parity with Russet v1.2.0: Identical Axon Kernel DSL compiler, doubled-angle structure-tensor flow-field impasto & spectral interference VM, live preview studio, and Developer ID signed releases."
+          "Script & Action Runner Studio GUI (File > Scripts > Script & Action Studio… or Script GUI… in Workflow Flowchart): Run Adobe Photoshop Actions (.atn / recorded actions), Adobe ExtendScript (.jsx / .js), Photato/Russet Axon Kernel Scripts (.axon), and Workflow Flowchart Scripts (.flow.json) through one unified visual GUI.",
+          "Auto-Generated Live Parameter GUI: Automatically scans // @param directives, top-level JavaScript variables, Axon Kernel DSL op arguments, and Flowchart Variables to build live native sliders, toggles, and palette dropdowns that sync bidirectionally with the code editor and live Preview thumbnail.",
+          "Open, Tune, Preview, Save & Run: Load any .jsx, .js, .atn, .axon, or .flow.json from disk, tune parameters interactively with live Preview, execute in one undoable step (⌘Z) with timing/output logs, or save tuned scripts back to disk.",
+          "100% Per-Commit Parity with Russet v1.3.0: Identical Script & Action Runner Studio library, auto-parameter engine, live preview, Axon VM, and Developer ID signed releases."
         ]
       ),
       WhatsNewSection(
         id: "previous",
         badge: "PREVIOUS BUILD",
-        versionTitle: "Photato v1.1.0 (Build 1110)",
-        subtitle: "Optional AI Workflow Builder (Real-Time Text + Lazy Voice Mic) & Visual Flowchart",
+        versionTitle: "Photato v1.2.0 (Build 1111)",
+        subtitle: "Axon Compiled Algorithmic Workflow Steps, Multi-Axon Pipelines & Live Algorithm Previews",
         isCurrent: false,
         bullets: [
-          "Optional AI Workflow Builder (Real-Time Typing + App AI Settings): Type a plain-English workflow description to build connected nodes and live Variables in real time, optionally refine with your configured AI provider, or toggle AI Builder off.",
-          "Hands-Free Voice Microphone (Strict Lazy Permissions): Click Voice for live dictation and commands ('run workflow', 'clear workflow', 'export script'). Permissions are never requested until you click Voice.",
-          "Visual Workflow Flowchart Builder + Top-3 Smart Path Suggestions + First-Time Animated Walkthrough + 100% parity with Russet v1.1.0."
+          "Axon Compiled Algorithmic Workflow Steps: Click Create Axon for out-of-band artistic/procedural styles ('Make this look like Van Gogh', 'Van Gogh on LSD', 'Van Gogh and Giger'), inspect live Preview & compiled Axon Kernel DSL, and chain multiple Axons per workflow.",
+          "Compiled Algorithm Only (Zero Prompts Stored · 0 AI Calls on Run): AI derives compiled Axon code once per creation/change; every preview and execution runs natively across all CPU cores.",
+          "100% Per-Commit Parity with Russet v1.2.0 across Axon VM, live previews, and Developer ID signed releases."
         ]
       ),
     ]

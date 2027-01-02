@@ -242,10 +242,10 @@ enum WorkflowGuideContent {
     .init("Open Russet (on macOS, Windows, or Linux) or another Mac running Photato and choose File > Export > Import Cross-App Kit (.photato-kit)…", target: .menu("File > Export > Import Cross-App Kit (.photato-kit)…")),
     .init("Confirm your dock width, rulers, and active brush settings match immediately with zero cloud sign-in.", target: .control(.canvas)),
   ])
-  static let workflowFlowchart = WorkflowGuideLesson("build-workflow-flowchart", "Build an AI Workflow Flowchart or compiled Axon step", .document, diaryStep: "1111", steps: [
-    .init("Choose Window > Workflow Flowchart… to open the node-based Workflow Flowchart Builder.", target: .menu("Window > Workflow Flowchart…")),
-    .init("Type a workflow description in the optional AI Workflow Builder bar (or click Voice for on-demand dictation). For effects outside standard Action steps (like 'Make this look like Van Gogh'), click Create Axon to derive compiled algorithm code ONCE with a live Preview, then click + Add to Workflow (multiple Axons supported).", target: .control(.canvas)),
-    .init("Click Run Flow (or Run This Axon Only) to execute natively with 0 AI calls in one undoable step, or click Copy .jsx to export runnable ExtendScript.", target: .menu("Edit > Undo")),
+  static let workflowFlowchart = WorkflowGuideLesson("build-workflow-flowchart", "Run Scripts/Actions with a GUI or build an Axon Flowchart", .document, diaryStep: "1112", steps: [
+    .init("Choose File > Scripts > Script & Action Studio… to run Photoshop Actions (.atn), ExtendScript (.jsx), Axon (.axon), or Flowchart (.flow.json) scripts with auto-generated live parameter sliders, toggles, and Preview.", target: .menu("File > Scripts > Script & Action Studio…")),
+    .init("Or open Window > Workflow Flowchart… to build visual node graphs, type or speak a workflow, or click Create Axon to derive compiled algorithm steps once with live Preview.", target: .menu("Window > Workflow Flowchart…")),
+    .init("Click Run with GUI Settings (or Run Flow) to execute natively in one undoable step (⌘Z).", target: .menu("Edit > Undo")),
   ])
   static let diagnosticsAndRecovery = WorkflowGuideLesson("diagnostics-and-recovery", "Copy diagnostics bundle & restore unsaved work", .document, diaryStep: "1108", steps: [
     .init("Choose Help > Copy Diagnostics Bundle to copy version, build, Metal GPU working set, and document metadata (zero pixel data) to your clipboard.", target: .menu("Help > Copy Diagnostics Bundle")),

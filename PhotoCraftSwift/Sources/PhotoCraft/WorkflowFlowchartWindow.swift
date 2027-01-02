@@ -501,6 +501,7 @@ struct WorkflowFlowchartStudioView: View {
   let resolveStore: () -> EditorStore?
   let ensureDemoDocument: () -> Void
   let openAISettings: () -> Void
+  let openScriptStudio: () -> Void
   let onClose: () -> Void
 
   private let nodeWidth: CGFloat = 178
@@ -607,6 +608,14 @@ struct WorkflowFlowchartStudioView: View {
       .buttonStyle(.bordered)
       .controlSize(.small)
       .disabled(controller.isPlayingWalkthrough || controller.isRunning)
+
+      Button {
+        openScriptStudio()
+      } label: {
+        Label("Script GUI…", systemImage: "play.square.stack")
+      }
+      .buttonStyle(.bordered)
+      .controlSize(.small)
 
       Button {
         let jsx = controller.graph.toMacroRecorder().exportExtendScript(appName: "Photato")
@@ -1255,6 +1264,7 @@ struct WorkflowFlowchartStudioView: View {
         }
       },
       openAISettings: { [weak self] in self?.showOpenRouterSettings() },
+      openScriptStudio: { [weak self] in self?.showScriptActionStudio() },
       onClose: { [weak self] in self?.workflowFlowchartWindow?.close() }
     )
     let host = NSHostingController(rootView: view)
